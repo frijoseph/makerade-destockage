@@ -2,6 +2,8 @@
 
 | Commit | Date | Message |
 | --- | --- | --- |
+| `8e39cb1` | 2026-12-14 | Mots de passe dès 4 caractères (paramétrable), bouton de connexion client replacé, tableau de bord admin mobile |
+| `fd6bc0e` | 2026-12-14 | Reprise : audit mobile de l'espace client |
 | `c29b3ae` | 2026-12-14 | Espace client mobile : champs à 16px, liens de commande 44px, autocomplétion du profil |
 | `fa9fe05` | 2026-12-14 | Reprise : audit mobile de la confirmation de commande |
 | `f92d826` | 2026-12-14 | Confirmation de commande mobile : cartes en premier, suivi visible, téléphone 44px, pied de page allégé |

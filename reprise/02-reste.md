@@ -52,3 +52,7 @@
 - Notifications seulement pour : commande passée (équipe, client) et changement de statut (client). Rien encore pour les promotions ni les messages de contact.
 - Les abonnements push d'un admin déconnecté restent actifs sur l'appareil tant qu'il ne désactive pas la cloche.
 - Mise à jour du serveur : `git pull`, `composer install --no-dev --optimize-autoloader`, `php artisan migrate --force`, `php artisan optimize`.
+
+## À faire ensuite (audit admin mobile)
+- Auditer les autres pages admin en mobile, page par page (commandes, produits, stock, clients, réglages, etc.) ; seul le tableau de bord est fait.
+- Vérifier le rendu desktop de l'admin après les ajustements mobiles.
