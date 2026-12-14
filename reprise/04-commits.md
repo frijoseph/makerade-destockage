@@ -2,6 +2,8 @@
 
 | Commit | Date | Message |
 | --- | --- | --- |
+| `aa59796` | 2026-12-14 | Panier mobile : barre de paiement fixe, zones tactiles 44px, bouton flottant masqué, pied de page allégé |
+| `b253a2a` | 2026-12-14 | Reprise : audit mobile de la fiche produit |
 | `c279758` | 2026-12-14 | Fiche produit mobile : en-tête compact, fil d'Ariane complet et tactile, barre d'achat dégagée du chat |
 | `e418f30` | 2026-12-14 | Reprise : audit mobile de l'accueil et corrections |
 | `7de3bcd` | 2026-12-14 | Accueil mobile : un seul h1, zones tactiles 44px, textes lisibles, images dimensionnées, bouton retour en haut rangé |

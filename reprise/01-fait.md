@@ -107,3 +107,9 @@ Les tests PHPUnit passent (193 avant le chantier assistant vendeur/WhatsApp ; le
 - **Barre d'achat fixe** (`#stickyBuy`, `public/js/promo.js`) : classe `mk-sticky` sur `<html>` tant qu'elle est visible ; le chat remonte au-dessus et le panier flottant du menu s'efface ; elle se masque à l'approche du pied de page (pas sur la newsletter, la page étant courte).
 - Badges de remise à 12 px.
 - Non vérifié : position réelle de la barre sur un vrai téléphone (le navigateur intégré ne la place pas correctement).
+
+## Audit mobile du panier et corrections (commit `aa59796`, déployé)
+- **Barre de paiement fixe** (`#cartBar` dans `pages/cart.blade.php`, logique dans `public/js/motion.js`) : total + « Passer la commande » au-dessus du menu du bas ; visible quand le bouton principal sort de l'écran, masquée quand le formulaire de livraison s'ouvre ou que le panier est vide ; classe `mk-cartbar` sur `<html>` qui fait remonter le chat et le bouton retour en haut.
+- **Zones tactiles 44 px** : Moins/Plus, Retirer, « J'ai un code promo », champ et bouton du code (bloc « Panier » de `public/css/motion.css`). Pas de clavier numérique : la quantité est en lecture seule.
+- Bouton panier flottant du menu masqué sur le panier ; newsletter, colonnes de liens et moyens de paiement du pied de page masqués sur cette page (`body[data-page="cart"]`).
+- Non vérifié : plusieurs articles, code promo appliqué, panier vide, position réelle de la barre sur un vrai téléphone.
