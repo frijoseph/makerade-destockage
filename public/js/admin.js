@@ -418,3 +418,45 @@
     apply();
   });
 })();
+
+/* Mobile : tableaux génériques en cartes (libellés repris des en-têtes) et blocs répétables repliables. */
+(() => {
+  const SPECIFIC = '.orders-table, .products-table, .customers-table, .dash-orders';
+  const labelTables = (root = document) => {
+    root.querySelectorAll('table.table').forEach(t => {
+      if (t.matches(SPECIFIC)) return;
+      const heads = [...t.querySelectorAll('thead th')].map(th => th.textContent.trim());
+      if (!heads.length) return;
+      t.classList.add('is-cards');
+      t.querySelectorAll('tbody tr').forEach(tr => [...tr.cells].forEach((td, i) => {
+        if (!td.dataset.label && td.colSpan === 1 && heads[i] && !td.classList.contains('actions')) td.dataset.label = heads[i];
+      }));
+    });
+  };
+  const enhanceRows = (root = document) => {
+    root.querySelectorAll('.repeater-row').forEach((row, n) => {
+      if (row.querySelector(':scope > .rr-toggle') || row.closest('[id*="__i__"]') || row.querySelector('[name*="__i__"]')) return;
+      const btn = document.createElement('button');
+      btn.type = 'button'; btn.className = 'rr-toggle'; btn.setAttribute('aria-expanded', 'false');
+      const title = () => {
+        const input = row.querySelector('input[type="text"], input:not([type]), textarea');
+        const value = input ? input.value.trim() : '';
+        const index = [...row.parentElement.children].indexOf(row) + 1;
+        return 'Élément ' + index + (value ? ' · ' + value.slice(0, 40) : '');
+      };
+      btn.textContent = title();
+      btn.addEventListener('click', () => { btn.setAttribute('aria-expanded', String(row.classList.toggle('is-open'))); btn.textContent = title(); });
+      row.prepend(btn);
+      if (row.querySelector('.invalid, [aria-invalid="true"], .fe')) row.classList.add('is-open');
+    });
+  };
+  const run = () => { labelTables(); enhanceRows(); };
+  document.addEventListener('DOMContentLoaded', run);
+  new MutationObserver(muts => {
+    muts.forEach(m => m.addedNodes.forEach(n => {
+      if (n.nodeType !== 1) return;
+      if (n.matches?.('.repeater-row') || n.querySelector?.('.repeater-row')) { enhanceRows(n.parentElement || document); n.classList?.add('is-open'); }
+      if (n.matches?.('tr') || n.querySelector?.('table')) labelTables(document);
+    }));
+  }).observe(document.documentElement, { childList: true, subtree: true });
+})();

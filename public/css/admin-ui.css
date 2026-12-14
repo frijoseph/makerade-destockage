@@ -367,7 +367,7 @@ body.rte-lock { overflow: hidden; }
 }
 
 @media (max-width: 640px) {
-  .top-actions { flex-wrap: nowrap; justify-content: flex-start; }
+  .top-actions { justify-content: flex-start; }
   .top-actions form:has(.period), .top-actions .period { flex: 1 1 0; min-width: 0; }
   .top-actions .period { width: 100%; padding-left: 8px; padding-right: 4px; }
   .top-actions .period .ts-wrapper, .top-actions .period .ts-control { min-width: 0; max-width: 100%; }
@@ -465,4 +465,66 @@ body.rte-lock { overflow: hidden; }
   .customers-table td:nth-child(6) { grid-column: 1 / -1; grid-row: 4; font-size: 12px; color: var(--muted); }
   .customers-table td:nth-child(6)::before { content: "Dernière commande : "; }
   .customers-table td:nth-child(1) a.strong { display: inline-flex; align-items: center; min-height: 44px; padding: 0; }
+}
+
+/* ===== Mobile admin : règles communes à toutes les pages ===== */
+@media (max-width: 640px) {
+  /* Ne jamais laisser une page dépasser de l'écran */
+  main, .stack, .stack > *, .content, .card { min-width: 0; max-width: 100%; }
+  .top-actions { flex-wrap: wrap; }
+  .top h1 { font-size: 21px; line-height: 1.2; overflow-wrap: anywhere; }
+  .card-head { flex-wrap: wrap; }
+  .card-head .toolbar, .toolbar { min-width: 0; max-width: 100%; }
+  .toolbar input[type="search"] { min-width: 0; }
+
+  /* Champs à 16 px : pas de zoom automatique sur iPhone */
+  main input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="range"]):not([type="color"]), main select, main textarea,
+  main .ts-control, main .ts-control input, main .ts-dropdown, .rte-area, .rte-block { font-size: 16px !important; }
+
+  /* Cibles tactiles de 44 px */
+  main .btn, main .btn-sm, main .btn-lg { min-height: 44px; }
+  main .icon-btn, .repeater-tools .icon-btn { width: 44px; height: 44px; min-width: 44px; }
+  .repeater-tools { flex-direction: row; flex-wrap: wrap; }
+  .rte-bar { flex-wrap: nowrap; overflow-x: auto; }
+  .rte-btn { width: 44px; height: 44px; flex-shrink: 0; }
+  .rte-block { min-height: 44px; flex-shrink: 0; }
+  main a[href^="tel:"], main a[href*="wa.me"], main a[href^="mailto:"] { display: inline-flex; align-items: center; min-height: 44px; }
+  main .side-nav a, main nav.side-nav a { min-height: 44px; }
+  main .table a.strong { display: inline-flex; align-items: center; min-height: 44px; }
+
+  /* Tableaux génériques en cartes (classe posée par admin.js) */
+  .table.is-cards, .table.is-cards tbody { display: block; width: 100%; }
+  .table.is-cards thead { display: none; }
+  .table-wrap:has(.is-cards), .var-wrap:has(.is-cards) { overflow-x: visible; margin-left: 0; margin-right: 0; }
+  .table.is-cards tr { display: block; padding: 10px 2px; border-bottom: 1px solid var(--line); }
+  .table.is-cards td { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 5px 0; border: 0; min-width: 0; text-align: right; }
+  .table.is-cards td[data-label]::before { content: attr(data-label); flex-shrink: 0; font-size: 12px; font-weight: 600; color: var(--muted); text-align: left; }
+  .table.is-cards td:first-child { display: block; text-align: left; padding-bottom: 6px; }
+  .table.is-cards td:first-child::before { display: none; }
+  .table.is-cards td.actions { justify-content: flex-end; gap: 8px; }
+  .table.is-cards td.actions::before { display: none; }
+  .table.is-cards td.empty { display: block; text-align: center; }
+  .table.is-cards td input, .table.is-cards td select, .table.is-cards td .ts-wrapper { max-width: 62%; min-width: 0; }
+  .table.is-cards td.actions form { margin: 0; }
+
+  /* Blocs d'éléments répétables (réglages) repliés par défaut */
+  .repeater-row { grid-template-columns: 1fr; }
+  .rr-toggle { display: flex; align-items: center; justify-content: space-between; gap: 10px; width: 100%; min-height: 44px; padding: 0 4px; border: 0; background: transparent; font: inherit; font-weight: 700; text-align: left; cursor: pointer; color: inherit; }
+  .rr-toggle::after { content: "▾"; transition: transform .2s; }
+  .repeater-row.is-open > .rr-toggle::after { transform: rotate(180deg); }
+  .repeater-row:not(.is-open) > .form-grid, .repeater-row:not(.is-open) > .repeater-tools { display: none; }
+}
+@media (min-width: 641px) { .rr-toggle { display: none; } }
+
+@media (max-width: 640px) {
+  main .icon-btn, main .table .icon-btn, .repeater-tools .icon-btn, .table.is-cards td.actions .icon-btn { width: 44px !important; height: 44px !important; min-width: 44px !important; }
+  .table.is-cards td a, .table.is-cards td a.strong { display: inline-flex; align-items: center; min-height: 44px; }
+  .mm-folders a { min-height: 44px; }
+  .top { padding-bottom: 8px; }
+}
+
+@media (max-width: 640px) {
+  .timeline a.strong, .mm-foot a { display: inline-flex; align-items: center; min-height: 44px; }
+  .table.is-cards td button:not(.icon-btn) { min-height: 44px; }
+  .table.is-cards td, .table.is-cards td small { overflow-wrap: anywhere; white-space: normal; }
 }
