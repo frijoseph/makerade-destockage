@@ -2,11 +2,12 @@
 <html lang="{{ str_replace('_', '-', app()->getLocale()) }}" {!! Route::currentRouteName() === 'home' ? 'data-home' : '' !!}>
 <head>
     <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>@hasSection('title')@yield('title') — {{ $shop->shop_name }}@else{{ $shop->shop_name }}@endif</title>
     <meta name="description" content="{{ $shop->text('meta_description') }}">
     <meta name="theme-color" content="{{ $shop->theme_color }}">
+    @include('partials.pwa-head')
     <link rel="icon" href="{{ $shop->image('favicon') }}">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -76,6 +77,7 @@ window.mkMoney = function (n) {
 <script src="{{ asset('js/live.js') }}?v={{ filemtime(public_path('js/live.js')) }}" defer></script>
 <script src="{{ asset('js/promo.js') }}?v={{ filemtime(public_path('js/promo.js')) }}" defer></script>
 @if ($shop->ai_enabled)<script src="{{ asset('js/assistant.js') }}?v={{ filemtime(public_path('js/assistant.js')) }}" defer></script>@endif
+@include('partials.pwa-scripts')
 @stack('scripts')
 </body>
 </html>

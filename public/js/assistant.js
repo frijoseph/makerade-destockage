@@ -119,12 +119,16 @@
     chips.hidden = !list.length;
   }
 
+  /* hauteur réelle (clavier mobile ouvert) : le panneau suit la zone visible */
+  const fitViewport = () => { const v = window.visualViewport; root.style.setProperty('--ai-vh', (v ? v.height : innerHeight) + 'px'); if (v && panel.style) panel.style.transform = v.offsetTop ? `translateY(${v.offsetTop}px)` : ''; };
+  window.visualViewport?.addEventListener('resize', () => { if (!panel.hidden) { fitViewport(); const m = panel.querySelector('.ai-msgs, .ai-body'); if (m) m.scrollTop = m.scrollHeight; } });
+
   function setOpen(open) {
     panel.hidden = !open;
     root.classList.toggle('is-open', open);
     launch.setAttribute('aria-expanded', String(open));
     document.documentElement.classList.toggle('ai-lock', open && matchMedia('(max-width: 640px)').matches);
-    if (open) { render(); setTimeout(() => input.focus(), 60); } else { stopVoice(); }
+    if (open) { fitViewport(); render(); setTimeout(() => input.focus(), 60); } else { stopVoice(); }
   }
 
   /* ---------- voix : dictée (micro) et lecture des réponses (haut-parleur), via le navigateur ---------- */

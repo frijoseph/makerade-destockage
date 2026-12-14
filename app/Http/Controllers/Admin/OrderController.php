@@ -12,6 +12,7 @@ use App\PaymentMethod;
 use App\PaymentStatus;
 use App\Support\Mail\Notifier;
 use App\Support\OrderPlacement;
+use App\Support\Push;
 use Carbon\CarbonInterface;
 use DomainException;
 use Illuminate\Http\RedirectResponse;
@@ -139,6 +140,7 @@ class OrderController extends Controller
 
         if ($order->status !== $previous) {
             Notifier::orderStatusChanged($order);
+            Push::orderStatusChanged($order);
         }
 
         return back()->with('status', 'Statut mis à jour : '.$order->status->label().'.');

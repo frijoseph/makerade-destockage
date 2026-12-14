@@ -2,9 +2,10 @@
 <html lang="fr">
 <head>
     <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <meta name="robots" content="noindex, nofollow">
+    @include('partials.pwa-head')
     <title>@yield('title', 'Tableau de bord') — Admin {{ $shopName }}</title>
     <link rel="icon" href="{{ \App\Models\Setting::imageUrl(\App\Models\Setting::get('favicon')) }}">
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -113,6 +114,10 @@
                     @empty
                         <p class="notif-empty"><x-admin.icon name="check" :size="20" :stroke="2.4" /> Tout est à jour.</p>
                     @endforelse
+                    @if (\App\Support\Push::enabled())
+                        <button type="button" class="push-toggle" data-push-admin hidden><x-admin.icon name="bell" :size="18" /><span data-push-label>Activer les alertes de commande</span></button>
+                        <button type="button" class="push-test" data-push-test hidden>Envoyer une notification de test</button>
+                    @endif
                 </div>
             </div>
             <div class="top-user" data-usermenu>
@@ -161,6 +166,7 @@
 <script src="https://cdn.jsdelivr.net/npm/tom-select@2.3.1/dist/js/tom-select.complete.min.js" integrity="sha384-cnROoUgVILyibe3J0zhzWoJ9p2WmdnK7j/BOTSWqVDbC1pVw2d+i6Q/1ESKJKCYf" crossorigin="anonymous"></script>
 <script src="{{ asset('js/notify.js') }}?v={{ filemtime(public_path('js/notify.js')) }}"></script>
 <script src="{{ asset('js/selects.js') }}?v={{ filemtime(public_path('js/selects.js')) }}" defer></script>
+@include('partials.pwa-scripts', ['admin' => true])
 <script src="{{ asset('js/admin.js') }}?v={{ filemtime(public_path('js/admin.js')) }}" defer></script>
 @stack('scripts')
 </body>

@@ -7,6 +7,8 @@ use App\Http\Controllers\Auth;
 use App\Http\Controllers\CheckoutController;
 use App\Http\Controllers\ContactController;
 use App\Http\Controllers\PromoController;
+use App\Http\Controllers\PushController;
+use App\Http\Controllers\PwaController;
 use App\Http\Controllers\ShopController;
 use Illuminate\Support\Facades\Route;
 
@@ -48,6 +50,13 @@ Route::post('/promo/coupon', [PromoController::class, 'coupon'])->middleware('th
 Route::post('/popups/{popup}/event', [PromoController::class, 'event'])->middleware('throttle:60,1')->name('popups.event');
 Route::post('/wheel/spin', [PromoController::class, 'spin'])->middleware('throttle:10,1')->name('wheel.spin');
 Route::get('/track-order', [ShopController::class, 'track'])->name('track');
+
+Route::get('/manifest.webmanifest', [PwaController::class, 'manifest'])->name('pwa.manifest');
+Route::get('/pwa/icon/{size}.png', [PwaController::class, 'icon'])->whereNumber('size')->name('pwa.icon');
+Route::get('/offline', [PwaController::class, 'offline'])->name('pwa.offline');
+Route::get('/push/key', [PushController::class, 'key'])->name('push.key');
+Route::post('/push/unsubscribe', [PushController::class, 'unsubscribe'])->middleware('throttle:20,1')->name('push.unsubscribe');
+Route::post('/push/commande/{order:number}', [PushController::class, 'subscribeCustomer'])->middleware(['signed', 'throttle:10,1'])->name('push.customer');
 Route::get('/page/{slug}', [ShopController::class, 'info'])->name('info');
 
 Route::post('/assistant/message', [AssistantController::class, 'message'])->middleware('throttle:assistant')->name('assistant.message');
@@ -69,6 +78,8 @@ Route::prefix('admin')->name('admin.')->group(function () {
 
         Route::get('/', Admin\DashboardController::class)->name('dashboard');
         Route::get('/search', Admin\SearchController::class)->name('search');
+        Route::post('/push/subscribe', [PushController::class, 'subscribeAdmin'])->name('push.subscribe');
+        Route::post('/push/test', [PushController::class, 'test'])->name('push.test');
 
         Route::get('/media', [Admin\MediaController::class, 'index'])->name('media.index');
         Route::get('/media/browse', [Admin\MediaController::class, 'browse'])->name('media.browse');

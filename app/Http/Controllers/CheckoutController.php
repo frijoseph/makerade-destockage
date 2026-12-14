@@ -4,11 +4,13 @@ namespace App\Http\Controllers;
 
 use App\Http\Requests\CheckoutRequest;
 use App\Models\Order;
+use App\Models\Setting;
 use App\OrderChannel;
 use App\PaymentMethod;
 use App\Support\CartResolver;
 use App\Support\Mail\Notifier;
 use App\Support\OrderPlacement;
+use App\Support\Push;
 use App\Support\WhatsApp;
 use DomainException;
 use Illuminate\Http\JsonResponse;
@@ -44,6 +46,7 @@ class CheckoutController extends Controller
         }
 
         Notifier::orderPlaced($order);
+        Push::orderPlaced($order);
 
         return response()->json([
             'number' => $order->number,
@@ -61,6 +64,7 @@ class CheckoutController extends Controller
         return view('pages.order-confirmation', [
             'order' => $order->load('items'),
             'whatsappUrl' => WhatsApp::orderUrl($order),
+            'pushUrl' => Push::enabled() && Setting::get('push_customer_order') ? URL::temporarySignedRoute('push.customer', now()->addDays(7), ['order' => $order->number]) : null,
             'receiptUrl' => URL::temporarySignedRoute('checkout.receipt', now()->addHour(), ['order' => $order->number]),
         ]);
     }

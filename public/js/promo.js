@@ -116,12 +116,12 @@
     segs.forEach((s, i) => {
       c.beginPath(); c.moveTo(r, r); c.arc(r, r, r - 4, -Math.PI / 2 + i * step, -Math.PI / 2 + (i + 1) * step); c.closePath();
       c.fillStyle = s.color || '#237a32'; c.fill(); c.strokeStyle = 'rgba(255,255,255,.85)'; c.lineWidth = 2; c.stroke();
-      c.save(); c.translate(r, r); c.rotate(-Math.PI / 2 + (i + .5) * step); c.textAlign = 'right'; c.fillStyle = '#fff'; c.shadowColor = 'rgba(0,0,0,.35)'; c.shadowBlur = 3;
+      const mid = -Math.PI / 2 + (i + .5) * step, flip = Math.cos(mid) < 0; c.save(); c.translate(r, r); c.rotate(flip ? mid + Math.PI : mid); c.textAlign = flip ? 'left' : 'right'; c.fillStyle = '#fff'; c.shadowColor = 'rgba(0,0,0,.35)'; c.shadowBlur = 3;
       const maxW = r - 22 - 38; let px = 16, label = s.label;
       c.font = `700 ${px}px Inter, system-ui, sans-serif`;
       while (c.measureText(label).width > maxW && px > 10) { px--; c.font = `700 ${px}px Inter, system-ui, sans-serif`; }
       while (c.measureText(label).width > maxW && label.length > 4) label = label.slice(0, -2) + '…';
-      c.fillText(label, r - 22, px * .33); c.restore();
+      c.fillText(label, flip ? -(r - 22) : r - 22, px * .33); c.restore();
     });
     c.beginPath(); c.arc(r, r, 22, 0, Math.PI * 2); c.fillStyle = '#fff'; c.fill(); c.strokeStyle = 'rgba(0,0,0,.12)'; c.lineWidth = 2; c.stroke();
   }
@@ -139,8 +139,8 @@
         let res;
         try { res = await post(SHOP.endpoints.spin, { popup_id: p.id, ...who }); } catch (e) { Swal.showValidationMessage(e.message); return false; }
         const seg = 360 / p.segments.length, turn = 360 * 5 - (res.index + .5) * seg + (Math.random() - .5) * seg * .6;
-        const disc = $('#wheelDisc'); disc.style.transition = reduce ? 'transform .4s' : 'transform 4.6s cubic-bezier(.12,.67,.12,1)'; disc.style.transform = `rotate(${turn}deg)`;
-        await new Promise(r => setTimeout(r, reduce ? 500 : 4800));
+        const disc = $('#wheelDisc'); disc.closest('.wheel')?.classList.add('is-spinning'); disc.style.transition = reduce ? 'transform .4s' : 'transform 4.6s cubic-bezier(.12,.67,.12,1)'; disc.style.transform = `rotate(${turn}deg)`;
+        await new Promise(r => setTimeout(r, reduce ? 500 : 4800)); disc.closest('.wheel')?.classList.remove('is-spinning');
         return res;
       },
     }).then(r => {

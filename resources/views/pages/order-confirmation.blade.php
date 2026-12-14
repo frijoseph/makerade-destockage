@@ -61,6 +61,14 @@
                     </article>
                 @endif
             @endguest
+            @if ($pushUrl)
+                <article class="ok-card ok-push" data-push-order data-url="{{ $pushUrl }}" hidden>
+                    <h2><span class="bell">🔔</span> {{ $shop->text('push_prompt_title') }}</h2>
+                    <p>{{ $shop->text('push_prompt_text') }}</p>
+                    <button type="button">{{ $shop->text('push_prompt_button') }}</button>
+                    <p data-state hidden></p>
+                </article>
+            @endif
             <div class="ok-actions">
                 @if ($whatsappUrl)
                     <a href="{{ $whatsappUrl }}" target="_blank" rel="noopener" class="btn btn-wa block"><x-icon name="chat" :size="18" /> {{ $shop->text('whatsapp_order_button') }}</a>
