@@ -136,3 +136,9 @@ html { -webkit-tap-highlight-color: transparent; }
   body[data-page="checkout.show"] .fresh-foot { padding-top: 12px; }
   body[data-page="checkout.show"] .ok-actions .btn { min-height: 46px; }
 }
+
+/* Espace client (mobile) : champs à 16 px, liens des commandes à 44 px */
+@media (max-width: 820px) {
+  body[data-page="account"] main input:not([type="checkbox"]):not([type="radio"]), body[data-page="account"] main select, body[data-page="account"] main textarea, body[data-page="account"] main .ts-control, body[data-page="account"] main .ts-control input { font-size: 16px !important; }
+  body[data-page="account"] main article a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 6px; }
+}

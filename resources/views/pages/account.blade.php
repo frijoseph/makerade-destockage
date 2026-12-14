@@ -118,13 +118,13 @@
 
     <form method="POST" action="{{ route('account.profile') }}" class="cform acc-pane" data-pane="profile" data-validate novalidate hidden>
         @csrf @method('PUT')
-        <label>Nom complet<input name="name" value="{{ old('name', $member->name) }}" required @error('name') class="invalid" @enderror>@error('name')<small class="fe">{{ $message }}</small>@enderror</label>
+        <label>Nom complet<input name="name" value="{{ old('name', $member->name) }}" required autocomplete="name" @error('name') class="invalid" @enderror>@error('name')<small class="fe">{{ $message }}</small>@enderror</label>
         <label>Téléphone <x-phone-input name="phone" :value="$member->phone" required />@error('phone')<small class="fe">{{ $message }}</small>@enderror</label>
-        <label>E-mail <em>(facultatif)</em><input type="email" name="email" value="{{ old('email', $member->email) }}" @error('email') class="invalid" @enderror>@error('email')<small class="fe">{{ $message }}</small>@enderror
+        <label>E-mail <em>(facultatif)</em><input type="email" name="email" value="{{ old('email', $member->email) }}" autocomplete="email" @error('email') class="invalid" @enderror>@error('email')<small class="fe">{{ $message }}</small>@enderror
             @if (! $member->email)<small class="hint">Ajoutez un e-mail pour pouvoir récupérer votre mot de passe.</small>@endif</label>
         <div class="row2">
-            <label>Ville<input name="city" value="{{ old('city', $profile?->city) }}" list="accCities"></label>
-            <label>Adresse de livraison<input name="address" value="{{ old('address', $profile?->address) }}" placeholder="Quartier, rue, repère"></label>
+            <label>Ville<input name="city" value="{{ old('city', $profile?->city) }}" list="accCities" autocomplete="address-level2"></label>
+            <label>Adresse de livraison<input name="address" value="{{ old('address', $profile?->address) }}" autocomplete="street-address" placeholder="Quartier, rue, repère"></label>
         </div>
         <datalist id="accCities">@foreach ($shop->zones() as $zone)<option value="{{ $zone['name'] }}">@endforeach</datalist>
         <button class="btn btn-primary btn-lg">Enregistrer</button>
