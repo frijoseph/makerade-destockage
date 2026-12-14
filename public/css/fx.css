@@ -12,7 +12,7 @@
 .fs1{background:linear-gradient(90deg,#f8f6f5 0%,#f6f5ef 55%,#eef0e5 100%)}
 .fs2{background:linear-gradient(90deg,#fdf6ef,#fae8d7)}
 .fs3{background:linear-gradient(90deg,#fbf6ee,#f8eee2)}
-.fhero .eyebrow,.fhero h1,.fhero .fh-p,.fhero .fh-btn,.fhero .fh-perks,.fhero .fh-script{animation:none;opacity:0;transform:translateY(26px)}
+.fhero .eyebrow,.fhero :is(h1,h2.fh-h),.fhero .fh-p,.fhero .fh-btn,.fhero .fh-perks,.fhero .fh-script{animation:none;opacity:0;transform:translateY(26px)}
 .fhero .slide.is-active .eyebrow{animation:up .8s .15s var(--ease) forwards}
 .fhero .slide.is-active h1{animation:up .9s .28s var(--ease) forwards}
 .fhero .slide.is-active .fh-p{animation:up .9s .42s var(--ease) forwards}

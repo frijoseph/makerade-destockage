@@ -43,13 +43,13 @@
                 @endif
                 <div class="container fhero-in"><div class="fh-txt">
                     @if (! empty($slide['eyebrow']))<p class="eyebrow">{{ $shop->interpolate($slide['eyebrow']) }}</p>@endif
-                    <h1>{{ $shop->interpolate($slide['title'] ?? '') }}
+                    <{{ $i === 0 ? 'h1' : 'h2 class="fh-h"' }}>{{ $shop->interpolate($slide['title'] ?? '') }}
                         @if (count($words) > 1)
                             <br><span class="rot"><span class="rot-in">@foreach ([...$words, $words[0]] as $word)<em>{{ $word }}</em>@endforeach</span></span>
                         @elseif (count($words) === 1)
                             <br><em>{{ $words[0] }}</em>
                         @endif
-                    </h1>
+                    </{{ $i === 0 ? 'h1' : 'h2' }}>
                     @if (! empty($slide['text']))<p class="fh-p">{{ $shop->interpolate($slide['text']) }}</p>@endif
                     @if (! empty($slide['button_label']))
                         <a href="{{ $shop->link($slide['button_url'] ?? '/shop') }}" class="fh-btn">{{ $shop->interpolate($slide['button_label']) }} <x-icon name="arrow-right" :size="16" :stroke="2.2" /></a>

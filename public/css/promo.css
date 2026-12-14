@@ -214,7 +214,7 @@ a.ann-item:hover span { text-decoration: underline; }
   .fhero .fh-disc { left: auto; right: 5%; top: 8%; }
 }
 @media (max-width: 720px) {
-  .fh-txt h1 { font-size: 32px; }
+  .fh-txt :is(h1,h2.fh-h) { font-size: 32px; }
   .fh-p { font-size: 15px; }
   .hero-dots { padding: 6px 0 14px; }
 }
