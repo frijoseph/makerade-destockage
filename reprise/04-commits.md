@@ -2,6 +2,8 @@
 
 | Commit | Date | Message |
 | --- | --- | --- |
+| `5c038f9` | 2026-12-14 | Clients admin mobile : cartes, filtres repliables, cibles 44px |
+| `75911ee` | 2026-12-14 | Reprise : page Produits admin mobile |
 | `e9b009a` | 2026-12-14 | Produits admin mobile : cartes, filtres repliables, menu Plus, cibles 44px |
 | `8eb7ed1` | 2026-12-14 | Reprise : page Commandes admin mobile |
 | `897daa7` | 2026-12-14 | Commandes admin mobile : cartes, filtres repliables, en-tête compact, cibles 44px |

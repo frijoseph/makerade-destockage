@@ -162,3 +162,9 @@ Les tests PHPUnit passent (193 avant le chantier assistant vendeur/WhatsApp ; le
 - Cibles à 44 px (noms, boutons d'action, menu Plus).
 - Le style des filtres repliables est partagé : classe `fold-toolbar` (renommée depuis `orders-toolbar`, page Commandes mise à jour) ; `products-table`, `act-secondary`, `more-menu` ajoutés en fin de `admin-ui.css`.
 - Non vérifié : rendu desktop de Produits et Commandes après renommage, pagination (17 produits seulement), formulaire produit, Exporter/Importer, test sur site en ligne.
+
+## Page Clients admin en mobile (commit `5c038f9`, déployé)
+- Liste en **cartes** (avatar + nom, téléphone + total dépensé, ville + « N cmd. », « Dernière commande : date ») ; plus de défilement latéral (largeur 375 px).
+- Filtres repliables derrière « Filtres » (classe partagée `fold-toolbar`), champs à 16 px ; cartes de statistiques de même hauteur (104 px) ; noms de clients à 44 px ; pagination déjà à 44 px.
+- Classe `customers-table` ajoutée en fin de `admin-ui.css`.
+- Non vérifié : rendu desktop de Clients, fiche détail d'un client, test sur site en ligne (connexion admin).
