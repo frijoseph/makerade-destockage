@@ -54,5 +54,5 @@
 - Mise à jour du serveur : `git pull`, `composer install --no-dev --optimize-autoloader`, `php artisan migrate --force`, `php artisan optimize`.
 
 ## À faire ensuite (audit admin mobile)
-- Auditer les autres pages admin en mobile, page par page (commandes, produits, stock, clients, réglages, etc.) ; tableau de bord et page Commandes faits.
+- Auditer les autres pages admin en mobile, page par page (commandes, produits, stock, clients, réglages, etc.) ; tableau de bord, Commandes et Produits faits.
 - Vérifier le rendu desktop de l'admin après les ajustements mobiles.

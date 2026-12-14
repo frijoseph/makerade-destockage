@@ -2,6 +2,8 @@
 
 | Commit | Date | Message |
 | --- | --- | --- |
+| `e9b009a` | 2026-12-14 | Produits admin mobile : cartes, filtres repliables, menu Plus, cibles 44px |
+| `8eb7ed1` | 2026-12-14 | Reprise : page Commandes admin mobile |
 | `897daa7` | 2026-12-14 | Commandes admin mobile : cartes, filtres repliables, en-tête compact, cibles 44px |
 | `bc0ab9c` | 2026-12-14 | Reprise : mots de passe, connexion client, tableau de bord admin mobile |
 | `8e39cb1` | 2026-12-14 | Mots de passe dès 4 caractères (paramétrable), bouton de connexion client replacé, tableau de bord admin mobile |

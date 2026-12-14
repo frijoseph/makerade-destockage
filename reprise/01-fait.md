@@ -154,3 +154,11 @@ Les tests PHPUnit passent (193 avant le chantier assistant vendeur/WhatsApp ; le
 - Cibles à 44 px : onglets de statut, numéros de commande, Aperçu, Imprimer, pagination, menu latéral.
 - Classes ajoutées : `orders-table`, `orders-toolbar`, `filters-toggle`, `lbl-long/lbl-short` (fin de `admin-ui.css`). Le déploiement utilise `/opt/alt/php84/usr/bin/php`.
 - Non vérifié : rendu desktop de la page, détail d'une commande, fenêtre d'aperçu, test sur site en ligne (connexion admin).
+
+## Page Produits admin en mobile (commit `e9b009a`, déployé)
+- Liste en **cartes** (image + nom, prix + stock, catégorie/marque en petit, badges, actions Stock/Modifier/Supprimer) ; plus de défilement latéral (largeur 375 px).
+- En-tête : Exporter/Importer rangés dans un menu « Plus » (`details.more-menu`, mobile seulement), bouton « Produit » (libellé court) ; sur desktop rien ne change.
+- Filtres repliables derrière « Filtres », champs à 16 px ; images avec `width/height` 44.
+- Cibles à 44 px (noms, boutons d'action, menu Plus).
+- Le style des filtres repliables est partagé : classe `fold-toolbar` (renommée depuis `orders-toolbar`, page Commandes mise à jour) ; `products-table`, `act-secondary`, `more-menu` ajoutés en fin de `admin-ui.css`.
+- Non vérifié : rendu desktop de Produits et Commandes après renommage, pagination (17 produits seulement), formulaire produit, Exporter/Importer, test sur site en ligne.
