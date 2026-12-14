@@ -83,3 +83,12 @@ Les tests PHPUnit passent (193 avant le chantier assistant vendeur/WhatsApp ; le
 - **Roue, popups et chat** : textes de la roue lisibles partout, taille selon la hauteur de l'écran, popups scrollables, animations d'entrée en cascade, halo et aiguille animés ; chat qui suit la hauteur visible (clavier mobile), messages animés.
 - Tests : `PwaTest` (8) ; suite complète 273 verts.
 - **Déployé** sur makerade.hubmox.com (commit `b2c8961`) : manifeste, service worker, icône et clé push répondent en 200.
+
+## Mobile fluide, SEO, réseaux sociaux et « Nos sites » (commit `4506563`, déployé)
+- **Chat visible par défaut** : `ai_enabled` vaut vrai par défaut (il était invisible sur le serveur car jamais enregistré en base).
+- **Animations** : réglage « Animations sur tous les téléphones » (`motion_always`, défaut oui) ; les règles `prefers-reduced-motion` ne s'appliquent que s'il est décoché (classe `mk-motion` sur `<html>`). Couche `public/css/motion.css` + `public/js/motion.js` : transitions de page (View Transitions), apparition au défilement, ondulation au toucher, rebond du panier, hauteur du menu mobile mesurée (plus d'espace vide en bas).
+- **SEO** : `App\Support\Seo` + `partials/seo.blade.php` (titre, description, canonical, robots, Open Graph, X, JSON-LD Store/WebSite/Product/Offer/BreadcrumbList/BlogPosting), `SeoController` pour `/sitemap.xml` (produits avec photos, catégories, articles, pages) et `/robots.txt` dynamique (l'ancien fichier statique est supprimé). Pages privées et recherches en noindex. Groupe de réglages « Référencement (SEO) » : indexation on/off, titres/descriptions accueil-produit-catégorie, image de partage, compte X, codes Google/Bing.
+- **Réseaux sociaux** : Facebook, Instagram, TikTok, YouTube, Pinterest, X, LinkedIn, Telegram + WhatsApp (depuis le numéro) avec icônes, en pied de page et en bloc « Suivez-nous » sur la page Contact (`partials/social-links`).
+- **Menu** : lien « Contact » en fin de menu (réglable) ; « Nos sites » dans le pied de page et le menu.
+- **Page « Nos sites »** (`/nos-sites`) : groupe de réglages « Nos sites » (titre, intro, bouton, liste nom/adresse/description/image) ; 404 tant que la liste est vide.
+- Tests : `SeoTest` (9) ; suite complète 283 verts.

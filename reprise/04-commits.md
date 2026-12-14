@@ -2,6 +2,8 @@
 
 | Commit | Date | Message |
 | --- | --- | --- |
+| `4506563` | 2026-12-14 | Mobile : chat par défaut, animations fluides, SEO complet, réseaux sociaux, lien Contact et page Nos sites |
+| `4eb2198` | 2026-12-14 | Reprise : PWA, notifications push, mobile et déploiement à jour |
 | `b2c8961` | 2026-12-14 | PWA installable, notifications push de commande, roue/popups/chat adaptés au mobile et animés |
 | `b0a2ebf` | 2026-12-14 | Reprise : déploiement de test sur cPanel (makerade.hubmox.com) et suite à donner |
 | `63a6188` | 2026-12-14 | Assistant vendeur : commande guidée, voix, promos/catalogue, WhatsApp et messageries e-mail prêtes à l'emploi |

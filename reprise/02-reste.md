@@ -20,6 +20,12 @@
 - WhatsApp : pas de balise `og:image` sur les fiches produit, donc pas d'aperçu visuel du lien dans WhatsApp. Coupon non saisissable dans la commande du chat (le code déjà appliqué au panier est repris).
 - Le robot répond aux promos avant les règles « Questions / réponses » (l'ancienne règle « promo → /best-deals » ne passe plus en premier). Les suggestions par défaut du chat (promotions, catalogue) ne s'appliquent pas aux boutiques qui ont déjà enregistré les leurs.
 
+## Après le dernier lot (mobile, SEO, Nos sites)
+- À tester sur un vrai téléphone : chat visible, absence d'espace en bas, fluidité des animations, installation PWA et réception d'une notification push.
+- Renseigner dans l'admin : liste « Nos sites », liens des réseaux sociaux, image de partage SEO, codes Google Search Console / Bing ; décocher l'indexation tant que le site reste un site de test.
+- Soumettre `/sitemap.xml` à Google Search Console une fois le vrai domaine choisi ; pas de métadonnées SEO propres par produit/page (champs dédiés) : elles viennent des modèles de réglages.
+- Audit mobile page par page (accueil, produit, panier, compte) pas encore fait.
+
 ## Avant la mise en production
 - `APP_DEBUG=false`, `ADMIN_PASSWORD` fort, `APP_URL` en https, sessions sécurisées.
 - Brancher un vrai fournisseur d'e-mail pour la réinitialisation de mot de passe.
