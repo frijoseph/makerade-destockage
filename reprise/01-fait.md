@@ -168,3 +168,11 @@ Les tests PHPUnit passent (193 avant le chantier assistant vendeur/WhatsApp ; le
 - Filtres repliables derrière « Filtres » (classe partagée `fold-toolbar`), champs à 16 px ; cartes de statistiques de même hauteur (104 px) ; noms de clients à 44 px ; pagination déjà à 44 px.
 - Classe `customers-table` ajoutée en fin de `admin-ui.css`.
 - Non vérifié : rendu desktop de Clients, fiche détail d'un client, test sur site en ligne (connexion admin).
+
+## Audit mobile des 16 pages admin restantes + corrections communes (commit `5acae98`, déployé)
+- Audit en une passe : chaque page chargée dans un cadre de 375×812 et mesurée par script (débordement, cibles, champs, tableaux, images). Pages : catégories, marques, médiathèque, stock, codes promo, popups (+ formulaires), messages (+ détail, newsletter), assistant (+ conversation), pages (+ édition), utilisateurs, paramètres, saisir une commande, détail commande, fiche client, formulaire produit, import, profil.
+- **Tableaux génériques en cartes** : `public/js/admin.js` pose la classe `is-cards` et copie les en-têtes en `data-label` (hors tableaux déjà traités : orders-table, products-table, customers-table, dash-orders) ; un MutationObserver gère les lignes ajoutées.
+- **Blocs répétables des réglages repliés** (`.rr-toggle`, titre « Élément N · texte », ouverts si erreur ou ajout) : Accueil 14 110 → 4 624 px, Assistant 8 118 → 6 833 px.
+- **Règles communes** (fin de `admin-ui.css`, ≤ 640 px) : pas de débordement (`min-width:0`, boutons d'en-tête qui passent à la ligne), champs 16 px, cibles 44 px (boutons, icônes, éditeur de texte avec défilement interne, liens tel/WhatsApp/e-mail), titre 21 px.
+- Résultat mesuré : aucune page ne déborde, aucune cible sous 42 px, aucun champ sous 16 px.
+- Non fait / non vérifié : page de connexion admin (session ouverte), 8 groupes de Paramètres non mesurés (9 sur 17 faits), images sans dimensions (≈ 14 : réglages Accueil, détail commande, produit), en-tête de Produits passé de 128 à 178 px, rendu desktop non revérifié, lignes ajoutées dynamiquement non testées, aucun test sur vrai téléphone.

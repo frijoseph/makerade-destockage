@@ -2,6 +2,8 @@
 
 | Commit | Date | Message |
 | --- | --- | --- |
+| `5acae98` | 2026-12-14 | Admin mobile : tableaux en cartes, champs 16px, cibles 44px, sans débordement, réglages repliables |
+| `34b1667` | 2026-12-14 | Reprise : page Clients admin mobile |
 | `5c038f9` | 2026-12-14 | Clients admin mobile : cartes, filtres repliables, cibles 44px |
 | `75911ee` | 2026-12-14 | Reprise : page Produits admin mobile |
 | `e9b009a` | 2026-12-14 | Produits admin mobile : cartes, filtres repliables, menu Plus, cibles 44px |
