@@ -67,4 +67,27 @@
     const fab = document.querySelector('.mnav-fab'); if (!fab) return;
     fab.classList.remove('mk-bump'); void fab.offsetWidth; setTimeout(() => fab.classList.add('mk-bump'), 350);
   }, true);
+
+  /* ---------- panier : barre de paiement fixe (mobile) ---------- */
+  (function cartBar() {
+    const bar = document.getElementById('cartBar'), main = document.getElementById('checkout');
+    if (!bar || !main) return;
+    const list = document.getElementById('cartList'), form = document.getElementById('checkoutForm');
+    const total = document.querySelector('[data-grand]'), out = document.getElementById('cartBarTotal');
+    let mainVisible = false;
+    const paint = () => {
+      const filled = !!(list && list.querySelector('.citem')), formOpen = form && !form.hidden;
+      if (out && total) out.textContent = total.textContent;
+      const on = filled && !formOpen && !mainVisible;
+      bar.hidden = !filled || formOpen;
+      bar.classList.toggle('show', on);
+      document.documentElement.classList.toggle('mk-cartbar', on);
+    };
+    if ('IntersectionObserver' in window) new IntersectionObserver(([en]) => { mainVisible = en.isIntersecting; paint(); }, { rootMargin: '0px 0px -80px 0px' }).observe(main);
+    const mo = new MutationObserver(paint);
+    [list, total, form].forEach(el => el && mo.observe(el, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ['hidden'] }));
+    document.getElementById('cartBarGo').addEventListener('click', () => main.click());
+    main.addEventListener('click', () => setTimeout(() => { if (form && !form.hidden) form.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 60));
+    paint();
+  })();
 })();

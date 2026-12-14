@@ -80,3 +80,28 @@ html { -webkit-tap-highlight-color: transparent; }
   html.mk-sticky .mnav-fab { opacity: 0; pointer-events: none; }
   .off, .tag-hot { font-size: 12px; }
 }
+
+/* Panier (mobile) : barre de paiement fixe, zones tactiles de 44 px, page allégée */
+.cart-bar { display: none; }
+@media (max-width: 820px) {
+  .cart-bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; position: fixed; left: 0; right: 0; bottom: calc(var(--mnav-h, 64px) + env(safe-area-inset-bottom, 0px)); z-index: 86; padding: 10px 14px; background: #fff; border-top: 1px solid #e3e8e3; box-shadow: 0 -8px 24px rgba(0, 0, 0, .08); transform: translateY(140%); transition: transform .35s cubic-bezier(.2, .8, .2, 1); }
+  .cart-bar[hidden] { display: none; }
+  .cart-bar.show { transform: none; }
+  .cart-bar small { display: block; color: var(--mut); font-size: 12px; line-height: 1.1; }
+  .cart-bar b { font-size: 18px; }
+  .cart-bar .btn { height: 46px; padding: 0 18px; flex-shrink: 0; }
+  html.mk-cartbar .ai-root { bottom: calc(var(--mnav-h, 64px) + 84px) !important; }
+  html.mk-cartbar .to-top { bottom: calc(var(--mnav-h, 64px) + 150px); }
+  body[data-page="cart"] .mnav-fab { display: none; }
+
+  .citem .qty { height: 44px; }
+  .citem .qty button { width: 44px; }
+  .citem .qty input { width: 40px; font-size: 16px; }
+  .citem .rm { min-height: 44px; min-width: 44px; justify-content: center; font-size: 13px; }
+  .promo-toggle { min-height: 44px; }
+  .promo-form input, #promoInput { min-height: 44px; font-size: 16px; }
+  .promo-applied button { min-width: 44px; min-height: 44px; }
+
+  body[data-page="cart"] .newsband, body[data-page="cart"] .fresh-foot .ff-cols, body[data-page="cart"] .fresh-foot .pay { display: none; }
+  body[data-page="cart"] .fresh-foot { padding-top: 12px; }
+}

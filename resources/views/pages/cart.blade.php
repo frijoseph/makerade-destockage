@@ -62,4 +62,8 @@
         @endforeach
     </div>
 </section>
+<div class="cart-bar" id="cartBar" hidden>
+    <div><small>Total</small><b id="cartBarTotal">{{ $shop->money(0) }}</b></div>
+    <button type="button" class="btn btn-primary" id="cartBarGo">Passer la commande <x-icon name="arrow-right" :size="16" /></button>
+</div>
 @endsection
