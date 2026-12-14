@@ -100,3 +100,10 @@ Les tests PHPUnit passent (193 avant le chantier assistant vendeur/WhatsApp ; le
 - **Textes** : petits textes (variantes, anciens prix, étiquettes) à 12 px minimum, badges à 11,5 px.
 - **Images produit** : `width`/`height` ajoutés (`product-art`) pour éviter les sauts de mise en page.
 - **Bouton retour en haut** déplacé à droite, au-dessus du chat.
+
+## Audit mobile de la fiche produit et corrections (commit `c279758`, déployé)
+- **En-tête compact** sur mobile (`.phead` réduit) ; le nom du produit dans le bloc d'achat n'est plus un `<h2>` mais `p.pd-title` : un seul `<h1>` par page.
+- **Fil d'Ariane complet** : `partials/page-head` accepte `$crumbs` ; la fiche affiche Accueil › Boutique › catégorie › produit, liens avec zone tactile de 44 px.
+- **Barre d'achat fixe** (`#stickyBuy`, `public/js/promo.js`) : classe `mk-sticky` sur `<html>` tant qu'elle est visible ; le chat remonte au-dessus et le panier flottant du menu s'efface ; elle se masque à l'approche du pied de page (pas sur la newsletter, la page étant courte).
+- Badges de remise à 12 px.
+- Non vérifié : position réelle de la barre sur un vrai téléphone (le navigateur intégré ne la place pas correctement).
