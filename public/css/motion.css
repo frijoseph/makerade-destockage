@@ -105,3 +105,11 @@ html { -webkit-tap-highlight-color: transparent; }
   body[data-page="cart"] .newsband, body[data-page="cart"] .fresh-foot .ff-cols, body[data-page="cart"] .fresh-foot .pay { display: none; }
   body[data-page="cart"] .fresh-foot { padding-top: 12px; }
 }
+
+/* Commande (mobile) : pas de débordement, champs à 16 px (pas de zoom iOS) */
+.pay-opt { position: relative; }
+.pay-opt input { width: 1px; height: 1px; left: 0; top: 0; }
+@media (max-width: 820px) {
+  #checkoutForm input, #checkoutForm select, #checkoutForm .ts-control, #checkoutForm .ts-control input { font-size: 16px !important; }
+  .checkout-form input, .checkout-form select, .checkout-form .ts-control, .checkout-form .ts-control input { font-size: 16px !important; }
+}

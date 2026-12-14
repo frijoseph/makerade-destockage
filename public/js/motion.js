@@ -68,25 +68,34 @@
     fab.classList.remove('mk-bump'); void fab.offsetWidth; setTimeout(() => fab.classList.add('mk-bump'), 350);
   }, true);
 
-  /* ---------- panier : barre de paiement fixe (mobile) ---------- */
+  /* ---------- panier : barre de paiement fixe (mobile) : « Passer la commande », puis « Confirmer la commande » ---------- */
   (function cartBar() {
     const bar = document.getElementById('cartBar'), main = document.getElementById('checkout');
     if (!bar || !main) return;
     const list = document.getElementById('cartList'), form = document.getElementById('checkoutForm');
+    const submit = document.getElementById('checkoutSubmit'), go = document.getElementById('cartBarGo');
     const total = document.querySelector('[data-grand]'), out = document.getElementById('cartBarTotal');
-    let mainVisible = false;
+    const label = go.firstChild && go.firstChild.nodeType === 3 ? go.firstChild : null;
+    const askLabel = label ? label.textContent : '';
+    let mainVisible = false, submitVisible = false;
     const paint = () => {
-      const filled = !!(list && list.querySelector('.citem')), formOpen = form && !form.hidden;
+      const filled = !!(list && list.querySelector('.citem')), formOpen = !!form && !form.hidden;
       if (out && total) out.textContent = total.textContent;
-      const on = filled && !formOpen && !mainVisible;
-      bar.hidden = !filled || formOpen;
+      if (label) label.textContent = formOpen ? 'Confirmer la commande ' : askLabel;
+      const on = filled && (formOpen ? !submitVisible : !mainVisible);
+      bar.hidden = !filled;
       bar.classList.toggle('show', on);
       document.documentElement.classList.toggle('mk-cartbar', on);
     };
-    if ('IntersectionObserver' in window) new IntersectionObserver(([en]) => { mainVisible = en.isIntersecting; paint(); }, { rootMargin: '0px 0px -80px 0px' }).observe(main);
+    if ('IntersectionObserver' in window) {
+      new IntersectionObserver(([en]) => { mainVisible = en.isIntersecting; paint(); }, { rootMargin: '0px 0px -80px 0px' }).observe(main);
+      if (submit) new IntersectionObserver(([en]) => { submitVisible = en.isIntersecting; paint(); }, { rootMargin: '0px 0px -80px 0px' }).observe(submit);
+    }
     const mo = new MutationObserver(paint);
     [list, total, form].forEach(el => el && mo.observe(el, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ['hidden'] }));
-    document.getElementById('cartBarGo').addEventListener('click', () => main.click());
+    go.addEventListener('click', () => {
+      if (form && !form.hidden) { if (form.requestSubmit) form.requestSubmit(); else if (submit) submit.click(); } else { main.click(); }
+    });
     main.addEventListener('click', () => setTimeout(() => { if (form && !form.hidden) form.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 60));
     paint();
   })();
