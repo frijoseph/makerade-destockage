@@ -2,6 +2,9 @@
 
 | Commit | Date | Message |
 | --- | --- | --- |
+| `1dfb053` | 2026-12-14 | Compte mobile : champs à 16px, zones tactiles 44px, bouton flottant masqué, pied de page allégé |
+| `0b4578b` | 2026-12-14 | Reprise : correction d'une phrase dupliquée |
+| `3ff1436` | 2026-12-14 | Reprise : audit mobile du formulaire de commande |
 | `9593064` | 2026-12-14 | Commande mobile : plus de débordement horizontal, champs à 16px, barre Confirmer la commande avec total |
 | `2d9c6c5` | 2026-12-14 | Reprise : audit mobile du panier |
 | `aa59796` | 2026-12-14 | Panier mobile : barre de paiement fixe, zones tactiles 44px, bouton flottant masqué, pied de page allégé |

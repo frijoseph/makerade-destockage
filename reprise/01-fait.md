@@ -120,3 +120,8 @@ Les tests PHPUnit passent (193 avant le chantier assistant vendeur/WhatsApp ; le
 - **Barre du bas du panier** (`#cartBar`, `public/js/motion.js`) : une fois le formulaire ouvert elle devient « Confirmer la commande » avec le total et soumet le formulaire (`requestSubmit`) ; elle se masque quand le bouton du formulaire est visible.
 - Sélecteur d'indicatif déjà à 44 px minimum ; récapitulatif toujours placé après le formulaire (non modifié, le total reste visible dans la barre).
 - Non vérifié : envoi réel d'une commande, test sur iPhone, page de confirmation de commande (non auditée).
+
+## Audit mobile de la page compte (déconnecté) et corrections (commit `1dfb053`, déployé)
+- Champs de connexion/inscription à 16 px (plus de zoom iPhone), onglets à 44 px, œil du mot de passe 44×44, cases à cocher « Rester connecté » / conditions avec ligne de 44 px, liens « Mot de passe oublié » et « conditions générales » à 45 px (bloc « Compte » de `public/css/motion.css`, ciblé par `body[data-page="account"]`).
+- Bouton panier flottant masqué sur la page ; newsletter, colonnes de liens et moyens de paiement du pied de page masqués (page d'inscription de ~2 980 px à ~1 650 px).
+- Non audité : l'espace connecté (commandes, profil, adresses), qui demande une session ; rien testé sur un vrai téléphone.

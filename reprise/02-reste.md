@@ -24,7 +24,7 @@
 - À tester sur un vrai téléphone : chat visible, absence d'espace en bas, fluidité des animations, installation PWA et réception d'une notification push.
 - Renseigner dans l'admin : liste « Nos sites », liens des réseaux sociaux, image de partage SEO, codes Google Search Console / Bing ; décocher l'indexation tant que le site reste un site de test.
 - Soumettre `/sitemap.xml` à Google Search Console une fois le vrai domaine choisi ; pas de métadonnées SEO propres par produit/page (champs dédiés) : elles viennent des modèles de réglages.
-- Audit mobile : accueil fait et corrigé ; fiche produit, panier et formulaire de commande faits et corrigés ; restent la page de confirmation de commande et le compte. Images des bannières/catégories sans dimensions, boutons flottants (roue, panier, chat, retour en haut) pas davantage regroupés.
+- Audit mobile : accueil fait et corrigé ; fiche produit, panier et formulaire de commande faits et corrigés ; compte déconnecté fait ; restent l'espace connecté du compte (commandes, profil, adresses) et la page de confirmation de commande. Images des bannières/catégories sans dimensions, boutons flottants (roue, panier, chat, retour en haut) pas davantage regroupés.
 
 - Champs téléphone de la newsletter (indicatif pays ~36×26 px) encore trop petits au toucher.
 
