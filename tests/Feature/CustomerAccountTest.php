@@ -140,7 +140,7 @@ class CustomerAccountTest extends TestCase
         $this->post(route('account.register'), $this->registration())->assertSessionHasErrors('email');
         $this->post(route('account.register'), $this->registration(['email' => 'new@example.com', 'password_confirmation' => 'autre']))->assertSessionHasErrors('password');
         $this->post(route('account.register'), $this->registration(['email' => 'new@example.com', 'terms' => null]))->assertSessionHasErrors('terms');
-        $this->post(route('account.register'), $this->registration(['email' => 'new@example.com', 'password' => 'court', 'password_confirmation' => 'court']))->assertSessionHasErrors('password');
+        $this->post(route('account.register'), $this->registration(['email' => 'new@example.com', 'password' => 'abc', 'password_confirmation' => 'abc']))->assertSessionHasErrors('password');
         $this->assertGuest();
     }
 
@@ -234,5 +234,16 @@ class CustomerAccountTest extends TestCase
 
         $this->assertSame($user->id, Customer::query()->where('phone', '+2250700000077')->value('user_id'));
         $this->get('/account')->assertOk()->assertSee('MK-'.now()->format('Y'));
+    }
+
+    public function test_password_minimum_is_four_characters_and_configurable(): void
+    {
+        $this->post(route('account.register'), $this->registration(['email' => 'a@example.com', 'phone' => '+225 07 11 22 33 01', 'password' => 'abcd', 'password_confirmation' => 'abcd']))->assertSessionHasNoErrors();
+
+        auth()->logout();
+
+        Setting::putMany(['password_min_length' => 8]);
+
+        $this->post(route('account.register'), $this->registration(['email' => 'b@example.com', 'phone' => '+225 07 11 22 33 02', 'password' => 'abcd', 'password_confirmation' => 'abcd']))->assertSessionHasErrors('password');
     }
 }

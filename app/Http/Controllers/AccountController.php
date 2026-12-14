@@ -7,11 +7,11 @@ use App\Models\Customer;
 use App\Models\Order;
 use App\OrderStatus;
 use App\Support\AccountLinker;
+use App\Support\PasswordPolicy;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\RateLimiter;
-use Illuminate\Validation\Rules\Password;
 use Illuminate\View\View;
 
 /**
@@ -94,7 +94,7 @@ class AccountController extends Controller
     {
         $request->validate([
             'current_password' => ['required', 'current_password'],
-            'password' => ['required', 'confirmed', Password::min(8)],
+            'password' => ['required', 'confirmed', PasswordPolicy::rule()],
         ], [
             'current_password.current_password' => 'Le mot de passe actuel est incorrect.',
             'password.confirmed' => 'Les deux mots de passe ne correspondent pas.',

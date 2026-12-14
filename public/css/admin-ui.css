@@ -334,3 +334,42 @@ body.rte-lock { overflow: hidden; }
 .rte-gen { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
 .rte-gen .btn { white-space: nowrap; }
 @media (max-width: 640px) { .rte-bar { top: 0; position: static; } .rte-area { padding: 14px; } }
+
+/* Mobile : tableau de bord plus compact, cibles tactiles de 44 px */
+@media (max-width: 640px) {
+  .top { padding-top: 12px; }
+  .top-actions { gap: 8px; }
+  .top-user-link { min-height: 44px; padding: 0 4px; }
+  .top-user { padding: 0 6px 0 4px; }
+  .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .kpis .kpi:last-child:nth-child(odd) { grid-column: 1 / -1; }
+  .kpi { padding: 14px 12px; }
+  .kpi-ic { width: 36px; height: 36px; border-radius: 10px; }
+  .kpi-label { font-size: 12.5px; margin-top: 8px; }
+  .kpi-value { font-size: 20px; margin: 2px 0 4px; }
+  .kpi-change { font-size: 11.5px; flex-wrap: wrap; gap: 2px 4px; }
+  .kpi .spark { height: 28px; padding-top: 6px; }
+  .card .link, .card-head .link { display: inline-flex; align-items: center; min-height: 44px; padding: 0 4px; }
+  .hbar { min-height: 44px; }
+  .hbar .bar { height: 11px; }
+  .table a.strong { display: inline-block; padding: 8px 0; }
+  .table.dash-orders th:nth-child(1), .table.dash-orders td:nth-child(1), .table.dash-orders th:nth-child(4), .table.dash-orders td:nth-child(4) { display: none; }
+  .table.dash-orders th, .table.dash-orders td { padding: 10px 12px; }
+  .table-wrap:has(.dash-orders) { overflow-x: visible; }
+  .banner { padding: 18px 16px; gap: 12px; }
+  .banner-ic { width: 48px; height: 48px; }
+  .banner h2 { font-size: 17px; }
+  .banner p { margin: 2px 0 10px; font-size: 13.5px; }
+  .banner .btn-sm { height: 44px; }
+  .switch { position: relative; }
+  .switch::after { content: ""; position: absolute; inset: -10px -4px; }
+  svg text, .chart text { font-size: 12px; }
+}
+
+@media (max-width: 640px) {
+  .top-actions { flex-wrap: nowrap; justify-content: flex-start; }
+  .top-actions form:has(.period), .top-actions .period { flex: 1 1 0; min-width: 0; }
+  .top-actions .period { width: 100%; padding-left: 8px; padding-right: 4px; }
+  .top-actions .period .ts-wrapper, .top-actions .period .ts-control { min-width: 0; max-width: 100%; }
+  .top-user-name { display: none; }
+}

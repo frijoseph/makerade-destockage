@@ -121,7 +121,7 @@
         @forelse ($topProducts as $i => $product)
             <div class="rank">
                 <span class="rank-n">{{ $i + 1 }}</span>
-                <span class="rank-img">@if ($product['image'])<img src="{{ $product['image'] }}" alt="" loading="lazy">@else<x-admin.icon name="box" :size="18" />@endif</span>
+                <span class="rank-img">@if ($product['image'])<img src="{{ $product['image'] }}" alt="" width="42" height="42" loading="lazy">@else<x-admin.icon name="box" :size="18" />@endif</span>
                 <span class="rank-tx"><b>{{ $product['name'] }}</b><small>{{ $product['variant'] }}</small></span>
                 <span class="rank-v"><b>{{ $product['units'] }} vendus</b><small>{{ Money::format($product['revenue']) }}</small></span>
             </div>
@@ -151,7 +151,7 @@
         <a href="{{ route('admin.orders.index') }}" class="link">Tout voir</a>
     </header>
     <div class="table-wrap">
-        <table class="table">
+        <table class="table dash-orders">
             <thead><tr><th>Date</th><th>Commande</th><th>Statut</th><th>Paiement</th><th class="num">Montant</th></tr></thead>
             <tbody>
             @forelse ($recentOrders as $order)

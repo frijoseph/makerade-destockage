@@ -48,7 +48,7 @@
                 <label>E-mail <em>(facultatif)</em><input type="email" name="email" value="{{ old('email') }}" autocomplete="email" placeholder="vous@exemple.com" @error('email') class="invalid" @enderror>@error('email')<small class="fe">{{ $message }}</small>@enderror<small class="hint">Utile pour récupérer votre mot de passe et recevoir vos reçus.</small></label>
                 <div class="row2">
                     <label>Mot de passe
-                        <span class="pass"><input type="password" name="password" required autocomplete="new-password" placeholder="8 caractères minimum" @error('password') class="invalid" @enderror><button type="button" data-toggle-pass aria-label="Afficher le mot de passe"><x-icon name="eye" :size="18" /></button></span>
+                        <span class="pass"><input type="password" name="password" required autocomplete="new-password" placeholder="{{ \App\Support\PasswordPolicy::hint() }}" @error('password') class="invalid" @enderror><button type="button" data-toggle-pass aria-label="Afficher le mot de passe"><x-icon name="eye" :size="18" /></button></span>
                         @error('password')<small class="fe">{{ $message }}</small>@enderror
                     </label>
                     <label>Confirmation<input type="password" name="password_confirmation" required autocomplete="new-password"></label>
@@ -134,7 +134,7 @@
         @csrf @method('PUT')
         <label>Mot de passe actuel<input type="password" name="current_password" required autocomplete="current-password" @error('current_password') class="invalid" @enderror>@error('current_password')<small class="fe">{{ $message }}</small>@enderror</label>
         <div class="row2">
-            <label>Nouveau mot de passe<input type="password" name="password" required autocomplete="new-password" placeholder="8 caractères minimum" @error('password') class="invalid" @enderror>@error('password')<small class="fe">{{ $message }}</small>@enderror</label>
+            <label>Nouveau mot de passe<input type="password" name="password" required autocomplete="new-password" placeholder="{{ \App\Support\PasswordPolicy::hint() }}" @error('password') class="invalid" @enderror>@error('password')<small class="fe">{{ $message }}</small>@enderror</label>
             <label>Confirmation<input type="password" name="password_confirmation" required autocomplete="new-password"></label>
         </div>
         <button class="btn btn-primary btn-lg">Modifier le mot de passe</button>

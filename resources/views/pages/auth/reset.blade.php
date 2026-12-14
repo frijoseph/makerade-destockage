@@ -2,7 +2,7 @@
 @section('title', 'Nouveau mot de passe')
 
 @section('content')
-@php $title = 'Nouveau mot de passe'; $sub = 'Choisissez un mot de passe d’au moins 8 caractères.'; @endphp
+@php $title = 'Nouveau mot de passe'; $sub = 'Choisissez un mot de passe d’au moins '.\App\Support\PasswordPolicy::minLength().' caractères.'; @endphp
 @include('partials.page-head')
 <section class="container section tight">
     <div class="auth reveal">

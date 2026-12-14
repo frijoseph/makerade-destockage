@@ -81,7 +81,7 @@ class UserManagementTest extends TestCase
 
         $this->postJson(route('admin.users.store'), $this->payload(['role' => 'admin', 'email' => null]))->assertJsonValidationErrors('email');
         $this->postJson(route('admin.users.store'), $this->payload(['role' => 'customer', 'phone' => null]))->assertJsonValidationErrors('phone');
-        $this->postJson(route('admin.users.store'), $this->payload(['password' => 'court']))->assertJsonValidationErrors('password');
+        $this->postJson(route('admin.users.store'), $this->payload(['password' => 'abc']))->assertJsonValidationErrors('password');
     }
 
     public function test_email_and_phone_stay_unique(): void

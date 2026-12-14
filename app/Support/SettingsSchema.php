@@ -313,6 +313,13 @@ class SettingsSchema
                     ]],
                 ],
             ],
+            'security' => [
+                'label' => 'Sécurité des comptes',
+                'icon' => 'settings',
+                'fields' => [
+                    'password_min_length' => ['type' => 'number', 'label' => 'Longueur minimale des mots de passe', 'help' => 'S’applique à tous les comptes (clients et équipe) à l’inscription, au changement et à la réinitialisation. Les mots de passe courts sont faciles à deviner : 8 ou plus est conseillé en production.', 'default' => 4, 'rules' => ['required', 'integer', 'min:1', 'max:64']],
+                ],
+            ],
             'seo' => [
                 'label' => 'Référencement (SEO)',
                 'icon' => 'search',

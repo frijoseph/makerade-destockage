@@ -15,7 +15,7 @@
             ['name' => 'role', 'label' => 'Rôle', 'type' => 'select', 'options' => $roles, 'help' => 'Administrateur : tout. Gestionnaire : l’administration sans les paramètres ni les utilisateurs. Client : boutique uniquement.'],
             ['name' => 'email', 'label' => 'E-mail', 'type' => 'email', 'help' => 'Obligatoire pour un administrateur ou un gestionnaire (identifiant de connexion).'],
             ['name' => 'phone', 'label' => 'Téléphone', 'type' => 'text', 'placeholder' => '+2250700000000', 'help' => 'Obligatoire pour un client. Format international.'],
-            ['name' => 'password', 'label' => 'Mot de passe', 'type' => 'password', 'help' => '8 caractères minimum. Laissez vide pour conserver le mot de passe actuel.'],
+            ['name' => 'password', 'label' => 'Mot de passe', 'type' => 'password', 'help' => \App\Support\PasswordPolicy::hint().'. Laissez vide pour conserver le mot de passe actuel.'],
             ['name' => 'city', 'label' => 'Ville (profil)', 'type' => 'text'],
             ['name' => 'address', 'label' => 'Adresse (profil)', 'type' => 'textarea', 'wide' => true],
             ['name' => 'is_active', 'label' => 'Compte actif', 'type' => 'checkbox', 'help' => 'Un compte désactivé ne peut plus se connecter.', 'wide' => true],

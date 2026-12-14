@@ -30,7 +30,7 @@
             @method('PUT')
             <div class="form-grid">
                 <label class="field span-2"><span>Mot de passe actuel</span><input type="password" name="current_password" required autocomplete="current-password" @error('current_password') aria-invalid="true" @enderror></label>
-                <label class="field"><span>Nouveau mot de passe</span><input type="password" name="password" required minlength="8" autocomplete="new-password" @error('password') aria-invalid="true" @enderror><small>8 caractères minimum.</small></label>
+                <label class="field"><span>Nouveau mot de passe</span><input type="password" name="password" required minlength="{{ \App\Support\PasswordPolicy::minLength() }}" autocomplete="new-password" @error('password') aria-invalid="true" @enderror><small>{{ \App\Support\PasswordPolicy::hint() }}.</small></label>
                 <label class="field"><span>Confirmer</span><input type="password" name="password_confirmation" required minlength="8" autocomplete="new-password"></label>
             </div>
             <div class="form-actions"><button class="btn btn-primary">Changer le mot de passe</button></div>

@@ -3,11 +3,11 @@
 namespace App\Http\Requests;
 
 use App\Http\Requests\Concerns\NormalizesPhone;
+use App\Support\PasswordPolicy;
 use App\UserRole;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
-use Illuminate\Validation\Rules\Password;
 
 class UserRequest extends FormRequest
 {
@@ -41,7 +41,7 @@ class UserRequest extends FormRequest
             'role' => ['required', Rule::enum(UserRole::class)],
             'email' => [Rule::requiredIf(! $isCustomer), 'nullable', 'email', 'max:255', Rule::unique('users', 'email')->ignore($user)],
             'phone' => [Rule::requiredIf($isCustomer), 'nullable', 'string', 'regex:/^\+\d{8,15}$/', Rule::unique('users', 'phone')->ignore($user)],
-            'password' => [$user ? 'nullable' : 'required', Password::min(8)],
+            'password' => [$user ? 'nullable' : 'required', PasswordPolicy::rule()],
             'is_active' => ['boolean'],
             'city' => ['nullable', 'string', 'max:120'],
             'address' => ['nullable', 'string', 'max:500'],
