@@ -2,6 +2,8 @@
 
 | Commit | Date | Message |
 | --- | --- | --- |
+| `c29b3ae` | 2026-12-14 | Espace client mobile : champs à 16px, liens de commande 44px, autocomplétion du profil |
+| `fa9fe05` | 2026-12-14 | Reprise : audit mobile de la confirmation de commande |
 | `f92d826` | 2026-12-14 | Confirmation de commande mobile : cartes en premier, suivi visible, téléphone 44px, pied de page allégé |
 | `9591592` | 2026-12-14 | Reprise : audit mobile de la page compte |
 | `1dfb053` | 2026-12-14 | Compte mobile : champs à 16px, zones tactiles 44px, bouton flottant masqué, pied de page allégé |

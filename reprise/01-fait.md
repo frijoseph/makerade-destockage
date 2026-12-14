@@ -132,3 +132,11 @@ Les tests PHPUnit passent (193 avant le chantier assistant vendeur/WhatsApp ; le
 - Téléphone cliquable à 44 px, bouton panier flottant masqué, newsletter/colonnes/moyens de paiement du pied de page masqués (`body[data-page="checkout.show"]` dans `public/css/motion.css`) : page de 3 200 px à ~1 900 px.
 - Méthode d'audit : adresse signée `checkout.show` générée par un script PHP temporaire (supprimé) sur la dernière commande locale.
 - Non vérifié : confettis, bouton WhatsApp de commande (désactivé en local), vrai téléphone.
+
+## Audit mobile de l'espace client et corrections (commit `c29b3ae`, déployé)
+- Audité avec un **client de test local** (`client.audit@makerade.test`, mot de passe dans le dossier temporaire de session, pas dans le dépôt) ; la commande `MK-2026-00153` a été rattachée à ce client en base locale pour voir une carte de commande. Le navigateur intégré était connecté en administrateur (`/account` redirige alors vers `/admin`) : déconnexion faite pour tester.
+- Champs de l'espace client (infos, mot de passe, rattachement d'une commande) à 16 px sur mobile ; liens « Voir le détail » et « Reçu » des cartes de commande à 44 px (bloc « Espace client » de `public/css/motion.css`).
+- `autocomplete` ajouté au profil : `name`, `email`, `address-level2`, `street-address` (`pages/account.blade.php`).
+- Onglets « Mes commandes / Mes informations / Mot de passe » laissés tels quels (111 px chacun).
+- Piège de déploiement : après rechargement du terminal cPanel, `php` pointait sur le PHP web (en-têtes HTTP au lieu d'artisan) ; utiliser `/opt/alt/php84/usr/bin/php artisan …`. Sur le serveur, `public/.htaccess` modifié et `public/.user.ini` non suivi sont des fichiers de l'hébergeur, à ne pas toucher.
+- Audit mobile terminé pour toutes les pages (accueil, produit, panier, commande, confirmation, compte déconnecté et connecté). Non vérifié sur un vrai téléphone.
