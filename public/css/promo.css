@@ -291,8 +291,7 @@ a.ann-item:hover span { text-decoration: underline; }
 .ok-actions { display: grid; gap: 10px; }
 @media (max-width: 820px) {
   .ok-grid { grid-template-columns: 1fr; }
-  .ok-side { order: -1; }
-  .ok-actions .btn-ghost { display: none; }
+  .ok-actions a[href*="/recu"] { display: none; }
 }
 @media (prefers-reduced-motion: reduce) { html:not(.mk-motion) .ok-badge, html:not(.mk-motion) .ok-steps li.cur i { animation: none; } }
 
