@@ -2,6 +2,8 @@
 
 | Commit | Date | Message |
 | --- | --- | --- |
+| `7de3bcd` | 2026-12-14 | Accueil mobile : un seul h1, zones tactiles 44px, textes lisibles, images dimensionnées, bouton retour en haut rangé |
+| `df6ee93` | 2026-12-14 | Reprise : mobile fluide, SEO, réseaux sociaux et page Nos sites |
 | `4506563` | 2026-12-14 | Mobile : chat par défaut, animations fluides, SEO complet, réseaux sociaux, lien Contact et page Nos sites |
 | `4eb2198` | 2026-12-14 | Reprise : PWA, notifications push, mobile et déploiement à jour |
 | `b2c8961` | 2026-12-14 | PWA installable, notifications push de commande, roue/popups/chat adaptés au mobile et animés |

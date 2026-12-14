@@ -92,3 +92,11 @@ Les tests PHPUnit passent (193 avant le chantier assistant vendeur/WhatsApp ; le
 - **Menu** : lien « Contact » en fin de menu (réglable) ; « Nos sites » dans le pied de page et le menu.
 - **Page « Nos sites »** (`/nos-sites`) : groupe de réglages « Nos sites » (titre, intro, bouton, liste nom/adresse/description/image) ; 404 tant que la liste est vide.
 - Tests : `SeoTest` (9) ; suite complète 283 verts.
+
+## Audit mobile de l'accueil et corrections (commit `7de3bcd`, déployé)
+- Audit à 375×812 (mesures par script + captures) : pas de débordement horizontal, menu du bas et marge corrects ; points corrigés ci-dessous.
+- **Un seul `<h1>`** : seul le titre du premier slide est un h1, les autres sont des `h2.fh-h` (mêmes styles via `:is(h1,h2.fh-h)` dans fresh/fx/promo.css).
+- **Zones tactiles 44 px** (bloc mobile en fin de `public/css/motion.css`) : puces du slider, favoris, « Voir tout », noms de produits, fermeture de l'annonce, panier d'en-tête, liens du pied de page (zone invisible `::after` qui déborde du dessin).
+- **Textes** : petits textes (variantes, anciens prix, étiquettes) à 12 px minimum, badges à 11,5 px.
+- **Images produit** : `width`/`height` ajoutés (`product-art`) pour éviter les sauts de mise en page.
+- **Bouton retour en haut** déplacé à droite, au-dessus du chat.
