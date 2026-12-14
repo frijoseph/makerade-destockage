@@ -386,13 +386,13 @@ body.rte-lock { overflow: hidden; }
   .pager a, .pager span, .pagination a, .pagination span { min-width: 44px; min-height: 44px; display: inline-flex; align-items: center; justify-content: center; }
   .icon-btn { width: 44px; height: 44px; }
 
-  .orders-toolbar { display: grid; grid-template-columns: 1fr auto; gap: 8px; }
-  .orders-toolbar .search { grid-column: 1; }
-  .orders-toolbar .filters-toggle { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; }
-  .orders-toolbar > select, .orders-toolbar > .ts-wrapper, .orders-toolbar > button:not(.filters-toggle) { display: none; }
-  .orders-toolbar.filters-open > .ts-wrapper { display: block; grid-column: 1 / -1; }
-  .orders-toolbar.filters-open > button:not(.filters-toggle) { display: inline-flex; grid-column: 1 / -1; justify-content: center; min-height: 44px; }
-  .orders-toolbar input, .orders-toolbar .ts-control, .orders-toolbar .ts-control input { font-size: 16px !important; }
+  .fold-toolbar { display: grid; grid-template-columns: 1fr auto; gap: 8px; }
+  .fold-toolbar .search { grid-column: 1; }
+  .fold-toolbar .filters-toggle { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; }
+  .fold-toolbar > select, .fold-toolbar > .ts-wrapper, .fold-toolbar > button:not(.filters-toggle) { display: none; }
+  .fold-toolbar.filters-open > .ts-wrapper { display: block; grid-column: 1 / -1; }
+  .fold-toolbar.filters-open > button:not(.filters-toggle) { display: inline-flex; grid-column: 1 / -1; justify-content: center; min-height: 44px; }
+  .fold-toolbar input, .fold-toolbar .ts-control, .fold-toolbar .ts-control input { font-size: 16px !important; }
 
   .orders-table, .orders-table tbody { display: block; width: 100%; }
   .orders-table thead { display: none; }
@@ -417,4 +417,33 @@ body.rte-lock { overflow: hidden; }
   .orders-table td.actions .icon-btn { width: 44px; height: 44px; }
   .orders-table td:nth-child(1) a { display: inline-flex; align-items: center; min-height: 44px; padding: 0; }
   .top p { display: none; }
+}
+
+.more-menu { display: none; }
+
+/* Mobile : produits en cartes, actions secondaires dans « Plus » */
+@media (max-width: 640px) {
+  .act-secondary { display: none; }
+  .more-menu { display: block; position: relative; }
+  .more-menu summary { list-style: none; display: inline-flex; align-items: center; justify-content: center; width: 44px; min-height: 44px; padding: 0; cursor: pointer; }
+  .more-menu summary::-webkit-details-marker { display: none; }
+  .more-panel { position: absolute; left: 0; top: calc(100% + 6px); z-index: 40; min-width: 200px; padding: 6px; background: var(--card, #fff); border: 1px solid var(--line); border-radius: 12px; box-shadow: 0 12px 30px rgba(20, 24, 40, .16); }
+  .more-panel a { display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 0 12px; border-radius: 8px; font-weight: 600; }
+
+  .products-table, .products-table tbody { display: block; width: 100%; }
+  .products-table thead { display: none; }
+  .table-wrap:has(.products-table) { overflow-x: visible; margin: 0; }
+  .products-table tr { display: grid; grid-template-columns: 1fr auto; gap: 4px 10px; padding: 12px 4px; border-bottom: 1px solid var(--line); }
+  .products-table td { display: block; padding: 0; border: 0; min-width: 0; }
+  .products-table td:nth-child(1) { grid-column: 1 / -1; grid-row: 1; }
+  .products-table td:nth-child(4) { grid-column: 1; grid-row: 2; text-align: left; }
+  .products-table td:nth-child(5) { grid-column: 2; grid-row: 2; text-align: right; }
+  .products-table td:nth-child(2), .products-table td:nth-child(3) { grid-row: 3; font-size: 12px; color: var(--muted); }
+  .products-table td:nth-child(2) { grid-column: 1; }
+  .products-table td:nth-child(3) { grid-column: 2; text-align: right; }
+  .products-table td:nth-child(6) { grid-column: 1 / -1; grid-row: 4; display: flex; flex-wrap: wrap; gap: 6px; padding-top: 4px; }
+  .products-table td.actions { grid-column: 1 / -1; grid-row: 5; display: flex; gap: 8px; justify-content: flex-end; }
+  .products-table td.actions form { margin: 0; }
+  .products-table td.actions .icon-btn { width: 44px; height: 44px; }
+  .products-table td:nth-child(1) a.strong { display: inline-flex; align-items: center; min-height: 44px; padding: 0; }
 }

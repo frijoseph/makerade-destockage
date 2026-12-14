@@ -5,9 +5,16 @@
 @section('heading', 'Produits')
 @section('subheading', 'Votre catalogue : prix, remises, visibilité et niveau de stock.')
 @section('actions')
-    <a href="{{ route('admin.products.export') }}" class="btn"><x-admin.icon name="copy" :size="17" /> Exporter (Excel)</a>
-    <a href="{{ route('admin.products.import') }}" class="btn"><x-admin.icon name="plus" :size="17" /> Importer (Excel)</a>
-    <a href="{{ route('admin.products.create') }}" class="btn btn-primary"><x-admin.icon name="plus" :size="18" :stroke="2.4" /> Nouveau produit</a>
+    <a href="{{ route('admin.products.export') }}" class="btn act-secondary"><x-admin.icon name="copy" :size="17" /> Exporter (Excel)</a>
+    <a href="{{ route('admin.products.import') }}" class="btn act-secondary"><x-admin.icon name="plus" :size="17" /> Importer (Excel)</a>
+    <details class="more-menu">
+        <summary class="btn" aria-label="Plus d’actions"><x-admin.icon name="dots" :size="18" /></summary>
+        <div class="more-panel">
+            <a href="{{ route('admin.products.export') }}"><x-admin.icon name="copy" :size="17" /> Exporter (Excel)</a>
+            <a href="{{ route('admin.products.import') }}"><x-admin.icon name="plus" :size="17" /> Importer (Excel)</a>
+        </div>
+    </details>
+    <a href="{{ route('admin.products.create') }}" class="btn btn-primary"><x-admin.icon name="plus" :size="18" :stroke="2.4" /> <span class="lbl-long">Nouveau produit</span><span class="lbl-short">Produit</span></a>
 @endsection
 
 @section('content')
@@ -19,12 +26,13 @@
 </section>
 
 <section class="card">
-    <form method="GET" class="toolbar" data-filters style="margin-bottom: 18px">
+    <form method="GET" class="toolbar fold-toolbar" data-filters style="margin-bottom: 18px">
         <label class="search grow">
             <x-admin.icon name="search" :size="18" />
             <span class="sr-only">Rechercher</span>
             <input type="search" name="q" value="{{ request('q') }}" data-label="Recherche" placeholder="Nom, format ou référence" autocomplete="off">
         </label>
+        <button type="button" class="btn filters-toggle" aria-expanded="false" onclick="const f=this.closest('form');this.setAttribute('aria-expanded',f.classList.toggle('filters-open'))"><x-admin.icon name="filter" :size="16" /> Filtres</button>
         <select name="category" aria-label="Catégorie" data-label="Catégorie">
             <option value="">Toutes les catégories</option>
             @foreach ($categories as $category)
@@ -61,14 +69,14 @@
     </form>
 
     <div class="table-wrap">
-        <table class="table">
+        <table class="table products-table">
             <thead><tr><th>Produit</th><th>Catégorie</th><th>Marque</th><th class="num">Prix</th><th class="num">Stock</th><th>Visibilité</th><th class="actions"><span class="sr-only">Actions</span></th></tr></thead>
             <tbody>
             @forelse ($products as $product)
                 <tr data-href="{{ route('admin.products.edit', $product) }}">
                     <td>
                         <div class="thumb">
-                            @if ($product->image_url)<img src="{{ $product->image_url }}" alt="" loading="lazy">@else<span class="ph" style="background: {{ $product->c1 }}22"><x-admin.icon name="box" :size="18" /></span>@endif
+                            @if ($product->image_url)<img src="{{ $product->image_url }}" alt="" width="44" height="44" loading="lazy">@else<span class="ph" style="background: {{ $product->c1 }}22"><x-admin.icon name="box" :size="18" /></span>@endif
                             <span><a href="{{ route('admin.products.edit', $product) }}" class="strong">{{ $product->name }}</a><small>{{ $product->variant }} · {{ $product->sku }}@if ($product->variants_count) · {{ $product->variants_count }} variante(s)@endif</small></span>
                         </div>
                     </td>

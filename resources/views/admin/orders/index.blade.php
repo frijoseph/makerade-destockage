@@ -29,7 +29,7 @@
 </nav>
 
 <section class="card">
-    <form method="GET" class="toolbar orders-toolbar" data-filters style="margin-bottom: 18px">
+    <form method="GET" class="toolbar fold-toolbar" data-filters style="margin-bottom: 18px">
         @if (request('status'))<input type="hidden" name="status" value="{{ request('status') }}">@endif
         <label class="search grow">
             <x-admin.icon name="search" :size="18" />
