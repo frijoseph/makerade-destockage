@@ -2,6 +2,15 @@
 
 | Commit | Date | Message |
 | --- | --- | --- |
+| `63a6188` | 2026-12-14 | Assistant vendeur : commande guidée, voix, promos/catalogue, WhatsApp et messageries e-mail prêtes à l'emploi |
+| `4c5bcf8` | 2026-11-24 | Éditeur de texte riche et rédaction automatique unique des descriptions et articles |
+| `2fb5fd9` | 2026-11-23 | Panier : formulaire de livraison dans la grande colonne |
+| `0d9aad5` | 2026-11-23 | Retrait du texte de crédits photos du pied de page |
+| `2485a54` | 2026-11-23 | Audit de sécurité : déconnexion des comptes désactivés, fiches clients protégées, noms de fichiers sûrs |
+| `c3fe400` | 2026-11-23 | Gestion des utilisateurs en admin, redirection des admins depuis /account |
+| `4aa74aa` | 2026-11-23 | Médiathèque : dossiers, compression des images et sélecteur dans les fiches produit |
+| `eb7859a` | 2026-11-23 | E-mails automatiques, réglages SMTP dans l'admin et sous-menus de l'en-tête |
+| `f645b5d` | 2026-11-23 | Ajout du dossier de reprise du projet |
 | `ea8d392` | 2026-11-22 | Admin : page Mon profil, menu profil/déconnexion et en-tête opaque |
 | `817bee7` | 2026-11-22 | Bandeau newsletter : le champ téléphone n'est plus écrasé par le bouton |
 | `7a806dd` | 2026-11-22 | Confirmation de commande repensée pour mobile et commande sans compte mise en avant |
