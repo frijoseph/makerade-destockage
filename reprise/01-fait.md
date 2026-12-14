@@ -67,3 +67,11 @@ En-têtes (CSP, HSTS, anti-framing), SRI sur les scripts CDN, verrouillage de co
 
 ## Tests
 Les tests PHPUnit passent (193 avant le chantier assistant vendeur/WhatsApp ; les tests ciblés ChatBot, Assistant, Checkout, WhatsApp, E-mails, AdminPages et StorefrontSettings sont verts, la suite complète n'a pas été relancée depuis) (`php artisan test --compact`), Pint propre.
+
+## Déploiement de test (cPanel Hubmox, Olazone)
+- Site en ligne sur `https://makerade.hubmox.com` (sous-domaine de test ; le vrai nom de domaine sera choisi plus tard). Même compte cPanel que Hubmox mais **dossiers séparés** : code dans `~/makerade` (clone HTTPS de `feat/back-office`, dépôt public, pas de clé de déploiement nécessaire), racine web `~/makerade/public`. Ne jamais toucher aux dossiers de Hubmox (`public_html`, `apps`, `mesdeploiements`, etc.).
+- Base MySQL dédiée `hubmoxco_makerade` (utilisateur `hubmoxco_mkrd`) ; `.env` de production (`APP_DEBUG=false`, `APP_URL` https, sessions sécurisées, `SESSION_DRIVER=file`, `CACHE_STORE=file`). Identifiants admin générés sur le serveur dans `~/makerade-admin.txt` (à changer à la première connexion).
+- Composer 2.11 installé dans `~/bin/composer` ; `migrate --force --seed`, `storage:link`, `optimize` faits. Cron cPanel : `schedule:run` chaque minute (PHP 8.4) ajouté au crontab du compte, sauvegarde de l'ancien dans `~/tmp/crontab.bak`.
+- Piège rencontré : erreur 500 tant que le sous-domaine avait une version PHP fixée (`ea-php84`) sans les extensions mbstring/pdo_mysql/curl/gd/zip/bcmath ; réglé en le remettant sur la version PHP par défaut du compte (`version=inherit`, PHP 8.4 « alt-php84 »).
+- Pas d'accès SSH depuis le PC (port 22 fermé côté hébergeur) : tout se fait via le Terminal de cPanel (jailshell, `uapi` disponible). Alias local `hubmox_deploy` prêt dans `~/.ssh/config` si l'hébergeur ouvre le port.
+- Mise à jour du site : dans le Terminal cPanel, `cd ~/makerade && git pull && ~/bin/composer install --no-dev --optimize-autoloader && php artisan migrate --force && php artisan optimize`.

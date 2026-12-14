@@ -29,3 +29,10 @@
 - Choisir le fournisseur SMS (vérification de téléphone).
 - Fournir une clé API si l'IA est souhaitée en plus du robot.
 - Valider le contenu des règles du robot (« Paramètres › Assistant IA ») et des textes de la boutique.
+
+## Déploiement (suite)
+- Tester le site en ligne dans un navigateur (chat, commande guidée, panier) et vérifier que le cron tourne ; la page d'accueil ne semblait pas contenir `assistant.js` lors du premier contrôle : à confirmer.
+- Changer le mot de passe admin, renseigner le numéro WhatsApp réel et l'e-mail d'envoi (test d'envoi depuis Paramètres › E-mails).
+- Choisir le vrai nom de domaine : créer le domaine vers `~/makerade/public`, mettre à jour `APP_URL`, relancer `php artisan optimize`, puis supprimer le sous-domaine de test si souhaité.
+- Le dépôt GitHub est public : le code et ces fichiers de reprise (identifiants de test locaux) sont visibles ; envisager de le passer en privé (le clone du serveur devra alors utiliser une clé de déploiement).
+- Demander à Olazone d'ouvrir le SSH externe si besoin ; la charge combinée Hubmox + Makerade sur le même serveur mutualisé reste à surveiller.
