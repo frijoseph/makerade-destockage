@@ -125,3 +125,10 @@ Les tests PHPUnit passent (193 avant le chantier assistant vendeur/WhatsApp ; le
 - Champs de connexion/inscription à 16 px (plus de zoom iPhone), onglets à 44 px, œil du mot de passe 44×44, cases à cocher « Rester connecté » / conditions avec ligne de 44 px, liens « Mot de passe oublié » et « conditions générales » à 45 px (bloc « Compte » de `public/css/motion.css`, ciblé par `body[data-page="account"]`).
 - Bouton panier flottant masqué sur la page ; newsletter, colonnes de liens et moyens de paiement du pied de page masqués (page d'inscription de ~2 980 px à ~1 650 px).
 - Non audité : l'espace connecté (commandes, profil, adresses), qui demande une session ; rien testé sur un vrai téléphone.
+
+## Audit mobile de la confirmation de commande et corrections (commit `f92d826`, déployé)
+- **Cartes de commande en premier** : suppression de `.ok-side { order: -1 }` (`public/css/promo.css`) ; Livraison/Paiement/Articles démarrent vers 630 px au lieu de ~1 100 px, création de compte et notifications passent après.
+- **« Suivre ma commande » visible** sur mobile : seule la règle `.ok-actions a[href*="/recu"]` masque désormais « Imprimer mon reçu ».
+- Téléphone cliquable à 44 px, bouton panier flottant masqué, newsletter/colonnes/moyens de paiement du pied de page masqués (`body[data-page="checkout.show"]` dans `public/css/motion.css`) : page de 3 200 px à ~1 900 px.
+- Méthode d'audit : adresse signée `checkout.show` générée par un script PHP temporaire (supprimé) sur la dernière commande locale.
+- Non vérifié : confettis, bouton WhatsApp de commande (désactivé en local), vrai téléphone.

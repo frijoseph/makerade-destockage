@@ -2,6 +2,8 @@
 
 | Commit | Date | Message |
 | --- | --- | --- |
+| `f92d826` | 2026-12-14 | Confirmation de commande mobile : cartes en premier, suivi visible, téléphone 44px, pied de page allégé |
+| `9591592` | 2026-12-14 | Reprise : audit mobile de la page compte |
 | `1dfb053` | 2026-12-14 | Compte mobile : champs à 16px, zones tactiles 44px, bouton flottant masqué, pied de page allégé |
 | `0b4578b` | 2026-12-14 | Reprise : correction d'une phrase dupliquée |
 | `3ff1436` | 2026-12-14 | Reprise : audit mobile du formulaire de commande |
