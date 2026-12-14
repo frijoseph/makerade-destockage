@@ -176,3 +176,9 @@ Les tests PHPUnit passent (193 avant le chantier assistant vendeur/WhatsApp ; le
 - **Règles communes** (fin de `admin-ui.css`, ≤ 640 px) : pas de débordement (`min-width:0`, boutons d'en-tête qui passent à la ligne), champs 16 px, cibles 44 px (boutons, icônes, éditeur de texte avec défilement interne, liens tel/WhatsApp/e-mail), titre 21 px.
 - Résultat mesuré : aucune page ne déborde, aucune cible sous 42 px, aucun champ sous 16 px.
 - Non fait / non vérifié : page de connexion admin (session ouverte), 8 groupes de Paramètres non mesurés (9 sur 17 faits), images sans dimensions (≈ 14 : réglages Accueil, détail commande, produit), en-tête de Produits passé de 128 à 178 px, rendu desktop non revérifié, lignes ajoutées dynamiquement non testées, aucun test sur vrai téléphone.
+
+## Images des cartes produit plus grandes (commit `13f3667`, déployé)
+- Constat : les photos sont déjà recadrées près des bords ; c'étaient les marges intérieures du cadre (34 px en haut pour les badges, 18 px sur les côtés) qui les rendaient petites.
+- Correction en fin de `public/css/motion.css` : `.pcard .pimg` en `padding: 8px 8px 2px`, image à 100 % du cadre (`object-fit: contain`). La hauteur du cadre et le format des cartes ne changent pas.
+- Mesuré : desktop 1280 px ≈ 199×116 → 215×140 px ; mobile 375 px ≈ 134×92 → 150×120 px ; pas de débordement.
+- Limites : les photos très larges (tubes Colgate, ratio 3:1) restent limitées par la largeur du cadre ; badges et cœur se superposent à l'image sur les photos larges ; cartes de l'accueil non vérifiées visuellement. Pour des produits encore plus grands il faudrait augmenter la hauteur du cadre (change le format).
