@@ -154,3 +154,8 @@ html { -webkit-tap-highlight-color: transparent; }
   body[data-page="account"] .authform .auth-row a { padding: 8px 0; }
   body[data-page="account"] .authform .btn.block { position: sticky; bottom: calc(var(--mnav-h, 64px) + 12px); z-index: 5; min-height: 52px; box-shadow: 0 8px 22px rgba(15, 106, 38, .28); }
 }
+
+/* Cartes produit : l'image occupe tout le cadre (même format de carte, marges internes réduites) */
+.pcard .pimg { padding: 8px 8px 2px; }
+.pcard .pimg img.art.photo { width: 100%; height: 100%; object-fit: contain; padding: 0; }
+.pcard .pimg .art:not(.photo) { width: 78%; height: 100%; }
