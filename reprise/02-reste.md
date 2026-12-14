@@ -15,6 +15,11 @@
 
 - Éditeur de texte : seuls les champs description produit, articles et pages l'utilisent (pas les descriptions de catégories, marques ni popups). Les textes générés sans API restent génériques : relire avant publication, ou configurer une clé IA pour des textes plus riches.
 
+- **À vérifier à la main** (le JS n'a pas été testé de bout en bout) : commande guidée dans le chat à 375×812, micro et lecture vocale (Chrome/Edge/Safari), boutons WhatsApp avec un vrai numéro (Paramètres › Contact), envoi réel d'un e-mail de test avec Gmail/Yahoo.
+- Lancer la suite complète `php artisan test --compact` (≈ 40 s) : seuls les fichiers ciblés ont été relancés.
+- WhatsApp : pas de balise `og:image` sur les fiches produit, donc pas d'aperçu visuel du lien dans WhatsApp. Coupon non saisissable dans la commande du chat (le code déjà appliqué au panier est repris).
+- Le robot répond aux promos avant les règles « Questions / réponses » (l'ancienne règle « promo → /best-deals » ne passe plus en premier). Les suggestions par défaut du chat (promotions, catalogue) ne s'appliquent pas aux boutiques qui ont déjà enregistré les leurs.
+
 ## Avant la mise en production
 - `APP_DEBUG=false`, `ADMIN_PASSWORD` fort, `APP_URL` en https, sessions sécurisées.
 - Brancher un vrai fournisseur d'e-mail pour la réinitialisation de mot de passe.

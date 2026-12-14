@@ -81,7 +81,7 @@
     if (rm) { delete st.cart[id]; st.sync(); }
   });
   addEventListener('mk:cart', () => { syncCards(); renderMini(); });
-  window.mkAdded = id => { if (page === 'cart') MK().toast(`${CAT[id] ? CAT[id].name : 'Article'} ajouté au panier.`); else setTimeout(open, 350); };
+  window.mkAdded = id => { if (document.querySelector('.ai-root.is-open')) return MK().toast(`${CAT[id] ? CAT[id].name : 'Article'} ajouté au panier.`); if (page === 'cart') MK().toast(`${CAT[id] ? CAT[id].name : 'Article'} ajouté au panier.`); else setTimeout(open, 350); };
   // un clic sur l'icône du panier ouvre le panier latéral
   document.addEventListener('click', e => {
     const c = e.target.closest('.act-cart'); if (!c || page === 'cart') return;

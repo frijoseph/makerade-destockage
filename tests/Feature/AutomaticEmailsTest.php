@@ -169,4 +169,23 @@ class AutomaticEmailsTest extends TestCase
         $this->actingAs(User::factory()->create())->post(route('admin.settings.mail-test'), ['to' => 'x@y.test'])->assertRedirect();
         Mail::assertNothingSent();
     }
+
+    public function test_a_known_mailbox_only_needs_an_address_and_a_password(): void
+    {
+        Setting::putMany(['mail_mode' => 'smtp', 'mail_provider' => 'gmail', 'mail_host' => 'ignore.test', 'mail_username' => 'maboutique@gmail.com', 'mail_password' => 'app-password', 'mail_from_address' => '']);
+
+        MailSettings::apply();
+
+        $this->assertSame('smtp.gmail.com', config('mail.mailers.smtp.host'));
+        $this->assertSame(587, config('mail.mailers.smtp.port'));
+        $this->assertSame('smtp', config('mail.mailers.smtp.scheme'));
+        $this->assertSame('maboutique@gmail.com', config('mail.mailers.smtp.username'));
+        $this->assertSame('maboutique@gmail.com', config('mail.from.address'));
+
+        Setting::putMany(['mail_provider' => 'yahoo']);
+        MailSettings::apply();
+
+        $this->assertSame('smtp.mail.yahoo.com', config('mail.mailers.smtp.host'));
+        $this->assertSame('smtps', config('mail.mailers.smtp.scheme'));
+    }
 }

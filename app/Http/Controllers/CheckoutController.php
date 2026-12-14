@@ -9,6 +9,7 @@ use App\PaymentMethod;
 use App\Support\CartResolver;
 use App\Support\Mail\Notifier;
 use App\Support\OrderPlacement;
+use App\Support\WhatsApp;
 use DomainException;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Facades\URL;
@@ -47,6 +48,7 @@ class CheckoutController extends Controller
         return response()->json([
             'number' => $order->number,
             'total' => (float) $order->total,
+            'whatsapp' => WhatsApp::orderUrl($order),
             'redirect' => URL::temporarySignedRoute('checkout.show', now()->addDays(7), ['order' => $order->number]),
         ], 201);
     }
@@ -58,6 +60,7 @@ class CheckoutController extends Controller
     {
         return view('pages.order-confirmation', [
             'order' => $order->load('items'),
+            'whatsappUrl' => WhatsApp::orderUrl($order),
             'receiptUrl' => URL::temporarySignedRoute('checkout.receipt', now()->addHour(), ['order' => $order->number]),
         ]);
     }

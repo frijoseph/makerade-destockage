@@ -62,6 +62,9 @@
                 @endif
             @endguest
             <div class="ok-actions">
+                @if ($whatsappUrl)
+                    <a href="{{ $whatsappUrl }}" target="_blank" rel="noopener" class="btn btn-wa block"><x-icon name="chat" :size="18" /> {{ $shop->text('whatsapp_order_button') }}</a>
+                @endif
                 <a href="{{ $receiptUrl }}" target="_blank" rel="noopener" class="btn btn-ghost block"><x-icon name="package" :size="18" /> Imprimer mon reçu</a>
                 <a href="{{ route('track') }}" class="btn btn-ghost block"><x-icon name="truck" :size="18" /> Suivre ma commande</a>
                 <a href="{{ route('shop') }}" class="btn btn-primary block">Continuer mes achats</a>

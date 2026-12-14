@@ -47,6 +47,17 @@ class ShopSettings
             'position' => Setting::get('ai_position') === 'left' ? 'left' : 'right',
             'welcome' => Setting::interpolate((string) Setting::get('ai_welcome')),
             'suggestions' => collect((array) Setting::get('ai_suggestions'))->pluck('text')->filter()->values()->all(),
+            'voice' => Setting::get('ai_voice_enabled') ? ['lang' => (string) Setting::get('ai_voice_lang') ?: 'fr-FR'] : null,
+            'order' => Setting::get('ai_order_enabled') ? [
+                'cta' => Setting::interpolate((string) Setting::get('ai_order_cta')),
+                'whatsappLabel' => Setting::get('whatsapp_order_enabled') && WhatsApp::number() ? Setting::interpolate((string) Setting::get('whatsapp_order_button')) : null,
+                'restrictToZones' => (bool) Setting::get('restrict_to_zones'),
+                'payments' => collect((array) Setting::get('payment_methods'))
+                    ->map(fn (string $value): ?array => ($method = PaymentMethod::tryFrom($value)) ? ['value' => $method->value, 'label' => $method->label()] : null)
+                    ->filter()->values()->all(),
+                'texts' => collect(['empty', 'ask_name', 'ask_phone', 'ask_city', 'ask_address', 'ask_email', 'ask_payment', 'reassurance', 'done'])
+                    ->mapWithKeys(fn (string $key): array => [$key => Setting::interpolate((string) Setting::get('ai_order_'.$key))])->all(),
+            ] : null,
             'handoff' => Setting::get('ai_handoff_enabled') && Setting::get('whatsapp_number')
                 ? ['label' => Setting::interpolate((string) Setting::get('ai_handoff_label')), 'url' => 'https://wa.me/'.Setting::get('whatsapp_number').'?text='.rawurlencode(Setting::interpolate((string) Setting::get('whatsapp_message')))]
                 : null,
@@ -262,6 +273,7 @@ class ShopSettings
             'money' => Money::config(),
             'primary' => (string) Setting::get('theme_color'),
             'assistant' => $this->assistantConfig(),
+            'whatsapp' => WhatsApp::config(),
             'shipping' => ['fee' => (float) Setting::get('shipping_fee'), 'freeFrom' => (float) Setting::get('free_shipping_threshold')],
             'zones' => $this->zones(),
             'phone' => [

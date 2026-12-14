@@ -45,8 +45,16 @@ class ChatBot
         $shop = app(ShopSettings::class);
         $text = self::normalise($message);
 
+        if (Setting::get('ai_know_catalog') && ($browse = self::browseReply($text))) {
+            return $browse;
+        }
+
         if ($rule = self::matchRule($text)) {
             return self::say(Setting::interpolate($rule));
+        }
+
+        if (Setting::get('ai_sales_enabled') && ($objection = self::matchObjection($text))) {
+            return self::say(Setting::interpolate($objection));
         }
 
         if ($reply = self::orderReply($message, $text, $userMessages, $user)) {
@@ -128,6 +136,102 @@ class ChatBot
         $bestScore = 0;
 
         foreach ((array) Setting::get('bot_rules') as $rule) {
+            $score = 0;
+
+            foreach (explode(',', (string) ($rule['keywords'] ?? '')) as $keyword) {
+                if (self::has($text, $keyword)) {
+                    $score += 10 + strlen(trim($keyword));
+                }
+            }
+
+            if ($score > $bestScore && trim((string) ($rule['reply'] ?? '')) !== '') {
+                $best = (string) $rule['reply'];
+                $bestScore = $score;
+            }
+        }
+
+        return $best;
+    }
+
+    /**
+     * Promotions, catalogue and category questions (« vos promos », « produits d’entretien », « que vendez-vous ? »),
+     * answered with the real discounted products and categories of the shop.
+     *
+     * @return array{reply: string, products: list<array<string, mixed>>, unknown: bool}|null
+     */
+    private static function browseReply(string $text): ?array
+    {
+        $wantsPromo = (bool) preg_match('/(^|[^a-z])(promo|promos|promotion|promotions|soldes?|bons? plans?|rabais|reduction|reductions|remises?|offres?|prix casses?|moins chers?)([^a-z]|$)/', $text);
+        $wantsCatalogue = (bool) preg_match('/(catalogue|categories|categorie|rayons?|gamme|que vendez|vous vendez|qu.est.ce que vous (vendez|avez)|tous (vos|les) produits|liste des produits|vos produits|domaines?)/', $text);
+        $category = self::matchCategory($text);
+
+        if (! $wantsPromo && ! $wantsCatalogue && ! ($category && preg_match('/(produits?|articles?|montre|voir|propose|avez|cherche|veux|voudrais|besoin)/', $text))) {
+            return null;
+        }
+
+        $products = collect(Catalog::products());
+        $closing = Setting::get('ai_sales_enabled') ? trim(Setting::interpolate((string) Setting::get('bot_sales_closing'))) : '';
+        $closing = $closing !== '' ? "\n\n{$closing}" : '';
+
+        if ($wantsPromo) {
+            $deals = $products->where('off', '>', 0)->when($category, fn ($items) => $items->where('category', $category['slug']))->sortByDesc('off')->take(4)->values()->all();
+            $where = $category ? ' en **'.$category['name'].'**' : '';
+
+            if ($deals === []) {
+                return self::say('Je n’ai pas de promotion en cours'.$where.' pour le moment, mais je peux vous conseiller le meilleur rapport qualité/prix. Que cherchez-vous exactement ?'.($category ? ' Tous les produits de la catégorie : '.url('/shop?cat='.$category['slug']).'.' : ' Retrouvez aussi nos bons plans : '.url('/best-deals').'.'));
+            }
+
+            $lines = collect($deals)->map(fn (array $product): string => '- **'.$product['name'].'** — '.Money::format($product['price']).' au lieu de '.Money::format($product['old_price']).' (-'.$product['off'].' %)')->implode("\n");
+
+            return self::say("Voici nos meilleures promotions{$where} :\n{$lines}\nToutes les promos : ".url('/best-deals').'.'.$closing, $deals);
+        }
+
+        if ($category) {
+            $items = $products->where('category', $category['slug'])->sortByDesc(fn (array $product): int => ($product['off'] ?? 0) * 100 + ($product['sold'] ?? 0))->take(4)->values()->all();
+
+            if ($items === []) {
+                return null;
+            }
+
+            return self::productsReply($items, 'Voici une sélection en **'.$category['name'].'** :', url('/shop?cat='.$category['slug']));
+        }
+
+        $lines = collect(Catalog::categories())->map(fn (array $item): string => '- **'.$item['name'].'** ('.$products->where('category', $item['slug'])->count().' produits) — /shop?cat='.$item['slug'])->implode("\n");
+
+        return self::say("Voici nos univers :\n{$lines}\nDites-moi celui qui vous intéresse (ou « promos ») et je vous montre les produits. Tout le catalogue : /shop".$closing);
+    }
+
+    /**
+     * The category the visitor names (any significant word of its name or its slug).
+     *
+     * @return array{slug: string, name: string}|null
+     */
+    private static function matchCategory(string $text): ?array
+    {
+        foreach (Catalog::categories() as $category) {
+            $words = collect(preg_split('/[^a-z0-9]+/', self::normalise($category['name'])) ?: [])->filter(fn (string $word): bool => strlen($word) >= 4 && ! in_array($word, ['maison', 'bien'], true))->push($category['slug']);
+
+            foreach ($words as $word) {
+                $stem = strlen($word) > 6 ? substr($word, 0, -1) : $word;
+
+                if (self::has($text, $stem)) {
+                    return ['slug' => $category['slug'], 'name' => $category['name']];
+                }
+            }
+        }
+
+        return null;
+    }
+
+    /**
+     * Sales objections (price, trust, hesitation): the reply of the best matching shop rule.
+     */
+    private static function matchObjection(string $text): ?string
+    {
+        $best = null;
+        $bestScore = 0;
+
+        foreach ((array) Setting::get('bot_sales_objections') as $rule) {
             $score = 0;
 
             foreach (explode(',', (string) ($rule['keywords'] ?? '')) as $keyword) {
@@ -281,7 +385,7 @@ class ChatBot
      * @param  list<array<string, mixed>>  $products
      * @return array{reply: string, products: list<array<string, mixed>>, unknown: bool}
      */
-    private static function productsReply(array $products, string $intro = 'Voici ce que j’ai trouvé :'): array
+    private static function productsReply(array $products, string $intro = 'Voici ce que j’ai trouvé :', ?string $seeAll = null): array
     {
         $lines = collect($products)->map(function (array $product): string {
             $stock = (int) ($product['stock'] ?? 0);
@@ -290,6 +394,8 @@ class ChatBot
             return "- **{$product['name']}** ".($product['variant'] ? "({$product['variant']}) " : '')."— {$price} — ".($stock <= 0 ? 'en rupture' : ($stock <= 5 ? "plus que {$stock} en stock" : 'en stock'));
         })->implode("\n");
 
-        return self::say("{$intro}\n{$lines}\nTouchez une fiche ci-dessous pour voir le détail ou l’ajouter au panier.", $products);
+        $closing = Setting::get('ai_sales_enabled') ? trim(Setting::interpolate((string) Setting::get('bot_sales_closing'))) : '';
+
+        return self::say("{$intro}\n{$lines}\nTouchez une fiche ci-dessous pour voir le détail ou l’ajouter au panier.".($seeAll ? " Tout voir : {$seeAll}" : '').($closing !== '' ? "\n\n{$closing}" : ''), $products);
     }
 }

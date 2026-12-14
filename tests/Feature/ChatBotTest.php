@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Models\AiMessage;
+use App\Models\Category;
 use App\Models\Product;
 use App\Models\Setting;
 use App\Models\User;
@@ -105,5 +106,63 @@ class ChatBotTest extends TestCase
 
         $this->ask('Bonjour')->assertOk()->assertJsonPath('fallback', false);
         Http::assertNothingSent();
+    }
+
+    public function test_the_bot_reassures_a_hesitant_customer_like_a_salesperson(): void
+    {
+        $reply = $this->ask('C’est trop cher pour moi')->assertOk()->json('reply');
+
+        $this->assertStringContainsString('budget', $reply);
+        $this->assertStringContainsString('Boutique Test', $this->ask('J’ai peur de me faire arnaquer')->json('reply'));
+    }
+
+    public function test_product_recommendations_end_with_an_invitation_to_order(): void
+    {
+        Product::factory()->create(['name' => 'Lessive Aloe Vera', 'stock' => 12, 'price' => 3500]);
+        Setting::putMany(['bot_sales_closing' => 'Dites « je commande » pour finaliser.']);
+
+        $this->assertStringContainsString('je commande', $this->ask('Avez-vous de la lessive ?')->json('reply'));
+
+        Setting::putMany(['ai_sales_enabled' => false]);
+
+        $this->assertStringNotContainsString('je commande', $this->ask('Avez-vous de la lessive ?')->json('reply'));
+    }
+
+    public function test_the_guided_order_and_voice_settings_reach_the_widget(): void
+    {
+        Setting::putMany(['ai_order_enabled' => true, 'ai_voice_enabled' => true, 'ai_voice_lang' => 'fr-CI', 'payment_methods' => ['wave', 'cash_on_delivery']]);
+
+        $config = $this->get(route('home'))->assertOk()->getContent();
+
+        $this->assertStringContainsString('"voice":{"lang":"fr-CI"}', $config);
+        $this->assertStringContainsString('"label":"Wave"', $config);
+
+        Setting::putMany(['ai_order_enabled' => false, 'ai_voice_enabled' => false]);
+
+        $this->assertStringContainsString('"order":null', $this->get(route('home'))->getContent());
+    }
+
+    public function test_it_lists_the_discounted_products_and_filters_them_by_category(): void
+    {
+        $laundry = Category::factory()->create(['name' => 'Lessives & linge', 'slug' => 'lessive']);
+        $kitchen = Category::factory()->create(['name' => 'Cuisine & vaisselle', 'slug' => 'cuisine']);
+        Product::factory()->create(['name' => 'Lessive Promo', 'category_id' => $laundry->id, 'price' => 2000, 'old_price' => 2500, 'stock' => 10]);
+        Product::factory()->create(['name' => 'Liquide Vaisselle Promo', 'category_id' => $kitchen->id, 'price' => 1000, 'old_price' => 1500, 'stock' => 10]);
+        Product::factory()->create(['name' => 'Savon Plein Tarif', 'category_id' => $kitchen->id, 'price' => 500, 'old_price' => null, 'stock' => 10]);
+
+        $all = $this->ask('Quelles sont vos promotions ?')->assertOk();
+        $this->assertSame(['Liquide Vaisselle Promo', 'Lessive Promo'], collect($all->json('products'))->pluck('name')->all());
+
+        $filtered = $this->ask('Des promos en lessive ?')->assertOk();
+        $this->assertSame(['Lessive Promo'], collect($filtered->json('products'))->pluck('name')->all());
+    }
+
+    public function test_it_shows_the_categories_and_the_products_of_a_domain(): void
+    {
+        $kitchen = Category::factory()->create(['name' => 'Cuisine & vaisselle', 'slug' => 'cuisine']);
+        Product::factory()->create(['name' => 'Liquide Vaisselle', 'category_id' => $kitchen->id, 'stock' => 10]);
+
+        $this->assertStringContainsString('/shop?cat=cuisine', $this->ask('Montrez-moi votre catalogue')->json('reply'));
+        $this->assertSame('Liquide Vaisselle', $this->ask('Je cherche des produits pour la cuisine')->json('products.0.name'));
     }
 }

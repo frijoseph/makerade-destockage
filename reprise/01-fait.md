@@ -39,8 +39,21 @@ Rien n'est figé dans le code : toute valeur métier est un réglage modifiable 
 - Aucune faille connue dans les dépendances Composer ; pas de SQL brut non paramétré ; sorties Blade/JS échappées.
 
 ## E-mails automatiques (Paramètres › E-mails)
-- Serveur SMTP réglé dans l'admin (hôte, port, chiffrement, identifiant, mot de passe chiffré, expéditeur) ou configuration du `.env` ; appliqué à chaque requête par `App\Support\Mail\MailSettings`. Bouton « Envoyer un e-mail de test ».
+- Menu « Votre messagerie » (Gmail, Yahoo, Outlook, iCloud, Zoho : serveur/port/chiffrement automatiques via `MailSettings::PROVIDERS`, l'adresse de connexion sert d'expéditeur par défaut ; Gmail/Yahoo/iCloud demandent un mot de passe d'application) ou serveur SMTP manuel (hôte, port, chiffrement, identifiant, mot de passe chiffré, expéditeur) ou configuration du `.env` ; appliqué à chaque requête par `App\Support\Mail\MailSettings`. Bouton « Envoyer un e-mail de test ».
 - `Notifier` (app/Support/Mail) : alerte à la boutique (nouvelle commande, nouveau message de contact), confirmation de commande et suivi de statut au client (seulement s'il a une adresse e-mail). Chaque envoi a son interrupteur et ses textes modifiables ; une panne SMTP n'empêche jamais une commande. Gabarit unique `resources/views/emails/shop.blade.php` (classe `ShopMail`).
+
+## Assistant vendeur : commande guidée, voix, WhatsApp
+- **Mode vendeur** (`ai_sales_enabled`) : méthode de vente transmise à l'IA (`ai_sales_playbook`), réponses aux hésitations du robot (`bot_sales_objections` : prix, confiance, réflexion) et phrase d'invitation à commander après les produits (`bot_sales_closing`).
+- **Promos et catalogue dans le chat** (robot : `ChatBot::browseReply`) : « promos » → meilleures remises réelles ; « promos en lessive » → filtrées par catégorie ; « produits pour la cuisine » → sélection de la catégorie ; « catalogue » → catégories avec liens `/shop?cat=`. En mode IA, les produits remisés et les noms de catégories sont ajoutés au contexte.
+- **Commande guidée dans le chat** (`public/js/assistant.js`, réglages `ai_order_*`) : « je commande » ou bouton « Commander maintenant (n) » → nom, téléphone, ville (boutons = zones), adresse, e-mail facultatif, paiement (boutons), récapitulatif + réassurance, confirmation. Envoi sur `/checkout` (prix, livraison, promo recalculés côté serveur). Questions libres pendant la commande : réponse puis reprise de l'étape. Téléphone, adresse et e-mail masqués dans l'historique local. Les mots de suivi (suivre, colis, statut…) n'ouvrent pas la commande.
+- **Voix** (`ai_voice_*`) : micro (dictée) et haut-parleur (lecture) via les API du navigateur, sans API externe ; mode mains libres (le micro se rouvre après la lecture).
+- **Liens du chat cliquables** : chemins du site et adresses complètes du même site uniquement.
+- Le bouton du chat se masque quand le panier latéral est ouvert ; un ajout depuis le chat n'ouvre plus le panier.
+
+## WhatsApp (`App\Support\WhatsApp`)
+- Question sur un produit : petit bouton « WhatsApp » sur chaque fiche du chat et bloc « Une question sur un produit ? » sur /contact (aperçu photo, nom, prix). Message `whatsapp_product_message` ({product}, {price}, {image}, {link}). `wa.me` ne joint pas d'image : le lien de la photo est dans le message (aucune balise og:image n'est publiée pour l'instant).
+- Commande : bouton « Envoyer ma commande sur WhatsApp » sur la confirmation et dans le chat (`whatsapp_order_message` : numéro, articles, livraison, total, paiement, nom, téléphone, adresse). `/checkout` renvoie l'URL dans `whatsapp`.
+- Interrupteurs : `whatsapp_product_enabled`, `whatsapp_order_enabled` ; numéro dans Paramètres › Contact.
 
 ## Menu de l'en-tête
 - Menu principal paramétrable avec sous-menus (une ligne « Libellé | /adresse » par lien, ou le mot `catégories`). Sans menu personnalisé : les N premières catégories (`header_menu_auto_limit`, défaut 5) et le reste dans un sous-menu « Plus ». Tiroir mobile en accordéon.
@@ -53,4 +66,4 @@ Rien n'est figé dans le code : toute valeur métier est un réglage modifiable 
 En-têtes (CSP, HSTS, anti-framing), SRI sur les scripts CDN, verrouillage de connexion par compte, sessions chiffrées, garde-fou mot de passe admin en production, formules neutralisées dans l'export CSV, liens `javascript:` bloqués, limitation de débit sur les routes sensibles.
 
 ## Tests
-193 tests PHPUnit passent (`php artisan test --compact`), Pint propre.
+Les tests PHPUnit passent (193 avant le chantier assistant vendeur/WhatsApp ; les tests ciblés ChatBot, Assistant, Checkout, WhatsApp, E-mails, AdminPages et StorefrontSettings sont verts, la suite complète n'a pas été relancée depuis) (`php artisan test --compact`), Pint propre.

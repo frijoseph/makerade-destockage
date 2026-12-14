@@ -64,3 +64,24 @@ html.ai-lock, html.ai-lock body { overflow: hidden; }
 
 /* le chat a la priorite : on masque les notifications flottantes pendant la conversation */
 html:has(.ai-root.is-open) .sale, html:has(.ai-root.is-open) .to-top { display: none !important; }
+
+/* le panier latéral a la priorité : le bouton de discussion disparaît à son ouverture et revient à sa fermeture */
+.ai-root:not(.is-open) { transition: opacity .25s, transform .25s, visibility .25s; }
+body.mini-open .ai-root:not(.is-open) { opacity: 0; visibility: hidden; transform: translateY(12px); pointer-events: none; }
+
+/* voix : micro et haut-parleur */
+.ai-mic { display: grid; place-items: center; width: 42px; height: 42px; border-radius: 13px; border: 1.5px solid color-mix(in srgb, var(--ai) 35%, #fff); background: #fff; color: var(--ai); cursor: pointer; flex: none; }
+.ai-mic:hover { background: var(--ai-soft); }
+.ai-mic.is-rec { background: #e5484d; border-color: #e5484d; color: #fff; animation: aiRec 1.2s infinite; }
+@keyframes aiRec { 0% { box-shadow: 0 0 0 0 rgba(229, 72, 77, .5); } 100% { box-shadow: 0 0 0 12px rgba(229, 72, 77, 0); } }
+.ai-ic.is-on { background: #fff; color: var(--ai); }
+/* commande guidée */
+.ai-chip.is-primary { background: var(--ai); border-color: var(--ai); color: #fff; }
+.ai-chip.is-primary:hover { background: var(--ai); filter: brightness(1.08); }
+.ai-link-btn { display: block; text-align: center; padding: 11px 14px; border-radius: 12px; background: var(--ai); color: #fff; font-weight: 700; text-decoration: none; }
+@media (prefers-reduced-motion: reduce) { .ai-mic.is-rec { animation: none; } }
+
+/* WhatsApp dans le chat */
+.ai-wa { display: inline-block; margin-top: 4px; padding: 3px 9px; border-radius: 99px; background: #25d366; color: #fff !important; font-size: 11.5px; font-weight: 700; text-decoration: none !important; }
+.ai-link-btn.is-wa { background: #25d366; }
+.ai-link-btn + .ai-link-btn { margin-top: 6px; }
