@@ -2,6 +2,8 @@
 
 | Commit | Date | Message |
 | --- | --- | --- |
+| `9593064` | 2026-12-14 | Commande mobile : plus de débordement horizontal, champs à 16px, barre Confirmer la commande avec total |
+| `2d9c6c5` | 2026-12-14 | Reprise : audit mobile du panier |
 | `aa59796` | 2026-12-14 | Panier mobile : barre de paiement fixe, zones tactiles 44px, bouton flottant masqué, pied de page allégé |
 | `b253a2a` | 2026-12-14 | Reprise : audit mobile de la fiche produit |
 | `c279758` | 2026-12-14 | Fiche produit mobile : en-tête compact, fil d'Ariane complet et tactile, barre d'achat dégagée du chat |

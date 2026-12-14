@@ -113,3 +113,10 @@ Les tests PHPUnit passent (193 avant le chantier assistant vendeur/WhatsApp ; le
 - **Zones tactiles 44 px** : Moins/Plus, Retirer, « J'ai un code promo », champ et bouton du code (bloc « Panier » de `public/css/motion.css`). Pas de clavier numérique : la quantité est en lecture seule.
 - Bouton panier flottant du menu masqué sur le panier ; newsletter, colonnes de liens et moyens de paiement du pied de page masqués sur cette page (`body[data-page="cart"]`).
 - Non vérifié : plusieurs articles, code promo appliqué, panier vide, position réelle de la barre sur un vrai téléphone.
+
+## Audit mobile du formulaire de commande et corrections (commit `9593064`, déployé)
+- **Plus de défilement horizontal** : les boutons radio cachés des moyens de paiement (`.pay-opt input`) étaient positionnés hors de leur carte (page à 413 px) ; `.pay-opt` est maintenant en position relative.
+- **Champs à 16 px** sur mobile (`#checkoutForm`, avec `!important` car `font: inherit` l'emportait) : plus de zoom automatique sur iPhone.
+- **Barre du bas du panier** (`#cartBar`, `public/js/motion.js`) : une fois le formulaire ouvert elle devient « Confirmer la commande » avec le total et soumet le formulaire (`requestSubmit`) ; elle se masque quand le bouton du formulaire est visible.
+- Sélecteur d'indicatif déjà à 44 px minimum ; récapitulatif toujours placé après le formulaire (non modifié, le total reste visible dans la barre).
+- Non vérifié : envoi réel d'une commande, test sur iPhone, page de confirmation de commande (non auditée).
