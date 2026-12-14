@@ -4,6 +4,10 @@
 @section('content')
 @php
     $title = $product['name'];
+    $crumbs = array_values(array_filter([
+        ['Boutique', route('shop')],
+        ! empty($product['category']) && ($crumbCategory = collect(\App\Support\Catalog::categories())->firstWhere('slug', $product['category'])) ? [$crumbCategory['name'], route('shop', ['cat' => $product['category']])] : null,
+    ]));
     $variants = $product['variants'] ?? [];
     $gallery = $product['images'] ?? [];
     $axisNames = $product['option_names'] ?? [];
@@ -25,7 +29,7 @@
         </div>
         <div class="pd-info reveal" style="--d:100ms">
             <span class="pill">{{ $product['brand'] }}</span>
-            <h2>{{ $product['name'] }}</h2>
+            <p class="pd-title">{{ $product['name'] }}</p>
             <p class="pvar">{{ $product['variant'] }}</p>
             @if ($shop->show_ratings && ($product['reviews'] ?? 0) > 0)
                 <div class="stars">@for ($i = 1; $i <= 5; $i++)<x-icon name="star" :size="16" class="{{ $i <= floor($product['rating']) ? 'on' : '' }}" />@endfor <small>{{ $product['rating'] }} · {{ $shop->number($product['reviews']) }} avis</small></div>

@@ -67,3 +67,16 @@ html { -webkit-tap-highlight-color: transparent; }
   .fresh-foot .fcol a { display: block; padding: 11px 0; }
   .to-top { left: auto; right: 14px; bottom: calc(var(--mnav-h, 64px) + 150px); width: 40px; height: 40px; }
 }
+
+/* Fiche produit (mobile) : en-tête compact, fil d'Ariane tactile, barre d'achat dégagée du chat et du panier flottant */
+@media (max-width: 820px) {
+  .phead { padding: 8px 0 14px; }
+  .phead .crumbs { flex-wrap: wrap; gap: 0; margin-bottom: 4px; }
+  .phead .crumbs a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 6px 0 0; }
+  .phead .crumbs span { padding: 0 0 0 6px; }
+  .phead h1 { font-size: clamp(22px, 6.4vw, 28px); }
+  html.mk-sticky .ai-root { bottom: calc(var(--mnav-h, 64px) + 84px) !important; }
+  html.mk-sticky .to-top { bottom: calc(var(--mnav-h, 64px) + 150px); }
+  html.mk-sticky .mnav-fab { opacity: 0; pointer-events: none; }
+  .off, .tag-hot { font-size: 12px; }
+}

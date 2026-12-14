@@ -315,7 +315,7 @@ body.menu-open{overflow:hidden}
 .pd-gal{position:relative;background:radial-gradient(circle at 50% 40%,#fff,#eef5ec);border-radius:20px;padding:40px;display:grid;place-items:center;min-height:440px}
 .pd-gal .off{top:20px;left:20px;font-size:13px;padding:6px 12px;border-radius:8px}
 .pd-stage{width:70%;transition:transform .15s ease-out;will-change:transform;filter:drop-shadow(0 24px 22px rgba(0,0,0,.18))}
-.pd-info h2{font-size:34px;font-weight:800;letter-spacing:-1px;margin:14px 0 4px}
+.pd-info .pd-title{display:block;font-size:34px;font-weight:800;letter-spacing:-1px;margin:14px 0 4px}
 .pd-info .pvar{font-size:16px}
 .pd-info .stars{margin:12px 0}
 .price.big b{font-size:34px}.price.big s{font-size:17px}
@@ -509,7 +509,7 @@ body.menu-open{overflow:hidden}
   .fbottom{justify-content:center;text-align:center}
   .posts,.brand-grid{grid-template-columns:1fr}
   .row2{grid-template-columns:1fr}
-  .pd-info h2{font-size:26px}.price.big b{font-size:28px}
+  .pd-info .pd-title{font-size:26px}.price.big b{font-size:28px}
   .pd-gal{min-height:320px;padding:24px}
   .citem{grid-template-columns:64px 1fr;}
   .citem .art{width:56px}

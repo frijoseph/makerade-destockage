@@ -204,7 +204,15 @@
   /* ---------- barre d'achat fixe (fiche produit, mobile) ---------- */
   const sticky = $('#stickyBuy'), anchor = $('.pd-info .buy');
   if (sticky && anchor && 'IntersectionObserver' in window) {
-    new IntersectionObserver(([en]) => sticky.classList.toggle('show', !en.isIntersecting && en.boundingClientRect.top < 0), { threshold: 0 }).observe(anchor);
+    let past = false, atEnd = false;
+    const paint = () => {
+      const on = past && !atEnd;
+      sticky.classList.toggle('show', on);
+      document.documentElement.classList.toggle('mk-sticky', on);
+    };
+    new IntersectionObserver(([en]) => { past = !en.isIntersecting && en.boundingClientRect.top < 0; paint(); }, { threshold: 0 }).observe(anchor);
+    const end = $('.fresh-foot');
+    if (end) new IntersectionObserver(([en]) => { atEnd = en.isIntersecting; paint(); }, { threshold: 0, rootMargin: '0px 0px -150px 0px' }).observe(end);
   }
 
   /* ---------- page de confirmation : confettis ---------- */
