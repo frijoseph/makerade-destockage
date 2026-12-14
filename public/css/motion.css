@@ -113,3 +113,17 @@ html { -webkit-tap-highlight-color: transparent; }
   #checkoutForm input, #checkoutForm select, #checkoutForm .ts-control, #checkoutForm .ts-control input { font-size: 16px !important; }
   .checkout-form input, .checkout-form select, .checkout-form .ts-control, .checkout-form .ts-control input { font-size: 16px !important; }
 }
+
+/* Compte (mobile) : champs à 16 px, zones tactiles de 44 px, page allégée */
+@media (max-width: 820px) {
+  body[data-page="account"] .authform input:not([type="checkbox"]), body[data-page="account"] .authform select, body[data-page="account"] .authform .ts-control, body[data-page="account"] .authform .ts-control input { font-size: 16px !important; }
+  body[data-page="account"] .tabs button { height: 44px; }
+  body[data-page="account"] .pass { position: relative; }
+  body[data-page="account"] .pass button { min-width: 44px; min-height: 44px; display: grid; place-items: center; }
+  body[data-page="account"] .chk { display: flex; align-items: center; gap: 10px; min-height: 44px; }
+  body[data-page="account"] .chk input { width: 22px; height: 22px; flex-shrink: 0; }
+  body[data-page="account"] .authform a { display: inline-block; padding: 12px 0; }
+  body[data-page="account"] .mnav-fab { display: none; }
+  body[data-page="account"] .newsband, body[data-page="account"] .fresh-foot .ff-cols, body[data-page="account"] .fresh-foot .pay { display: none; }
+  body[data-page="account"] .fresh-foot { padding-top: 12px; }
+}
