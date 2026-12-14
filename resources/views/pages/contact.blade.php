@@ -54,6 +54,9 @@
             @if ($shop->opening_hours)
                 <div class="ci"><x-icon name="clock" :size="22" /><div><b>Horaires</b><span>{{ $shop->opening_hours }}</span></div></div>
             @endif
+            @if ($shop->socialNetworks() !== [])
+                <div class="ci ci-social"><x-icon name="globe" :size="22" /><div><b>Suivez-nous</b>@include('partials.social-links', ['variant' => 'contact'])</div></div>
+            @endif
         </div>
         <form class="cform reveal" id="contactForm" style="--d:100ms" novalidate>
             <label>Nom complet<input name="name" required autocomplete="name" placeholder="Prénom et nom"></label>

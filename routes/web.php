@@ -9,6 +9,7 @@ use App\Http\Controllers\ContactController;
 use App\Http\Controllers\PromoController;
 use App\Http\Controllers\PushController;
 use App\Http\Controllers\PwaController;
+use App\Http\Controllers\SeoController;
 use App\Http\Controllers\ShopController;
 use Illuminate\Support\Facades\Route;
 
@@ -19,6 +20,7 @@ Route::get('/new-arrivals', [ShopController::class, 'arrivals'])->name('arrivals
 Route::get('/brands', [ShopController::class, 'brands'])->name('brands');
 Route::get('/blogs', [ShopController::class, 'blogs'])->name('blogs');
 Route::get('/blog/{slug}', [ShopController::class, 'article'])->name('blog.show');
+Route::get('/nos-sites', [ShopController::class, 'sites'])->name('sites');
 Route::get('/contact', [ShopController::class, 'contact'])->name('contact');
 Route::post('/contact', [ContactController::class, 'message'])->middleware('throttle:5,1')->name('contact.store');
 Route::post('/newsletter', [ContactController::class, 'subscribe'])->middleware('throttle:5,1')->name('newsletter.store');
@@ -51,6 +53,8 @@ Route::post('/popups/{popup}/event', [PromoController::class, 'event'])->middlew
 Route::post('/wheel/spin', [PromoController::class, 'spin'])->middleware('throttle:10,1')->name('wheel.spin');
 Route::get('/track-order', [ShopController::class, 'track'])->name('track');
 
+Route::get('/sitemap.xml', [SeoController::class, 'sitemap'])->name('seo.sitemap');
+Route::get('/robots.txt', [SeoController::class, 'robots'])->name('seo.robots');
 Route::get('/manifest.webmanifest', [PwaController::class, 'manifest'])->name('pwa.manifest');
 Route::get('/pwa/icon/{size}.png', [PwaController::class, 'icon'])->whereNumber('size')->name('pwa.icon');
 Route::get('/offline', [PwaController::class, 'offline'])->name('pwa.offline');

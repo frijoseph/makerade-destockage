@@ -39,4 +39,4 @@ body.mini-open .pwa-sheet, .ai-root.is-open ~ .pwa-sheet { display: none; }
 .push-toggle:disabled { opacity: .6; cursor: default; }
 .push-toggle.is-on { border-style: solid; color: var(--green, #1f7a34); }
 .push-test { margin-top: 6px; width: 100%; background: none; border: 0; font: inherit; font-size: 12.5px; color: var(--muted, #667a6e); text-decoration: underline; cursor: pointer; }
-@media (prefers-reduced-motion: reduce) { .pwa-sheet, .pwa-ic, .ok-push, .ok-push .bell, .pwa-go::after { animation: none !important; transition: none !important; } }
+@media (prefers-reduced-motion: reduce) { html:not(.mk-motion) .pwa-sheet, html:not(.mk-motion) .pwa-ic, html:not(.mk-motion) .ok-push, html:not(.mk-motion) .ok-push .bell, html:not(.mk-motion) .pwa-go::after { animation: none !important; transition: none !important; } }

@@ -38,7 +38,7 @@ class StorefrontSettingsTest extends TestCase
         ]);
 
         $this->get('/')->assertOk()
-            ->assertSee('<title>Boutique Test</title>', false)
+            ->assertSee('<title>Boutique Test — ', false)
             ->assertSee('Slogan configurable')
             ->assertSee('Sénégal')
             ->assertSee('https://facebook.com/boutique-test')

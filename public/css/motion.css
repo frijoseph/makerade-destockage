@@ -1,0 +1,49 @@
+/* Mouvement fluide sur téléphone : transitions de page, apparition au défilement, retour au toucher, vagues */
+@view-transition { navigation: auto; }
+::view-transition-old(root) { animation: mkVtOut .18s ease-in both; }
+::view-transition-new(root) { animation: mkVtIn .32s cubic-bezier(.2, .9, .3, 1) both; }
+@keyframes mkVtOut { to { opacity: 0; } }
+@keyframes mkVtIn { from { opacity: 0; transform: translateY(8px); } }
+
+html { -webkit-tap-highlight-color: transparent; }
+@supports not (view-transition-name: none) { body { animation: mkPageIn .45s cubic-bezier(.2, .9, .3, 1) both; } }
+@keyframes mkPageIn { from { opacity: 0; } }
+
+/* apparition progressive (ajoutée par motion.js : sans script, tout reste visible) */
+.mk-rv { opacity: 0; transform: translateY(26px) scale(.985); transition: opacity .6s cubic-bezier(.2, .9, .3, 1), transform .6s cubic-bezier(.2, .9, .3, 1); transition-delay: var(--d, 0ms); will-change: opacity, transform; }
+.mk-rv.mk-in { opacity: 1; transform: none; will-change: auto; }
+.mk-rv.mk-left { transform: translateX(-28px); }
+.mk-rv.mk-right { transform: translateX(28px); }
+.mk-rv.mk-in.mk-left, .mk-rv.mk-in.mk-right { transform: none; }
+
+/* retour tactile : tout ce qui se touche réagit */
+@media (hover: none) {
+  .btn, .mk-btn, .btn-add, .fh-btn, .fcat, .pcard, .fb, .ul-link, .mnav a, .chip, .ai-chip, .cat-pill, [data-add], button:not(:disabled) { transition: transform .18s cubic-bezier(.2, .9, .3, 1), box-shadow .2s, background-color .2s; touch-action: manipulation; }
+  .btn:active, .mk-btn:active, .btn-add:active, .fh-btn:active, [data-add]:active { transform: scale(.95); }
+  .fcat:active, .pcard:active, .fb:active { transform: scale(.975); }
+  .pcard .pimg { overflow: hidden; }
+}
+
+/* vague au toucher */
+.mk-ripple { position: relative; overflow: hidden; }
+.mk-ripple > .mk-wave { position: absolute; border-radius: 50%; background: currentColor; opacity: .22; transform: scale(0); pointer-events: none; animation: mkWave .6s ease-out forwards; }
+@keyframes mkWave { to { transform: scale(1); opacity: 0; } }
+
+/* panier de la barre mobile : rebond à l'ajout */
+.mnav-fab.mk-bump { animation: mkBump .6s cubic-bezier(.2, 1.6, .3, 1); }
+@keyframes mkBump { 0% { transform: scale(1); } 35% { transform: scale(1.22) rotate(-8deg); } 70% { transform: scale(.94) rotate(4deg); } 100% { transform: scale(1); } }
+
+/* défilement horizontal tactile net (catégories, avis, produits récents) */
+.recent-grid, .fcats, .car-track { -webkit-overflow-scrolling: touch; overscroll-behavior-x: contain; }
+
+/* espace du bas : exactement la hauteur de la barre mobile (mesurée par motion.js), sans vide inutile */
+@media (max-width: 820px) {
+  body:has(.mnav) { padding-bottom: calc(var(--mnav-h, 64px) + 4px); }
+  .fresh-foot .ff-bottom { padding-bottom: 8px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html:not(.mk-motion) .mk-rv { opacity: 1; transform: none; transition: none; }
+  html:not(.mk-motion) body, html:not(.mk-motion) .mnav-fab.mk-bump { animation: none; }
+  html:not(.mk-motion) .mk-ripple > .mk-wave { display: none; }
+}

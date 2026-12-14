@@ -112,4 +112,18 @@ class PwaTest extends TestCase
 
         $this->assertTrue(true);
     }
+
+    public function test_the_storefront_keeps_animations_and_shows_the_chat_by_default(): void
+    {
+        $this->get(route('home'))->assertOk()
+            ->assertSee('mk-motion', false)
+            ->assertSee('js/motion.js', false)
+            ->assertSee('js/assistant.js', false);
+
+        Setting::putMany(['motion_always' => false, 'ai_enabled' => false]);
+
+        $this->get(route('home'))->assertOk()
+            ->assertDontSee('class="mk-motion"', false)
+            ->assertDontSee('js/assistant.js', false);
+    }
 }

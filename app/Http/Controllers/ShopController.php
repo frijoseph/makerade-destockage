@@ -6,6 +6,8 @@ use App\Models\Page;
 use App\Models\Setting;
 use App\PageType;
 use App\Support\Catalog;
+use App\Support\Seo;
+use App\Support\ShopSettings;
 use Illuminate\View\View;
 
 class ShopController extends Controller
@@ -31,6 +33,12 @@ class ShopController extends Controller
         }
         if ($q = trim((string) request('q'))) {
             $products = array_values(array_filter($products, fn ($p) => stripos($p['name'].' '.$p['brand'].' '.$p['variant'], $q) !== false));
+        }
+
+        app(Seo::class)->description($sub);
+
+        if ($cat && $cat !== 'all' && ($category = collect(Catalog::categories())->firstWhere('slug', $cat))) {
+            app(Seo::class)->category($category['slug'], $category['name']);
         }
 
         return view('pages.listing', [
@@ -66,6 +74,9 @@ class ShopController extends Controller
         $related = array_slice(array_values(array_filter(Catalog::products(),
             fn ($p) => $p['slug'] !== $slug && $p['category'] === $product['category'])), 0, 4);
 
+        $categoryName = collect(Catalog::categories())->firstWhere('slug', $product['category'])['name'] ?? null;
+        app(Seo::class)->product($product, $categoryName);
+
         return view('pages.product', compact('product', 'related'));
     }
 
@@ -80,10 +91,19 @@ class ShopController extends Controller
     {
         $post = Page::query()->ofType(PageType::Article)->published()->where('slug', $slug)->firstOrFail();
 
+        app(Seo::class)->article($post);
+
         return view('pages.article', [
             'post' => $post,
             'others' => Page::query()->ofType(PageType::Article)->published()->whereKeyNot($post->id)->latest('published_at')->limit(3)->get(),
         ]);
+    }
+
+    public function sites(): View
+    {
+        abort_if((new ShopSettings)->sites() === [], 404);
+
+        return view('pages.sites');
     }
 
     public function contact(): View
@@ -109,6 +129,8 @@ class ShopController extends Controller
     public function info(string $slug): View
     {
         $page = Page::query()->ofType(PageType::Page)->published()->where('slug', $slug)->firstOrFail();
+
+        app(Seo::class)->title($page->title ? Setting::interpolate($page->title) : null)->description($page->excerpt ?: strip_tags((string) $page->body));
 
         return view('pages.info', compact('page'));
     }

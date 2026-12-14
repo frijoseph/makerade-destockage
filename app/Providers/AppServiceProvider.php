@@ -9,6 +9,7 @@ use App\Models\Setting;
 use App\Models\User;
 use App\OrderStatus;
 use App\Support\Mail\MailSettings;
+use App\Support\Seo;
 use App\Support\ShopSettings;
 use Illuminate\Auth\Notifications\ResetPassword;
 use Illuminate\Cache\RateLimiting\Limit;
@@ -27,7 +28,7 @@ class AppServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
-        //
+        $this->app->singleton(Seo::class);
     }
 
     /**
@@ -38,6 +39,7 @@ class AppServiceProvider extends ServiceProvider
         Carbon::setLocale(config('app.locale'));
         Paginator::defaultView('admin.partials.pagination');
         View::share('shop', new ShopSettings);
+        View::share('seo', $this->app->make(Seo::class));
 
         RateLimiter::for('assistant', fn (Request $request): Limit => Limit::perMinute(max(1, (int) Setting::get('ai_rate_limit', 10)))->by($request->ip()));
 

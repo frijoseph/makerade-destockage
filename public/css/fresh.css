@@ -248,7 +248,7 @@ body{background:#fdfdfd;color:var(--ink)}
   .fh-btn{height:48px;padding:0 24px}
 }
 @media (max-width:420px){.fh-txt h1{font-size:30px}.fcat-n{font-size:11px}}
-@media (prefers-reduced-motion:reduce){.fhero .eyebrow,.fhero h1,.fh-p,.fh-btn,.fh-perks,.fh-script,.fhero-img{opacity:1;animation:none}}
+@media (prefers-reduced-motion:reduce){html:not(.mk-motion) .fhero .eyebrow, html:not(.mk-motion) .fhero h1, html:not(.mk-motion) .fh-p, html:not(.mk-motion) .fh-btn, html:not(.mk-motion) .fh-perks, html:not(.mk-motion) .fh-script, html:not(.mk-motion) .fhero-img {opacity:1;animation:none}}
 .fh-badge{font-size:clamp(11px,1.4vw,22px);line-height:1.05}
 .btn-add{white-space:nowrap}
 @media (max-width:720px){.btn-add{font-size:11px;padding:0 8px;gap:4px}.btn-add .ic{width:15px;height:15px}}

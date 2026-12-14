@@ -140,10 +140,50 @@ class ShopSettings
      */
     public function socialLinks(): array
     {
-        return collect(['facebook', 'instagram', 'tiktok', 'youtube', 'pinterest'])
-            ->mapWithKeys(fn (string $network): array => [$network => (string) Setting::get("social_{$network}")])
-            ->filter()
-            ->all();
+        return collect($this->socialNetworks())->mapWithKeys(fn (array $network): array => [$network['key'] => $network['url']])->all();
+    }
+
+    /**
+     * Social networks that have a link, with their icon name and label (WhatsApp comes from the contact number).
+     *
+     * @return list<array{key: string, label: string, url: string}>
+     */
+    public function socialNetworks(): array
+    {
+        $labels = [
+            'facebook' => 'Facebook', 'instagram' => 'Instagram', 'tiktok' => 'TikTok', 'youtube' => 'YouTube', 'pinterest' => 'Pinterest',
+            'twitter' => 'X (Twitter)', 'linkedin' => 'LinkedIn', 'telegram' => 'Telegram',
+        ];
+
+        $networks = collect($labels)
+            ->map(fn (string $label, string $key): array => ['key' => $key, 'label' => $label, 'url' => trim((string) Setting::get("social_{$key}"))])
+            ->filter(fn (array $network): bool => $network['url'] !== '')
+            ->values();
+
+        if (Setting::get('social_whatsapp_show') && ($number = WhatsApp::number())) {
+            $networks->prepend(['key' => 'whatsapp', 'label' => 'WhatsApp', 'url' => 'https://wa.me/'.$number]);
+        }
+
+        return $networks->all();
+    }
+
+    /**
+     * Sites listed on the « Nos sites » page (only those with a name and an address).
+     *
+     * @return list<array{name: string, url: string, description: string, image: string|null, host: string}>
+     */
+    public function sites(): array
+    {
+        if (! Setting::get('sites_enabled')) {
+            return [];
+        }
+
+        return collect((array) Setting::get('sites_list'))
+            ->filter(fn (array $site): bool => trim((string) ($site['name'] ?? '')) !== '' && filter_var($site['url'] ?? '', FILTER_VALIDATE_URL) && in_array(parse_url($site['url'], PHP_URL_SCHEME), ['http', 'https'], true))
+            ->map(fn (array $site): array => [
+                'name' => (string) $site['name'], 'url' => (string) $site['url'], 'description' => (string) ($site['description'] ?? ''),
+                'image' => Setting::imageUrl($site['image'] ?? null), 'host' => (string) preg_replace('/^www\./', '', (string) parse_url($site['url'], PHP_URL_HOST)),
+            ])->values()->all();
     }
 
     /**
@@ -204,6 +244,14 @@ class ShopSettings
 
         if (Setting::get('all_products_link_enabled') && ($label = trim((string) Setting::get('all_products_link_label'))) !== '') {
             array_unshift($links, ['label' => Setting::interpolate($label), 'url' => route('shop'), 'children' => []]);
+        }
+
+        if (Setting::get('sites_header_link') && $this->sites() !== []) {
+            $links[] = ['label' => Setting::interpolate((string) Setting::get('sites_menu_label')), 'url' => route('sites'), 'children' => []];
+        }
+
+        if (Setting::get('header_contact_enabled') && ($label = trim((string) Setting::get('header_contact_label'))) !== '') {
+            $links[] = ['label' => Setting::interpolate($label), 'url' => route('contact'), 'children' => []];
         }
 
         return $links;

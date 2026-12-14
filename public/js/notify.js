@@ -98,7 +98,7 @@
 
   /* ---------- confettis ---------- */
   function confetti({ count = 140, duration = 2800 } = {}) {
-    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches && !document.documentElement.classList.contains('mk-motion')) return;
     const cv = document.createElement('canvas'); cv.className = 'mk-confetti';
     cv.width = innerWidth; cv.height = innerHeight; document.body.appendChild(cv);
     const ctx = cv.getContext('2d'), colors = [(window.MK_SHOP && window.MK_SHOP.primary) || '#237a32','#f2a516', '#e0364b', '#2e8bd6', '#9b59d0', '#ffffff'];

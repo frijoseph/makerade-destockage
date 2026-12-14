@@ -200,7 +200,7 @@ a.ann-item:hover span { text-decoration: underline; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .annbar, .ann-item, .wa-float::before, .spin-fab, .spin-fab span, .pp-ic, .mk-cta::after, .fh-btn::after, .fl-t .bolt, .tag-hot, .pimg .off { animation: none !important; transition: none !important; }
+  html:not(.mk-motion) .annbar, html:not(.mk-motion) .ann-item, html:not(.mk-motion) .wa-float::before, html:not(.mk-motion) .spin-fab, html:not(.mk-motion) .spin-fab span, html:not(.mk-motion) .pp-ic, html:not(.mk-motion) .mk-cta::after, html:not(.mk-motion) .fh-btn::after, html:not(.mk-motion) .fl-t .bolt, html:not(.mk-motion) .tag-hot, html:not(.mk-motion) .pimg .off { animation: none !important; transition: none !important; }
 }
 
 /* ---------- héros : composition mobile (image en bandeau, puis texte, puis points) ---------- */
@@ -294,7 +294,7 @@ a.ann-item:hover span { text-decoration: underline; }
   .ok-side { order: -1; }
   .ok-actions .btn-ghost { display: none; }
 }
-@media (prefers-reduced-motion: reduce) { .ok-badge, .ok-steps li.cur i { animation: none; } }
+@media (prefers-reduced-motion: reduce) { html:not(.mk-motion) .ok-badge, html:not(.mk-motion) .ok-steps li.cur i { animation: none; } }
 
 /* Bandeau newsletter : le champ téléphone ne doit jamais être écrasé par le bouton */
 .newsband .news-form { min-width: 400px; }
@@ -372,7 +372,7 @@ a.ann-item:hover span { text-decoration: underline; }
 }
 @media (max-height: 640px) { .pp-ic { display: none; } .wheel { margin-top: 14px; } }
 @media (prefers-reduced-motion: reduce) {
-  .swal2-popup:not(.swal2-toast).swal2-show, .swal2-popup:not(.swal2-toast).swal2-hide, .mk-promo.swal2-show > *, .wheel::before, .wheel-pin { animation: none !important; }
+  html:not(.mk-motion) .swal2-popup:not(.swal2-toast).swal2-show, html:not(.mk-motion) .swal2-popup:not(.swal2-toast).swal2-hide, html:not(.mk-motion) .mk-promo.swal2-show > *, html:not(.mk-motion) .wheel::before, html:not(.mk-motion) .wheel-pin { animation: none !important; }
 }
 .mk-promo .phone-field { margin: 14px 0 0; }
 .mk-promo .phone-field .ts-control, .mk-promo .phone-field .ts-wrapper { min-height: 48px; }

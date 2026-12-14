@@ -144,4 +144,4 @@
   .cleantest{grid-template-columns:1fr;padding:22px}.ct-stage{justify-self:center}
 }
 @media (max-width:720px){.hero-arrow{display:none}.mq-item{width:140px}.cleantest{gap:20px}.stat b{font-size:30px}}
-@media (prefers-reduced-motion:reduce){.bubble,.sp,.rot-in,.marquee-in,.fh-badge,.fh-disc{animation:none!important}.wipe .fb-img{clip-path:none}}
+@media (prefers-reduced-motion:reduce){html:not(.mk-motion) .bubble, html:not(.mk-motion) .sp, html:not(.mk-motion) .rot-in, html:not(.mk-motion) .marquee-in, html:not(.mk-motion) .fh-badge, html:not(.mk-motion) .fh-disc {animation:none!important}html:not(.mk-motion) .wipe .fb-img {clip-path:none}}

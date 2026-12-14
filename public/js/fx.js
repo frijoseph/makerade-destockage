@@ -3,7 +3,7 @@
   'use strict';
   const $ = (s, c = document) => c.querySelector(s);
   const $$ = (s, c = document) => [...c.querySelectorAll(s)];
-  const reduce = matchMedia('(prefers-reduced-motion:reduce)').matches;
+  const reduce = matchMedia('(prefers-reduced-motion:reduce)').matches && !document.documentElement.classList.contains('mk-motion');
   const rnd = (a, b) => a + Math.random() * (b - a);
 
   /* ---------- bulles de savon ---------- */

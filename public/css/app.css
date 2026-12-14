@@ -529,8 +529,8 @@ body.menu-open{overflow:hidden}
   .btn-add{font-size:11.5px}
 }
 @media (prefers-reduced-motion:reduce){
-  *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}
-  .reveal{opacity:1;transform:none}
+  html:not(.mk-motion) *, html:not(.mk-motion) *::before, html:not(.mk-motion) *::after {animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}
+  html:not(.mk-motion) .reveal {opacity:1;transform:none}
 }
 
 /* ===== photos réelles de produits ===== */
@@ -812,3 +812,18 @@ body.menu-open{overflow:hidden}
 .ta-center{text-align:center}.ta-right{text-align:right}.ta-justify{text-align:justify}
 .desc.rich{max-width:640px}
 .prose.rich{display:block}.prose.rich>*+*{margin-top:0}
+
+/* Réseaux sociaux (page contact) et page « Nos sites » */
+.social-btns{display:flex;flex-wrap:wrap;gap:10px;margin-top:10px}
+.social-btns .sb{display:inline-flex;align-items:center;gap:8px;padding:9px 14px;border-radius:999px;background:#fff;border:1.5px solid #dcedd8;color:var(--ink,#111);font-size:14px;font-weight:600;transition:.3s var(--ease)}
+.social-btns .sb .ic{color:var(--g);margin:0}
+.social-btns .sb:hover{background:var(--g);border-color:var(--g);color:#fff;transform:translateY(-3px)}
+.social-btns .sb:hover .ic{color:#fff}
+.ci-social:hover{transform:none}
+.sites-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:22px}
+.site-card{display:flex;flex-direction:column;gap:8px;padding:18px;border-radius:18px;background:#fff;border:1px solid #e5eee2;box-shadow:0 8px 26px rgba(20,60,20,.06);transition:.3s var(--ease)}
+.site-card:hover{transform:translateY(-6px);box-shadow:0 16px 36px rgba(20,60,20,.12)}
+.site-img{aspect-ratio:16/10;border-radius:12px;background:var(--g-xl);display:grid;place-items:center;overflow:hidden;color:var(--g)}
+.site-img img{width:100%;height:100%;object-fit:cover}
+.site-card h3{margin:6px 0 0}.site-card small{color:var(--mut)}.site-card p{margin:0;color:var(--mut);font-size:14px;flex:1}
+.site-card .btn{margin-top:8px;align-self:flex-start}

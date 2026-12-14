@@ -77,7 +77,7 @@
   });
 
   function flyToCart(from) {
-    const target = $('.act-cart .ic-wrap'); if (!target || matchMedia('(prefers-reduced-motion:reduce)').matches) return;
+    const target = $('.act-cart .ic-wrap'); if (!target || (matchMedia('(prefers-reduced-motion:reduce)').matches && !document.documentElement.classList.contains('mk-motion'))) return;
     const a = from.getBoundingClientRect(), b = target.getBoundingClientRect();
     const dot = document.createElement('div');
     Object.assign(dot.style, { position: 'fixed', zIndex: 400, left: a.left + a.width / 2 + 'px', top: a.top + a.height / 2 + 'px', width: '16px', height: '16px', borderRadius: '50%', background: '#237a32', pointerEvents: 'none', transition: 'transform .8s cubic-bezier(.5,-.2,.6,1), opacity .8s' });

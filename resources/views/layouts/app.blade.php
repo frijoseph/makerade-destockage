@@ -1,11 +1,10 @@
 <!DOCTYPE html>
-<html lang="{{ str_replace('_', '-', app()->getLocale()) }}" {!! Route::currentRouteName() === 'home' ? 'data-home' : '' !!}>
+<html lang="{{ str_replace('_', '-', app()->getLocale()) }}" {!! Route::currentRouteName() === 'home' ? 'data-home' : '' !!} @class(['mk-motion' => $shop->motion_always])>
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <meta name="csrf-token" content="{{ csrf_token() }}">
-    <title>@hasSection('title')@yield('title') — {{ $shop->shop_name }}@else{{ $shop->shop_name }}@endif</title>
-    <meta name="description" content="{{ $shop->text('meta_description') }}">
+    @include('partials.seo')
     <meta name="theme-color" content="{{ $shop->theme_color }}">
     @include('partials.pwa-head')
     <link rel="icon" href="{{ $shop->image('favicon') }}">
@@ -18,6 +17,7 @@
     <link rel="stylesheet" href="{{ asset('css/live.css') }}?v={{ filemtime(public_path('css/live.css')) }}">
     <link rel="stylesheet" href="{{ asset('css/promo.css') }}?v={{ filemtime(public_path('css/promo.css')) }}">
     <link rel="stylesheet" href="{{ asset('css/notify.css') }}?v={{ filemtime(public_path('css/notify.css')) }}">
+    <link rel="stylesheet" href="{{ asset('css/motion.css') }}?v={{ filemtime(public_path('css/motion.css')) }}">
     @if ($shop->ai_enabled)<link rel="stylesheet" href="{{ asset('css/assistant.css') }}?v={{ filemtime(public_path('css/assistant.css')) }}">@endif
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/tom-select@2.3.1/dist/css/tom-select.default.min.css" integrity="sha384-86bgzEpZNdMv4V0h2BgSxQUadlX29O0I89TbSGZ4gFkGtpN8U+KAGcuDbqMdbl/M" crossorigin="anonymous">
     <link rel="stylesheet" href="{{ asset('css/selects.css') }}?v={{ filemtime(public_path('css/selects.css')) }}">
@@ -76,6 +76,7 @@ window.mkMoney = function (n) {
 <script src="{{ asset('js/fx.js') }}?v={{ filemtime(public_path('js/fx.js')) }}" defer></script>
 <script src="{{ asset('js/live.js') }}?v={{ filemtime(public_path('js/live.js')) }}" defer></script>
 <script src="{{ asset('js/promo.js') }}?v={{ filemtime(public_path('js/promo.js')) }}" defer></script>
+<script src="{{ asset('js/motion.js') }}?v={{ filemtime(public_path('js/motion.js')) }}" defer></script>
 @if ($shop->ai_enabled)<script src="{{ asset('js/assistant.js') }}?v={{ filemtime(public_path('js/assistant.js')) }}" defer></script>@endif
 @include('partials.pwa-scripts')
 @stack('scripts')

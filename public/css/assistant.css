@@ -60,7 +60,7 @@ body:has(.wa-float) .ai-root[data-side="right"] { bottom: 94px; }
   .ai-form textarea { font-size: 16px; }
 }
 html.ai-lock, html.ai-lock body { overflow: hidden; }
-@media (prefers-reduced-motion: reduce) { .ai-panel, .ai-typing i { animation: none; } }
+@media (prefers-reduced-motion: reduce) { html:not(.mk-motion) .ai-panel, html:not(.mk-motion) .ai-typing i { animation: none; } }
 
 /* le chat a la priorite : on masque les notifications flottantes pendant la conversation */
 html:has(.ai-root.is-open) .sale, html:has(.ai-root.is-open) .to-top { display: none !important; }
@@ -79,7 +79,7 @@ body.mini-open .ai-root:not(.is-open) { opacity: 0; visibility: hidden; transfor
 .ai-chip.is-primary { background: var(--ai); border-color: var(--ai); color: #fff; }
 .ai-chip.is-primary:hover { background: var(--ai); filter: brightness(1.08); }
 .ai-link-btn { display: block; text-align: center; padding: 11px 14px; border-radius: 12px; background: var(--ai); color: #fff; font-weight: 700; text-decoration: none; }
-@media (prefers-reduced-motion: reduce) { .ai-mic.is-rec { animation: none; } }
+@media (prefers-reduced-motion: reduce) { html:not(.mk-motion) .ai-mic.is-rec { animation: none; } }
 
 /* WhatsApp dans le chat */
 .ai-wa { display: inline-block; margin-top: 4px; padding: 3px 9px; border-radius: 99px; background: #25d366; color: #fff !important; font-size: 11.5px; font-weight: 700; text-decoration: none !important; }
@@ -105,4 +105,4 @@ body.mini-open .ai-root:not(.is-open) { opacity: 0; visibility: hidden; transfor
   .ai-mic, .ai-send, .ai-sp { min-width: 44px; min-height: 44px; }
 }
 @keyframes aiSheet { from { opacity: 0; transform: translateY(40px); } }
-@media (prefers-reduced-motion: reduce) { .ai-msg, .ai-launch { animation: none; } }
+@media (prefers-reduced-motion: reduce) { html:not(.mk-motion) .ai-msg, html:not(.mk-motion) .ai-launch { animation: none; } }

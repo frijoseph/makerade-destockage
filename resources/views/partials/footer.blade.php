@@ -17,13 +17,7 @@
             <div class="ff-brand">
                 @include('partials.logo', ['footer' => true])
                 <p>{{ $shop->text('shop_tagline') }}</p>
-                @if ($socials = $shop->socialLinks())
-                    <div class="social">
-                        @foreach ($socials as $network => $url)
-                            <a href="{{ $url }}" target="_blank" rel="noopener" aria-label="{{ ucfirst($network) }}"><x-icon :name="$network" :size="20" /></a>
-                        @endforeach
-                    </div>
-                @endif
+                @include('partials.social-links', ['variant' => 'footer'])
             </div>
             @foreach ($shop->footerColumns() as $column)
                 <div class="fcol">
