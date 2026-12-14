@@ -8,7 +8,7 @@
 @section('heading', 'Commandes')
 @section('subheading', 'Suivez et traitez les commandes du site, de WhatsApp et du téléphone.')
 @section('actions')
-    <a href="{{ route('admin.orders.create') }}" class="btn btn-primary"><x-admin.icon name="plus" :size="18" :stroke="2.4" /> Saisir une commande</a>
+    <a href="{{ route('admin.orders.create') }}" class="btn btn-primary"><x-admin.icon name="plus" :size="18" :stroke="2.4" /> <span class="lbl-long">Saisir une commande</span><span class="lbl-short">Commande</span></a>
 @endsection
 
 @section('content')
@@ -29,13 +29,14 @@
 </nav>
 
 <section class="card">
-    <form method="GET" class="toolbar" data-filters style="margin-bottom: 18px">
+    <form method="GET" class="toolbar orders-toolbar" data-filters style="margin-bottom: 18px">
         @if (request('status'))<input type="hidden" name="status" value="{{ request('status') }}">@endif
         <label class="search grow">
             <x-admin.icon name="search" :size="18" />
             <span class="sr-only">Rechercher</span>
             <input type="search" name="q" value="{{ request('q') }}" data-label="Recherche" placeholder="N° de commande, nom ou téléphone du client" autocomplete="off">
         </label>
+        <button type="button" class="btn filters-toggle" aria-expanded="false" onclick="const f=this.closest('form');this.setAttribute('aria-expanded',f.classList.toggle('filters-open'))"><x-admin.icon name="filter" :size="16" /> Filtres</button>
         <select name="period" aria-label="Période" data-label="Période">
             <option value="">Toutes les périodes</option>
             @foreach (['today' => 'Aujourd’hui', '7d' => '7 derniers jours', '30d' => '30 derniers jours', 'month' => 'Ce mois-ci'] as $value => $label)
@@ -64,7 +65,7 @@
     </form>
 
     <div class="table-wrap">
-        <table class="table">
+        <table class="table orders-table">
             <thead>
                 <tr><th>Commande</th><th>Date</th><th>Client</th><th>Canal</th><th>Statut</th><th>Paiement</th><th class="num">Articles</th><th class="num">Total</th><th class="actions"><span class="sr-only">Actions</span></th></tr>
             </thead>
