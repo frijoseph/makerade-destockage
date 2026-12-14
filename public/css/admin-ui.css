@@ -447,3 +447,22 @@ body.rte-lock { overflow: hidden; }
   .products-table td.actions .icon-btn { width: 44px; height: 44px; }
   .products-table td:nth-child(1) a.strong { display: inline-flex; align-items: center; min-height: 44px; padding: 0; }
 }
+
+/* Mobile : clients en cartes */
+@media (max-width: 640px) {
+  .stat-grid .stat-card { min-height: 104px; }
+  .customers-table, .customers-table tbody { display: block; width: 100%; }
+  .customers-table thead { display: none; }
+  .table-wrap:has(.customers-table) { overflow-x: visible; margin: 0; }
+  .customers-table tr { display: grid; grid-template-columns: 1fr auto; gap: 2px 10px; padding: 12px 4px; border-bottom: 1px solid var(--line); }
+  .customers-table td { display: block; padding: 0; border: 0; min-width: 0; }
+  .customers-table td:nth-child(1) { grid-column: 1 / -1; grid-row: 1; }
+  .customers-table td:nth-child(2) { grid-column: 1; grid-row: 2; font-size: 13px; }
+  .customers-table td:nth-child(5) { grid-column: 2; grid-row: 2; text-align: right; }
+  .customers-table td:nth-child(3) { grid-column: 1; grid-row: 3; font-size: 12px; color: var(--muted); }
+  .customers-table td:nth-child(4) { grid-column: 2; grid-row: 3; text-align: right; font-size: 12px; color: var(--muted); }
+  .customers-table td:nth-child(4)::after { content: " cmd."; }
+  .customers-table td:nth-child(6) { grid-column: 1 / -1; grid-row: 4; font-size: 12px; color: var(--muted); }
+  .customers-table td:nth-child(6)::before { content: "Dernière commande : "; }
+  .customers-table td:nth-child(1) a.strong { display: inline-flex; align-items: center; min-height: 44px; padding: 0; }
+}

@@ -14,12 +14,13 @@
 </section>
 
 <section class="card">
-    <form method="GET" class="toolbar" data-filters style="margin-bottom: 18px">
+    <form method="GET" class="toolbar fold-toolbar" data-filters style="margin-bottom: 18px">
         <label class="search grow">
             <x-admin.icon name="search" :size="18" />
             <span class="sr-only">Rechercher</span>
             <input type="search" name="q" value="{{ request('q') }}" data-label="Recherche" placeholder="Nom, téléphone ou e-mail" autocomplete="off">
         </label>
+        <button type="button" class="btn filters-toggle" aria-expanded="false" onclick="const f=this.closest('form');this.setAttribute('aria-expanded',f.classList.toggle('filters-open'))"><x-admin.icon name="filter" :size="16" /> Filtres</button>
         <select name="segment" aria-label="Segment" data-label="Segment">
             <option value="">Tous les clients</option>
             @foreach (['new' => 'Nouveaux (30 jours)', 'repeat' => 'Fidèles (2 commandes ou +)', 'inactive' => 'Inactifs (90 jours)', 'account' => 'Avec un compte', 'guest' => 'Sans compte'] as $value => $label)
@@ -40,7 +41,7 @@
     </form>
 
     <div class="table-wrap">
-        <table class="table">
+        <table class="table customers-table">
             <thead><tr><th>Client</th><th>Téléphone</th><th>Ville</th><th class="num">Commandes</th><th class="num">Dépensé</th><th>Dernière commande</th></tr></thead>
             <tbody>
             @forelse ($customers as $customer)
