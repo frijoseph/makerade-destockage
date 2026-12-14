@@ -2,6 +2,8 @@
 
 | Commit | Date | Message |
 | --- | --- | --- |
+| `b2c8961` | 2026-12-14 | PWA installable, notifications push de commande, roue/popups/chat adaptés au mobile et animés |
+| `b0a2ebf` | 2026-12-14 | Reprise : déploiement de test sur cPanel (makerade.hubmox.com) et suite à donner |
 | `63a6188` | 2026-12-14 | Assistant vendeur : commande guidée, voix, promos/catalogue, WhatsApp et messageries e-mail prêtes à l'emploi |
 | `4c5bcf8` | 2026-11-24 | Éditeur de texte riche et rédaction automatique unique des descriptions et articles |
 | `2fb5fd9` | 2026-11-23 | Panier : formulaire de livraison dans la grande colonne |

@@ -36,3 +36,11 @@
 - Choisir le vrai nom de domaine : créer le domaine vers `~/makerade/public`, mettre à jour `APP_URL`, relancer `php artisan optimize`, puis supprimer le sous-domaine de test si souhaité.
 - Le dépôt GitHub est public : le code et ces fichiers de reprise (identifiants de test locaux) sont visibles ; envisager de le passer en privé (le clone du serveur devra alors utiliser une clé de déploiement).
 - Demander à Olazone d'ouvrir le SSH externe si besoin ; la charge combinée Hubmox + Makerade sur le même serveur mutualisé reste à surveiller.
+
+## PWA et notifications (suite)
+- **À tester sur un vrai téléphone, en HTTPS** : fiche d'installation, abonnement et réception d'une vraie notification (cloche admin + test, carte de la page de confirmation). L'envoi réel n'a pas été vérifié de bout en bout ; en cas d'échec, lire `storage/logs/laravel.log` (« Notification push… »).
+- Sur iPhone, les notifications exigent l'application installée sur l'écran d'accueil.
+- Pas d'audit mobile page par page (accueil, produit, panier, compte) : seuls la roue, les popups, le chat et l'invite ont été vérifiés à 375×812.
+- Notifications seulement pour : commande passée (équipe, client) et changement de statut (client). Rien encore pour les promotions ni les messages de contact.
+- Les abonnements push d'un admin déconnecté restent actifs sur l'appareil tant qu'il ne désactive pas la cloche.
+- Mise à jour du serveur : `git pull`, `composer install --no-dev --optimize-autoloader`, `php artisan migrate --force`, `php artisan optimize`.
