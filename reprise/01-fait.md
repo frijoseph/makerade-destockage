@@ -146,3 +146,11 @@ Les tests PHPUnit passent (193 avant le chantier assistant vendeur/WhatsApp ; le
 - **Connexion client (mobile)** : bouton « Connexion » juste sous le mot de passe, large (52 px) et collé au-dessus de la barre de navigation ; « Rester connecté » et « Mot de passe oublié ? » en dessous ; en-tête compact.
 - **Tableau de bord admin (mobile, bloc en fin de `admin-ui.css`)** : cartes KPI en grille 2×2 (435 px au lieu de 1 006), en-tête sur une ligne (nom masqué, avatar seul), cibles tactiles à 44 px (liens « Tout voir », barres de statut, numéros de commande, boutons, profil, interrupteur sombre via zone élargie), tableau « Commandes récentes » sans défilement latéral (Date et Paiement masqués en mobile), bandeau de réapprovisionnement compact, dimensions sur l'image des meilleurs produits.
 - Non vérifié : rendu desktop de l'admin, taille réelle des libellés de graphiques (12 px demandés), autres pages admin (commandes, produits, réglages…), onglet « Créer un compte » en mobile.
+
+## Page Commandes admin en mobile (commit `897daa7`, déployé)
+- Tableau en **cartes** (numéro + total, client, statut + paiement, date + canal, Aperçu/Imprimer) ; colonne « Articles » masquée en mobile ; plus de défilement latéral de la page (largeur 375 px).
+- Filtres : recherche + bouton « Filtres » (déplie les 4 listes et « Filtrer ») ; champs à 16 px.
+- En-tête : bouton « Commande » (libellé court), phrase d'intro masquée (128 px au lieu de 143).
+- Cibles à 44 px : onglets de statut, numéros de commande, Aperçu, Imprimer, pagination, menu latéral.
+- Classes ajoutées : `orders-table`, `orders-toolbar`, `filters-toggle`, `lbl-long/lbl-short` (fin de `admin-ui.css`). Le déploiement utilise `/opt/alt/php84/usr/bin/php`.
+- Non vérifié : rendu desktop de la page, détail d'une commande, fenêtre d'aperçu, test sur site en ligne (connexion admin).
