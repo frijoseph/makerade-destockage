@@ -232,3 +232,8 @@ Inspiration : analyse de jumia.ci (web et mobile), mécaniques seulement (pas de
 - Mesure par script, chaque groupe dans un cadre de 375 px : aucun débordement, champs à 16 px (seul le sélecteur de couleur est à 13 px, sans saisie de texte). Pages de 1 038 px (Sécurité) à 6 833 px (Assistant) ; Accueil 6 485, Livraison 4 644, E-mails 3 735.
 - Corrigé : interrupteurs « Activé » et cases (moyens de paiement) à 44 px (23/42 px avant) ; aperçus d'images avec width/height 64×64 (template `admin/settings/field.blade.php` et aperçu JS dans `admin.js`) — les ≈ 14 images sans dimensions des réglages sont réglées.
 - Non vérifié : vrai téléphone, capture visuelle, rendu desktop de l'admin. 79 tests admin OK. Les images sans dimensions du détail commande et du formulaire produit n'ont pas été revues.
+
+## Images admin avec dimensions (commit `ae50f84`, déployé le 2026-12-15)
+- width/height ajoutés : détail commande (44), formulaire produit (photo 400, galerie 104), pages (couverture 400), popups (400), marques et catégories (64), médiathèque (160×120) et les aperçus JS de `admin-media.js` (120 / 400 / 104).
+- Mesuré en cadre 375 px sur 9 pages : 0 image sans dimensions, aucun débordement ; tailles affichées inchangées (le CSS les fixe). 79 tests admin OK.
+- Non couvert : images de la boutique publique, images insérées dans le contenu par l'éditeur de texte, vrai téléphone, rendu desktop non revérifié.
