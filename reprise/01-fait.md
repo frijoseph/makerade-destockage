@@ -276,3 +276,8 @@ Inspiration : analyse de jumia.ci (web et mobile), mécaniques seulement (pas de
 - Réglages communs : envoi de capture activé, titre, texte (`{total}`, `{method}`, `{merchant_number}`), bouton, message WhatsApp (`{number}`, `{total}`, `{payment}`, `{name}`, `{phone}`, `{shop_name}`). Aucune valeur en dur : numéros vides par défaut.
 - Panier : au choix d'un moyen, encadré avec numéro marchand + Copier (44 px), titulaire, instructions. Confirmation : bloc « Réglez votre commande » + bouton WhatsApp vers `whatsapp_number` avec message prérempli (le client joint la capture lui-même). Rien pour le paiement à la livraison.
 - À faire en production : saisir les numéros marchands et le numéro WhatsApp. Validation du paiement (« payée ») toujours manuelle. Bouton Copier non testé sur vrai téléphone. 288 tests OK.
+
+## Audit mobile de la fiche produit (commit `337ba2d`, déployé le 2026-12-15)
+- Barre d'achat fixe (nom, prix, Ajouter) : elle ne s'affichait qu'après le bloc d'achat (≈1 100 px sous la photo) et le pied de page la masquait aussitôt (fenêtre d'une quinzaine de pixels). Elle apparaît maintenant dès l'ouverture, jusqu'à ce que le bloc d'achat soit à l'écran, et se masque près du pied de page (`promo.js`).
+- Boutons − / + de la quantité 44 px. Aucun débordement, champ de recherche 16 px, produit épuisé : message + bouton désactivé + pas de barre fixe.
+- Non vérifié : produit avec variantes (aucun en local ; le bouton de la barre reste désactivé tant qu'aucune variante n'est choisie), vrai téléphone.
