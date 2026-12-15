@@ -270,3 +270,9 @@ Inspiration : analyse de jumia.ci (web et mobile), mécaniques seulement (pas de
 - Corrigé : « Retirer » plus contrasté (#6b7570).
 - Vérifié en ligne : accueil 200, /cart 200. Commande locale réussie, 284 tests OK.
 - Non vérifié : vrai téléphone, clavier mobile, paiements Mobile Money réels, barre d'achat de la fiche produit.
+
+## Moyens de paiement paramétrables (commit `df3299c`, déployé le 2026-12-15)
+- Réglages > Monnaie et paiement : pour chaque moyen, nom affiché, numéro marchand, nom du compte, instructions (le paiement à la livraison : nom + instructions). `PaymentMethod::label()` lit le nom saisi (partout : panier, confirmation, reçu, e-mails, admin, assistant).
+- Réglages communs : envoi de capture activé, titre, texte (`{total}`, `{method}`, `{merchant_number}`), bouton, message WhatsApp (`{number}`, `{total}`, `{payment}`, `{name}`, `{phone}`, `{shop_name}`). Aucune valeur en dur : numéros vides par défaut.
+- Panier : au choix d'un moyen, encadré avec numéro marchand + Copier (44 px), titulaire, instructions. Confirmation : bloc « Réglez votre commande » + bouton WhatsApp vers `whatsapp_number` avec message prérempli (le client joint la capture lui-même). Rien pour le paiement à la livraison.
+- À faire en production : saisir les numéros marchands et le numéro WhatsApp. Validation du paiement (« payée ») toujours manuelle. Bouton Copier non testé sur vrai téléphone. 288 tests OK.

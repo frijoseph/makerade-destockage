@@ -2,6 +2,7 @@
 
 | Commit | Date | Message |
 | --- | --- | --- |
+| `df3299c` | 2026-12-15 | Paiement : moyens paramétrables (nom, numéro marchand, instructions), numéro affiché au choix, capture envoyée sur WhatsApp |
 | `bcbb6ca` | 2026-12-15 | Panier : contrôle du stock avant confirmation, erreur de commande visible, barre fixe corrigée, Retirer contrasté |
 | `e4a2697` | 2026-12-15 | Compte mobile : déconnexion en bas de page, lien mot de passe oublié 44 px, /account/login redirigé, intended admin ignoré |
 | `59f314e` | 2026-12-15 | Contact mobile : champs 16 px, liens 44 px, focus sur le premier champ invalide |
