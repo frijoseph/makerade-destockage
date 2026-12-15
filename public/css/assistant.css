@@ -106,3 +106,12 @@ body.mini-open .ai-root:not(.is-open) { opacity: 0; visibility: hidden; transfor
 }
 @keyframes aiSheet { from { opacity: 0; transform: translateY(40px); } }
 @media (prefers-reduced-motion: reduce) { html:not(.mk-motion) .ai-msg, html:not(.mk-motion) .ai-launch { animation: none; } }
+
+/* ---------- mobile : fenêtre légèrement réduite (feuille qui laisse voir le site au-dessus) ---------- */
+@media (max-width: 640px) {
+  .ai-root.is-open { background: rgba(0, 0, 0, .38); }
+  .ai-panel { inset: auto 0 0 0; top: auto; height: calc(var(--ai-vh, 100dvh) - 52px); border-radius: 18px 18px 0 0; overflow: hidden; }
+  .ai-head { padding-top: 12px; }
+  .ai-chips { max-height: 26vh; }
+  .ai-bub { font-size: 14.5px; }
+}

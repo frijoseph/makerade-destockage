@@ -161,9 +161,20 @@
   // conversation mains libres : après la réponse lue à voix haute, le micro se rouvre tout seul
   function listenIfHandsFree() { if (speakOn && lastWasVoice && !panel.hidden && !busy && canListen) listen(); }
 
-  function listen() {
+  // demande l'autorisation du micro au clic (le navigateur affiche sa propre fenêtre « Autoriser »)
+  async function ensureMic() {
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return true;
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      stream.getTracks().forEach(tr => tr.stop());
+      return true;
+    } catch (e) { return false; }
+  }
+
+  async function listen() {
     if (!canListen || listening) return;
     if (canSpeak) speechSynthesis.cancel();
+    await ensureMic(); // déclenche la demande d'autorisation du navigateur ; si elle est refusée, la dictée échoue sans message
     rec = new SR();
     rec.lang = cfg.voice.lang; rec.interimResults = true; rec.continuous = false; rec.maxAlternatives = 1;
     let finalText = '';
@@ -174,7 +185,7 @@
     };
     rec.onerror = e => {
       listening = false; paintVoice();
-      if (e.error === 'not-allowed' || e.error === 'service-not-allowed') note('Le micro est bloqué : autorisez-le dans votre navigateur pour dicter votre message.');
+      if (e.error === 'not-allowed' || e.error === 'service-not-allowed') { /* micro refusé : aucun message affiché */ }
       else if (e.error === 'no-speech') lastWasVoice = false;
     };
     rec.onend = () => {
