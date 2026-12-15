@@ -18,7 +18,7 @@
             </select>
         </label>
     </div>
-    <p class="count"><b>{{ count($products) }}</b> produits trouvés</p>
+    <p class="count"><b>{{ count($products) }}</b> {{ count($products) > 1 ? 'produits trouvés' : 'produit trouvé' }}</p>
 
     @if (count($products))
     <div class="pgrid" id="pgrid">

@@ -9,7 +9,7 @@
         @include('partials.logo')
 
         <form class="search" action="{{ route('shop') }}" method="get" role="search" id="searchForm">
-            <input type="search" name="q" id="searchInput" placeholder="{{ $shop->text('search_placeholder') }}" autocomplete="off" aria-label="Rechercher des produits">
+            <input type="search" name="q" id="searchInput" value="{{ request()->routeIs('shop') ? request()->string('q') : '' }}" placeholder="{{ $shop->text('search_placeholder') }}" autocomplete="off" aria-label="Rechercher des produits">
             <button class="search-go" aria-label="Rechercher"><x-icon name="search" :size="20" :stroke="2.2" /></button>
             <div class="suggest" id="suggest" hidden></div>
         </form>

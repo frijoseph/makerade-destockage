@@ -358,3 +358,15 @@ html { -webkit-tap-highlight-color: transparent; }
 @media (max-width: 720px) {
   .pd-info .qty button { width: 44px; }
 }
+
+/* ---------- boutique : filtres de catégories et − / + des cartes à 44 px ---------- */
+@media (max-width: 720px) {
+  .chips .chip { display: inline-flex; align-items: center; min-height: 44px; }
+  .pcard .stepper { height: 44px; }
+  .pcard .stepper button { width: 44px; height: 38px; }
+}
+
+/* ---------- recherche : suggestions faciles à toucher ---------- */
+@media (max-width: 720px) {
+  .suggest a { min-height: 48px; }
+}
