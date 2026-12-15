@@ -102,8 +102,8 @@ class SettingsSchema
                 'label' => 'Livraison et retours',
                 'icon' => 'truck',
                 'fields' => [
-                    'shipping_fee' => ['type' => 'number', 'label' => 'Frais de livraison', 'default' => 4.99, 'rules' => ['required', 'numeric', 'min:0']],
-                    'free_shipping_threshold' => ['type' => 'number', 'label' => 'Livraison offerte dès', 'help' => '0 = jamais offerte.', 'default' => 49, 'rules' => ['required', 'numeric', 'min:0']],
+                    'shipping_fee' => ['type' => 'number', 'label' => 'Frais de livraison', 'default' => 1500, 'rules' => ['required', 'numeric', 'min:0']],
+                    'free_shipping_threshold' => ['type' => 'number', 'label' => 'Livraison offerte dès', 'help' => '0 = jamais offerte. Montant en FCFA.', 'default' => 25000, 'rules' => ['required', 'numeric', 'min:0']],
                     'delivery_delay' => ['type' => 'text', 'label' => 'Délai de livraison standard', 'default' => '2 à 4 jours ouvrés'],
                     'return_days' => ['type' => 'number', 'label' => 'Délai de retour (jours)', 'default' => 30, 'rules' => ['required', 'integer', 'min:0']],
                     'restrict_to_zones' => ['type' => 'boolean', 'label' => 'Livrer uniquement les villes du tableau ci-dessus', 'help' => 'Si activé, une commande vers une ville absente du tableau est refusée.', 'default' => false],
