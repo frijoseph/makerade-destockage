@@ -260,7 +260,8 @@
     if (flow.step === 'phone') botSay(fill(t('ask_phone')));
     if (flow.step === 'city') {
       botSay(fill(t('ask_city')));
-      flow.chips = (SHOPCFG.zones || []).slice(0, 10).map(z => ({ t: z.name, act: 'answer', v: z.name })).concat(flow.chips);
+      const other = cfg.order.restrictToZones ? [] : [{ t: 'Autre ville', act: 'other_city' }];
+      flow.chips = (SHOPCFG.zones || []).slice(0, 10).map(z => ({ t: z.name, act: 'answer', v: z.name })).concat(other, flow.chips);
     }
     if (flow.step === 'address') botSay(t('ask_address'));
     if (flow.step === 'email') { botSay(t('ask_email')); flow.chips = [{ t: 'Passer', act: 'skip' }].concat(flow.chips); }
@@ -318,9 +319,10 @@
   function cancelFlow() { flow = null; botSay('Pas de souci, votre panier reste prêt : vous pouvez commander quand vous voulez.'); refreshChips(); }
   function editFlow() { const d = flow.d; d.name = d.phone = d.city = d.address = d.payment = ''; d.email = null; botSay('D’accord, reprenons depuis le début.'); next(); }
 
+  let submitting = false;
   async function submitOrder() {
-    if (busy) return;
-    busy = true; sendBtn.disabled = true; flow.chips = []; refreshChips();
+    if (submitting) return;
+    submitting = true; busy = true; sendBtn.disabled = true; flow.chips = []; refreshChips();
     const typing = document.createElement('div');
     typing.className = 'ai-msg is-bot'; typing.innerHTML = '<div class="ai-bub ai-typing"><i></i><i></i><i></i></div>';
     body.appendChild(typing); scroll();
@@ -352,7 +354,7 @@
     } catch (e) {
       typing.remove(); botSay('Connexion impossible. Vérifiez votre réseau puis dites « oui » pour réessayer.'); flow.step = 'confirm'; flow.chips = [{ t: 'Oui, je confirme', act: 'confirm', primary: true }, { t: 'Annuler', act: 'cancel' }]; refreshChips();
     }
-    busy = false; sendBtn.disabled = false; refreshChips();
+    submitting = false; busy = false; sendBtn.disabled = false; refreshChips();
   }
 
   async function send(text) {
@@ -364,8 +366,11 @@
     bubble('u', maskable ? '••••••' : text);
     if (cfg.order) {
       const low = norm(text), asks = /\?\s*$/.test(text.trim());
-      if (flow && handleStep(text)) { busy = false; sendBtn.disabled = false; refreshChips(); return; }
-      if (!flow && !asks && ORDER_INTENT.test(low) && !TRACKING.test(low) && startOrder()) { busy = false; sendBtn.disabled = false; refreshChips(); return; }
+      // la commande guidée prend la main ; quoi qu'il arrive, l'assistant ne reste jamais bloqué
+      let handled = false;
+      try { handled = flow ? handleStep(text) : (!asks && ORDER_INTENT.test(low) && !TRACKING.test(low) && startOrder()); }
+      catch (err) { console.error(err); handled = true; try { botSay('Un petit souci est survenu. Réessayez, ou touchez « Annuler » pour reprendre.'); } catch (e2) {} }
+      if (handled) { if (!submitting) { busy = false; sendBtn.disabled = false; } try { refreshChips(); } catch (e3) {} return; }
     }
     const typing = document.createElement('div');
     typing.className = 'ai-msg is-bot'; typing.innerHTML = '<div class="ai-bub ai-typing"><i></i><i></i><i></i></div>';
@@ -408,6 +413,7 @@
     else if (act === 'confirm') { send('oui'); }
     else if (act === 'edit') { if (flow) editFlow(); }
     else if (act === 'skip') send('passer');
+    else if (act === 'other_city') { bubble('u', c.textContent); botSay('D’accord ! Quelle est votre ville ? Précisez-la dans le champ ci-dessous.'); flow.chips = [{ t: 'Annuler', act: 'cancel' }]; refreshChips(); input.focus(); }
     else if (act === 'answer') send(c.dataset.v);
     else send(c.textContent);
   });
