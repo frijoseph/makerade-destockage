@@ -1,0 +1,452 @@
+[
+  {
+    "image": "mk_1303600768564479.jpg",
+    "name": "Lessive Blue Sun Professional",
+    "variant": "6,825 kg · 105 lavages",
+    "brand": "Gama",
+    "color": "#c8202f",
+    "category": "lessive",
+    "price": 20000,
+    "description": "Lessive en poudre professionnelle Gama Blue Sun, 6,825 kg pour 105 lavages."
+  },
+  {
+    "image": "mk_1303600748564481.jpg",
+    "name": "Lessive Pods Extra Clean Power",
+    "variant": "41 lavages",
+    "brand": "Ariel",
+    "color": "#1c4fa3",
+    "category": "lessive",
+    "price": 14500,
+    "description": "Capsules de lessive Ariel Pods Extra Clean Power, boîte de 41 lavages."
+  },
+  {
+    "image": "mk_1303600661897823.jpg",
+    "name": "Cleaning Power Percarbonate",
+    "variant": "1 kg",
+    "brand": "Gama",
+    "color": "#c8202f",
+    "category": "entretien",
+    "price": 6000,
+    "description": "Poudre nettoyante au percarbonate Le Gama Cleaning Power, 1 kg. Lot de 4 à 20 000 FCFA."
+  },
+  {
+    "image": "mk_1303600588564497.jpg",
+    "name": "Odor Stop Tea Tree et Pine",
+    "variant": "55 ml",
+    "brand": "Ambi Pur",
+    "color": "#2a7fc1",
+    "category": "maison",
+    "price": 2000,
+    "description": "Désodorisant Ambi Pur Odor Stop, parfum Tea Tree et Pine."
+  },
+  {
+    "image": "mk_1303599831897906.jpg",
+    "name": "Lait corps Réparation peaux abîmées",
+    "variant": "250 ml",
+    "brand": "Le Petit Marseillais",
+    "color": "#2f8f4e",
+    "category": "soins",
+    "price": 3500,
+    "description": "Lait corps réparation peaux abîmées au beurre de karité, aloès et cire d’abeille, 250 ml."
+  },
+  {
+    "image": "mk_1303599721897917.jpg",
+    "name": "Lait corps Hydratant Nutrition",
+    "variant": "400 ml",
+    "brand": "Le Petit Marseillais",
+    "color": "#2f8f4e",
+    "category": "soins",
+    "price": 4000,
+    "description": "Lait corps hydratant nutrition au beurre de karité, 400 ml."
+  },
+  {
+    "image": "mk_1303599675231255.jpg",
+    "name": "Gel douche Lait de vanille bio",
+    "variant": "650 ml",
+    "brand": "Le Petit Marseillais",
+    "color": "#2f8f4e",
+    "category": "soins",
+    "price": 4500,
+    "description": "Gel douche extra doux au lait de vanille bio, format éco 650 ml."
+  },
+  {
+    "image": "mk_1303599518564604.jpg",
+    "name": "Lessive liquide L’Expert",
+    "variant": "3 L · 40 lavages",
+    "brand": "Le Chat",
+    "color": "#d4262d",
+    "category": "lessive",
+    "price": 14000,
+    "description": "Lessive liquide Le Chat L’Expert, 3 L pour 40 lavages."
+  },
+  {
+    "image": "mk_1303599485231274.jpg",
+    "name": "Détachant poudre Diamond Bright",
+    "variant": "1 kg",
+    "brand": "Ariel",
+    "color": "#1c4fa3",
+    "category": "lessive",
+    "price": 10000,
+    "description": "Détachant en poudre Ariel Diamond Bright Original, 1 kg."
+  },
+  {
+    "image": "mk_1303599371897952.jpg",
+    "name": "Ultra concentré Ultimate Sensible",
+    "variant": "1,4 L · 40 lavages",
+    "brand": "Skip",
+    "color": "#1d4f9c",
+    "category": "lessive",
+    "price": 11000,
+    "description": "Lessive liquide ultra concentrée Skip Ultimate Sensible, 1,4 L pour 40 lavages."
+  },
+  {
+    "image": "mk_1303599365231286.jpg",
+    "name": "Petit Coin 100 jours Duo Pack",
+    "variant": "2 × 15 ml",
+    "brand": "Febreze",
+    "color": "#7a4fb0",
+    "category": "maison",
+    "price": 5000,
+    "description": "Désodorisant Febreze Petit Coin 100 jours, duo pack parfum Fleur naissante."
+  },
+  {
+    "image": "mk_1303599161897973.jpg",
+    "name": "Parfum de linge en perles Vanille et fleur de mimosa",
+    "variant": "210 g",
+    "brand": "Lenor",
+    "color": "#8e5bb5",
+    "category": "lessive",
+    "price": 7000,
+    "description": "Perles de parfum de linge Lenor, vanille et fleur de mimosa, 210 g."
+  },
+  {
+    "image": "mk_1303599108564645.jpg",
+    "name": "Détachant désinfectant Action complète",
+    "variant": "750 g · 20 lavages",
+    "brand": "Sanytol",
+    "color": "#2e9b4a",
+    "category": "lessive",
+    "price": 6500,
+    "description": "Détachant désinfectant Sanytol action complète, 750 g pour 20 lavages."
+  },
+  {
+    "image": "mk_1303599085231314.jpg",
+    "name": "Crème lavante hydratante parfum fleuri",
+    "variant": "5 L",
+    "brand": "Isabel",
+    "color": "#d9548a",
+    "category": "hygiene",
+    "price": 8500,
+    "description": "Crème lavante mains hydratante parfum fleuri, bidon de 5 L."
+  },
+  {
+    "image": "mk_1303599055231317.jpg",
+    "name": "Adoucissant complet Soleil oriental",
+    "variant": "1,125 L · 45 lavages",
+    "brand": "Cajoline",
+    "color": "#d6a21a",
+    "category": "lessive",
+    "price": 5000,
+    "description": "Adoucissant Cajoline Soleil oriental, 1,125 L pour 45 lavages."
+  },
+  {
+    "image": "mk_1303598988564657.jpg",
+    "name": "Tout en 1 Citron bergamote",
+    "variant": "Capsules lave-vaisselle",
+    "brand": "Sun",
+    "color": "#e86a1c",
+    "category": "cuisine",
+    "price": 9000,
+    "description": "Capsules lave-vaisselle Sun Optimum tout en 1, nettoyage impeccable et brillance éclatante."
+  },
+  {
+    "image": "mk_1303598981897991.jpg",
+    "name": "Optimum Ultra dégraissant Fleur d’oranger et eucalyptus",
+    "variant": "435 g · 30 capsules",
+    "brand": "Sun",
+    "color": "#e86a1c",
+    "category": "cuisine",
+    "price": 9000,
+    "description": "Capsules lave-vaisselle Sun Optimum ultra dégraissant, 30 capsules."
+  },
+  {
+    "image": "mk_1303598955231327.jpg",
+    "name": "Original déboucheur liquide",
+    "variant": "1 L",
+    "brand": "Destop",
+    "color": "#b5651d",
+    "category": "entretien",
+    "price": 4000,
+    "description": "Déboucheur liquide à la soude Destop Original, 1 L."
+  },
+  {
+    "image": "mk_1303598908564665.jpg",
+    "name": "Confort four traditionnel ou pyrolyse",
+    "variant": "500 ml",
+    "brand": "Décap Four",
+    "color": "#1d4f9c",
+    "category": "cuisine",
+    "price": 4000,
+    "description": "Mousse nettoyante pour four traditionnel ou pyrolyse, sans soude caustique, 500 ml."
+  },
+  {
+    "image": "mk_1303598865231336.jpg",
+    "name": "Pods L’Expert Rosée du matin 4 en 1",
+    "variant": "627 g · 38 lavages",
+    "brand": "Le Chat",
+    "color": "#d4262d",
+    "category": "lessive",
+    "price": 13000,
+    "description": "Capsules de lessive Le Chat L’Expert 4 en 1 Rosée du matin, 38 lavages."
+  },
+  {
+    "image": "mk_1303598818564674.jpg",
+    "name": "Gel lavant Aloe vera et thé vert",
+    "variant": "250 ml",
+    "brand": "Sanytol",
+    "color": "#2e9b4a",
+    "category": "hygiene",
+    "price": 2500,
+    "description": "Gel lavant mains aux extraits naturels d’aloe vera et de thé vert, 250 ml."
+  },
+  {
+    "image": "mk_1303598795231343.jpg",
+    "name": "Touch de Cajoline Parfum floral",
+    "variant": "1,63 L · 34 lavages",
+    "brand": "Skip",
+    "color": "#1d4f9c",
+    "category": "lessive",
+    "price": 10000,
+    "description": "Lessive liquide Skip Touch de Cajoline parfum floral, 1,63 L pour 34 lavages."
+  },
+  {
+    "image": "mk_1303598768564679.jpg",
+    "name": "Express mousse active",
+    "variant": "500 ml",
+    "brand": "Décap Four",
+    "color": "#1d4f9c",
+    "category": "cuisine",
+    "price": 4000,
+    "description": "Mousse active pour four traditionnel et plancha en inox, 500 ml."
+  },
+  {
+    "image": "mk_1303598695231353.jpg",
+    "name": "Désinfectant dégraissant",
+    "variant": "500 ml",
+    "brand": "Sanytol",
+    "color": "#2e9b4a",
+    "category": "hygiene",
+    "price": 3500,
+    "description": "Désinfectant dégraissant Sanytol, élimine les mauvaises odeurs, 500 ml."
+  },
+  {
+    "image": "mk_1303598685231354.jpg",
+    "name": "Multi-usages Eucalyptus",
+    "variant": "72 lingettes",
+    "brand": "Sanytol",
+    "color": "#2e9b4a",
+    "category": "hygiene",
+    "price": 2500,
+    "description": "Lingettes désinfectantes multi-usages Sanytol parfum eucalyptus, 72 lingettes."
+  },
+  {
+    "image": "mk_1303598661898023.jpg",
+    "name": "Original 3 en 1 Fraîcheur intense",
+    "variant": "2,925 kg · 45 lavages",
+    "brand": "Gama",
+    "color": "#c8202f",
+    "category": "lessive",
+    "price": 10000,
+    "description": "Lessive en poudre Le Gama Original 3 en 1, lavage à froid, 2,925 kg pour 45 lavages."
+  },
+  {
+    "image": "mk_1303598615231361.jpg",
+    "name": "Professional 1st Wash",
+    "variant": "1,435 kg · 70 lavages",
+    "brand": "Ariel",
+    "color": "#1c4fa3",
+    "category": "lessive",
+    "price": 24500,
+    "description": "Lessive en poudre professionnelle Ariel, 1,435 kg pour 70 lavages."
+  },
+  {
+    "image": "mk_1303598588564697.jpg",
+    "name": "Odor Stop Lavande et Rosemary",
+    "variant": "55 ml",
+    "brand": "Ambi Pur",
+    "color": "#2a7fc1",
+    "category": "maison",
+    "price": 2000,
+    "description": "Désodorisant Ambi Pur Odor Stop 5 en 1, lavande et rosemary."
+  },
+  {
+    "image": "mk_1303598518564704.jpg",
+    "name": "Stop Odors 5 en 1 Bamboo et Lotus",
+    "variant": "55 ml",
+    "brand": "Ambi Pur",
+    "color": "#2a7fc1",
+    "category": "maison",
+    "price": 2000,
+    "description": "Désodorisant Ambi Pur Stop Odors 5 en 1, bamboo et lotus."
+  },
+  {
+    "image": "mk_1303598501898039.jpg",
+    "name": "Fresh Water et Mint",
+    "variant": "55 ml",
+    "brand": "Ambi Pur",
+    "color": "#2a7fc1",
+    "category": "maison",
+    "price": 2000,
+    "description": "Désodorisant Ambi Pur Fresh Water et Mint."
+  },
+  {
+    "image": "mk_1303598455231377.jpg",
+    "name": "Wild Rose et Pink Grapefruit",
+    "variant": "55 ml",
+    "brand": "Ambi Pur",
+    "color": "#2a7fc1",
+    "category": "maison",
+    "price": 2000,
+    "description": "Désodorisant Ambi Pur Wild Rose et Pink Grapefruit."
+  },
+  {
+    "image": "mk_1303598415231381.jpg",
+    "name": "Nettoyant multi-usages Pamplemousse",
+    "variant": "72 lingettes",
+    "brand": "Sanytol",
+    "color": "#2e9b4a",
+    "category": "hygiene",
+    "price": 2500,
+    "description": "Lingettes désinfectantes nettoyantes multi-usages Sanytol parfum pamplemousse, 72 lingettes."
+  },
+  {
+    "image": "mk_1303598398564716.jpg",
+    "name": "Professional Best Ever Fraîcheur",
+    "variant": "4 L · 200 lavages",
+    "brand": "Lenor",
+    "color": "#8e5bb5",
+    "category": "lessive",
+    "price": 15000,
+    "description": "Adoucissant professionnel Lenor Best Ever, 4 L pour 200 lavages."
+  },
+  {
+    "image": "mk_1303598351898054.jpg",
+    "name": "Douche express sans rinçage Fraîcheur florale",
+    "variant": "500 ml",
+    "brand": "Antikal",
+    "color": "#2a9d8f",
+    "category": "bain",
+    "price": 3500,
+    "description": "Nettoyant douche express sans rinçage Antikal, fraîcheur florale, 500 ml."
+  },
+  {
+    "image": "mk_1303598345231388.jpg",
+    "name": "Déboucheur gel épais Soude + javel",
+    "variant": "1,5 L",
+    "brand": "Ouragan",
+    "color": "#1f6fb2",
+    "category": "entretien",
+    "price": 4000,
+    "description": "Déboucheur gel épais à la soude et à la javel, 1,5 L."
+  },
+  {
+    "image": "mk_1303598265231396.jpg",
+    "name": "Déboucheur agent canalisation Fraîcheur mentholée",
+    "variant": "Le vert / Le bleu",
+    "brand": "Ouragan",
+    "color": "#1f6fb2",
+    "category": "entretien",
+    "price": 4000,
+    "description": "Déboucheur agent canalisation en fraîcheur mentholée (le vert) ou fraîcheur marine (le bleu)."
+  },
+  {
+    "image": "mk_1303598225231400.jpg",
+    "name": "Cycle court parfait Cristal blancheur",
+    "variant": "1,48 L · 37 lavages",
+    "brand": "Skip",
+    "color": "#1d4f9c",
+    "category": "lessive",
+    "price": 9000,
+    "description": "Lessive liquide Skip cycle court parfait Cristal blancheur, 1,48 L pour 37 lavages."
+  },
+  {
+    "image": "mk_1303598145231408.jpg",
+    "name": "Cycle court parfait Efficacité express",
+    "variant": "1,48 L · 37 lavages",
+    "brand": "Skip",
+    "color": "#1d4f9c",
+    "category": "lessive",
+    "price": 9000,
+    "description": "Lessive liquide Skip cycle court parfait Efficacité express, 1,48 L pour 37 lavages."
+  },
+  {
+    "image": "mk_1303598131898076.jpg",
+    "name": "Cycle court parfait Protège couleur",
+    "variant": "1,48 L · 37 lavages",
+    "brand": "Skip",
+    "color": "#1d4f9c",
+    "category": "lessive",
+    "price": 9000,
+    "description": "Lessive liquide Skip cycle court parfait Protège couleur, 1,48 L pour 37 lavages."
+  },
+  {
+    "image": "mk_1303598108564745.jpg",
+    "name": "Assouplissant liquide Lavande relaxante spray",
+    "variant": "300 ml",
+    "brand": "Soupline",
+    "color": "#7a4fb0",
+    "category": "lessive",
+    "price": 3500,
+    "description": "Assouplissant liquide en spray Soupline, lavande relaxante, 300 ml."
+  },
+  {
+    "image": "mk_1303598048564751.jpg",
+    "name": "Assouplissant recharge Lavande à diluer",
+    "variant": "600 ml · 29 lavages",
+    "brand": "Soupline",
+    "color": "#7a4fb0",
+    "category": "lessive",
+    "price": 3500,
+    "description": "Recharge d’assouplissant Soupline lavande à diluer, 600 ml pour 29 lavages."
+  },
+  {
+    "image": "mk_1303598035231419.jpg",
+    "name": "3 en 1 Fraîcheur intense",
+    "variant": "5,5 kg · 100 lavages",
+    "brand": "Gama",
+    "color": "#c8202f",
+    "category": "lessive",
+    "price": 20000,
+    "description": "Lessive en poudre Le Gama 3 en 1 fraîcheur intense, 5,5 kg pour 100 lavages."
+  },
+  {
+    "image": "mk_1303598005231422.jpg",
+    "name": "Lessive poudre Bicarbonate Efficiency",
+    "variant": "4,675 kg · 85 lavages",
+    "brand": "Gama",
+    "color": "#c8202f",
+    "category": "lessive",
+    "price": 15000,
+    "description": "Lessive en poudre Gama au bicarbonate, 4,675 kg pour 85 lavages."
+  },
+  {
+    "image": "mk_1303597975231425.jpg",
+    "name": "3 en 1 Original Fraîcheur intense",
+    "variant": "300 g · 5 lavages",
+    "brand": "Gama",
+    "color": "#c8202f",
+    "category": "lessive",
+    "price": 1500,
+    "description": "Lessive en poudre Le Gama 3 en 1 Original, 300 g pour 5 lavages. Lot de 4 à 5 000 FCFA."
+  },
+  {
+    "image": "mk_1303597958564760.jpg",
+    "name": "Détartrant lave-linge Traitement complet",
+    "variant": "500 ml",
+    "brand": "Ouragan",
+    "color": "#1f6fb2",
+    "category": "entretien",
+    "price": 5000,
+    "description": "Détartrant lave-linge Ouragan, traitement complet, 500 ml."
+  }
+]
