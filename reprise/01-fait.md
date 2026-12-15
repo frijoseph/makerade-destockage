@@ -237,3 +237,9 @@ Inspiration : analyse de jumia.ci (web et mobile), mécaniques seulement (pas de
 - width/height ajoutés : détail commande (44), formulaire produit (photo 400, galerie 104), pages (couverture 400), popups (400), marques et catégories (64), médiathèque (160×120) et les aperçus JS de `admin-media.js` (120 / 400 / 104).
 - Mesuré en cadre 375 px sur 9 pages : 0 image sans dimensions, aucun débordement ; tailles affichées inchangées (le CSS les fixe). 79 tests admin OK.
 - Non couvert : images de la boutique publique, images insérées dans le contenu par l'éditeur de texte, vrai téléphone, rendu desktop non revérifié.
+
+## Audit des images de la boutique publique sur mobile (2026-12-15, aucun code modifié)
+- Mesuré à 375 px sur accueil, boutique, bons plans, fiche produit, panier, favoris, compte, suivi : aucune image cassée, toutes avec alt, toutes en chargement différé sauf la 1re slide (prioritaire), aucun débordement, décalage de mise en page (CLS) mesuré à 0 sur accueil, boutique et fiche produit.
+- ≈ 60 images sans width/height (pastilles de catégories, feuilles du pied de page, cartes, bandeaux, vignettes JS) : leur taille est imposée par le CSS (boîtes fixes, absolues ou aspect-ratio), donc aucun gain à ajouter les attributs.
+- Seul point réel : `img/logo.png` pèse 174 Ko (600 px) pour 56 px affichés. Non réduit : il sert aussi de source aux icônes PWA (jusqu'à 512 px, `PwaController`). Options : copie `logo-300.png` pour l'en-tête/pied/écran de chargement, ou logo ≈ 512 px optimisé envoyé via Réglages > Boutique.
+- Non couvert : /blog et /sites (aucune image en local), images ajoutées en JS en cours de visite, vrai téléphone, réseau lent.

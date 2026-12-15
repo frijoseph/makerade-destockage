@@ -57,6 +57,8 @@
 - Auditer les autres pages admin en mobile, page par page (commandes, produits, stock, clients, réglages, etc.) ; toutes les pages admin auditées et corrigées (connexion admin, 17 groupes de réglages et images sans dimensions faits).
 - Vérifier le rendu desktop de l'admin après les ajustements mobiles.
 
+- Logo trop lourd pour son affichage (174 Ko / 600 px pour 56 px) : choisir entre une copie réduite pour le site (en gardant l'original pour les icônes PWA) ou un logo optimisé envoyé dans les réglages.
+
 ## À vérifier ensuite
 - Revoir le rendu desktop de l'admin après les règles communes mobiles, et tester sur un vrai téléphone.
 - Auditer la page de connexion admin (déconnecté) et les groupes de Paramètres non mesurés.
