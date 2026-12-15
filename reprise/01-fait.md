@@ -243,3 +243,9 @@ Inspiration : analyse de jumia.ci (web et mobile), mécaniques seulement (pas de
 - ≈ 60 images sans width/height (pastilles de catégories, feuilles du pied de page, cartes, bandeaux, vignettes JS) : leur taille est imposée par le CSS (boîtes fixes, absolues ou aspect-ratio), donc aucun gain à ajouter les attributs.
 - Seul point réel : `img/logo.png` pèse 174 Ko (600 px) pour 56 px affichés. Non réduit : il sert aussi de source aux icônes PWA (jusqu'à 512 px, `PwaController`). Options : copie `logo-300.png` pour l'en-tête/pied/écran de chargement, ou logo ≈ 512 px optimisé envoyé via Réglages > Boutique.
 - Non couvert : /blog et /sites (aucune image en local), images ajoutées en JS en cours de visite, vrai téléphone, réseau lent.
+
+## Audit mobile blog et « Nos sites » (commit `985c611`, déployé le 2026-12-15)
+- Routes réelles : `/blogs`, `/blog/{slug}`, `/nos-sites` (404 tant qu'aucun site n'est renseigné, voulu). Mesuré à 375 px : aucun débordement ; cartes de site 343 px, bouton « Visiter le site » 44 px ; étiquettes 12,5 px.
+- Corrigé : « Lire la suite » 21 → 44 px (`.post .link-all`) ; images de « Nos sites » rognées (logo carré coupé) → `object-fit: contain` + marge, image en absolu dans la case 16/10 (fin de `motion.css`).
+- Démo locale (2 sites) créée puis restaurée ; 284 tests OK.
+- Non vérifié : articles avec photo de couverture (aucune en local), vrai téléphone.

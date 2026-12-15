@@ -2,6 +2,7 @@
 
 | Commit | Date | Message |
 | --- | --- | --- |
+| `985c611` | 2026-12-15 | Blog et Nos sites : Lire la suite à 44 px, images de sites non rognées |
 | `ae50f84` | 2026-12-15 | Admin : dimensions des images (commande, produit, pages, popups, marques, catégories, médiathèque) |
 | `a4afb15` | 2026-12-15 | Admin : réglages mobile (interrupteurs 44 px, dimensions des aperçus d'images) |
 | `47a6f67` | 2026-12-15 | Admin : connexion mobile (afficher le mot de passe, pas de focus auto, cibles tactiles 44 px) |
