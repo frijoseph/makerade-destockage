@@ -26,18 +26,32 @@
         @csrf
         <label class="field">
             <span>E-mail</span>
-            <input type="email" name="email" value="{{ old('email') }}" required autofocus autocomplete="username" @error('email') aria-invalid="true" @enderror>
+            <input type="email" name="email" value="{{ old('email') }}" required autocomplete="username" inputmode="email" autocapitalize="off" autocorrect="off" spellcheck="false" @error('email') aria-invalid="true" @enderror>
             @error('email')<small class="err">{{ $message }}</small>@enderror
         </label>
         <label class="field">
             <span>Mot de passe</span>
-            <input type="password" name="password" required autocomplete="current-password">
+            <span class="pw-wrap"><input type="password" name="password" required autocomplete="current-password" autocapitalize="off"><button type="button" class="pw-eye" data-pw-eye aria-label="Afficher le mot de passe" aria-pressed="false">Afficher</button></span>
             @error('password')<small class="err">{{ $message }}</small>@enderror
         </label>
         <label class="check"><input type="checkbox" name="remember" value="1"> Rester connecté</label>
-        <button class="btn btn-primary btn-lg block">Se connecter</button>
+        <button class="btn btn-primary btn-lg block" data-submit>Se connecter</button>
     </form>
     <a href="{{ route('home') }}" class="auth-back"><x-admin.icon name="chev-left" :size="16" /> Retour à la boutique</a>
 </main>
+<script>
+(function () {
+    // curseur dans l'e-mail sur ordinateur seulement : sur mobile le clavier masquerait le formulaire
+    if (!matchMedia('(pointer: coarse)').matches) { var e = document.querySelector('[name=email]'); if (e) e.focus(); }
+    var eye = document.querySelector('[data-pw-eye]'), pw = document.querySelector('[name=password]');
+    if (eye) eye.addEventListener('click', function () {
+        var show = pw.type === 'password'; pw.type = show ? 'text' : 'password';
+        eye.textContent = show ? 'Masquer' : 'Afficher'; eye.setAttribute('aria-pressed', show);
+        eye.setAttribute('aria-label', show ? 'Masquer le mot de passe' : 'Afficher le mot de passe');
+    });
+    var f = document.querySelector('form.form');
+    if (f) f.addEventListener('submit', function () { var b = f.querySelector('[data-submit]'); if (b) { b.disabled = true; b.textContent = 'Connexion…'; } });
+})();
+</script>
 </body>
 </html>

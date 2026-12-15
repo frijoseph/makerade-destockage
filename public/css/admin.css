@@ -517,3 +517,11 @@ code { padding: 1px 6px; border-radius: 6px; background: var(--accent-soft); col
     .repeater-row { grid-template-columns: 1fr; }
     .repeater-tools { flex-direction: row; }
 }
+
+/* ---------- connexion admin : mobile ---------- */
+.pw-wrap { position: relative; display: block; }
+.pw-wrap input { width: 100%; padding-right: 92px; }
+.pw-eye { position: absolute; right: 4px; top: 50%; transform: translateY(-50%); min-height: 40px; padding: 0 12px; border: 0; border-radius: 10px; background: transparent; color: var(--accent, #6c5ce7); font: inherit; font-size: 13px; font-weight: 700; cursor: pointer; }
+.auth-card .check { min-height: 44px; display: flex; align-items: center; }
+.auth-back { min-height: 44px; }
+@media (max-width: 420px) { .auth-card { padding: 26px 20px; } }
