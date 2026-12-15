@@ -49,7 +49,7 @@
                 <div class="container fhero-in"><div class="fh-txt">
                     @if (! empty($slide['tag']))<span class="fh-tag">★ {{ $shop->interpolate($slide['tag']) }}</span>@endif
                     @if (! empty($slide['eyebrow']))<p class="eyebrow">{{ $shop->interpolate($slide['eyebrow']) }}</p>@endif
-                    <{{ $i === 0 ? 'h1' : 'h2 class="fh-h"' }}>@foreach (preg_split('/\s+/', trim($shop->interpolate($slide['title'] ?? ''))) as $wi => $word)<span class="w" style="--i: {{ $wi }}"><i>{{ $word }}</i></span> @endforeach
+                    <{{ $i === 0 ? 'h1' : 'h2' }}@if ($i > 0) class="fh-h"@endif>@foreach (preg_split('/\s+/', trim($shop->interpolate($slide['title'] ?? ''))) as $wi => $word)<span class="w" style="--i: {{ $wi }}"><i>{{ $word }}</i></span> @endforeach
                         @if (count($words) > 1)
                             <br><span class="rot"><span class="rot-in">@foreach ([...$words, $words[0]] as $word)<em>{{ $word }}</em>@endforeach</span></span>
                         @elseif (count($words) === 1)

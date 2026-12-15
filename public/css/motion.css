@@ -233,27 +233,61 @@ html { -webkit-tap-highlight-color: transparent; }
 @keyframes heroBar { from { width: 0; } to { width: 100%; } }
 @media (prefers-reduced-motion: reduce) { html:not(.mk-motion) .fhero .slide :is(.w > i, .fh-price, .fh-tag) { animation: none !important; opacity: 1 !important; transform: none !important; } }
 
-/* ===== Slides mobile : le texte est posé sur l'image ===== */
-@media (max-width: 720px) {
-  .fhero .slide { position: relative; flex-direction: column; justify-content: flex-end; align-items: stretch; min-height: clamp(430px, 118vw, 540px); height: auto; overflow: hidden; }
+/* ===== Slides tablette et mobile : même format qu'avant, le texte est posé sur l'image ===== */
+@media (max-width: 1024px) {
+  .fhero { overflow: hidden; }
+  .fhero .slide { position: relative; flex-direction: column; justify-content: flex-end; align-items: stretch; aspect-ratio: 16 / 10; min-height: 0; height: auto; overflow: hidden; }
   .fhero .fhero-img, .fhero .fhero-img.alt { position: absolute; inset: 0; width: 100%; height: 100%; aspect-ratio: auto; right: auto; opacity: 1; animation: none; z-index: 1; }
   .fhero .fhero-img > img:first-child { width: 100%; height: 100%; object-fit: cover; object-position: center; -webkit-mask-image: none; mask-image: none; }
-  .fhero .slide::after { content: ""; position: absolute; inset: 0; z-index: 2; pointer-events: none; background: linear-gradient(180deg, rgba(0,0,0,.08) 0%, rgba(0,0,0,.18) 30%, rgba(0,0,0,.82) 100%); }
-  .fhero .fhero-in { position: relative; z-index: 4; padding-bottom: 46px; }
+  .fhero .slide::after { content: ""; position: absolute; inset: 0; z-index: 2; pointer-events: none; background: linear-gradient(180deg, rgba(0,0,0,0) 0%, rgba(0,0,0,.12) 35%, rgba(0,0,0,.74) 100%); }
+  .fhero .fhero-in { position: relative; z-index: 4; padding-bottom: 34px; }
   .fhero .fh-txt { max-width: none; padding: 0 2px; }
-  .fhero .slide :is(h1, h2.fh-h, .fh-p, .eyebrow) { color: #fff; text-shadow: 0 1px 10px rgba(0,0,0,.35); }
-  .fhero .slide :is(h1, h2.fh-h) { font-size: clamp(28px, 8.4vw, 38px); margin-bottom: 8px; }
+  .fhero .slide :is(h1, h2.fh-h, .fh-p, .eyebrow) { color: #fff; text-shadow: 0 1px 8px rgba(0,0,0,.4); }
   .fhero .slide :is(h1, h2.fh-h) em, .fhero .slide .rot-in em { color: #ffd84d; }
-  .fhero .slide .fh-p { font-size: 14px; margin: 6px 0 14px; max-width: none; }
-  .fhero .slide .fh-perks { display: none; }
-  .fhero .fh-badge, .fhero .fh-disc { top: 10px; left: auto; right: 10px; width: 78px; }
-  .hero-dots { position: absolute; left: 50%; bottom: 14px; transform: translateX(-50%); padding: 0; z-index: 7; }
+  .fhero .slide .fh-perks, .fhero .fh-script { display: none; }
+  .fhero .fh-badge, .fhero .fh-disc { top: 10px; left: auto; right: 10px; width: 72px; }
+  .hero-dots { position: absolute; left: 50%; bottom: 10px; transform: translateX(-50%); padding: 0; z-index: 7; }
   .hero-dots button { background: rgba(255,255,255,.55); }
   .hero-dots button.on { background: #fff; }
 }
 @media (max-width: 720px) {
-  .fhero .slide :is(h1, h2.fh-h) { line-height: 1.14; margin-bottom: 12px; }
-  .fhero .slide .rot { height: 1.14em; }
-  .fhero .slide .rot-in em { height: 1.14em; line-height: 1.14; }
+  .fhero .slide :is(h1, h2.fh-h) { font-size: clamp(22px, 6.2vw, 30px); line-height: 1.12; margin: 4px 0 8px; letter-spacing: -.5px; }
+  .fhero .slide .rot { height: 1.12em; }
+  .fhero .slide .rot-in em { height: 1.12em; line-height: 1.12; }
+  .fhero .slide .eyebrow { font-size: 10px; letter-spacing: 1.6px; margin: 0; }
+  .fhero .slide .fh-tag { font-size: 11px; padding: 3px 9px; margin-bottom: 6px; }
+  .fhero .slide .fh-p { display: none; }
+  .fhero .slide .fh-price { margin: 0 0 8px; padding: 4px 14px; }
+  .fhero .slide .fh-price small { font-size: 11px; }
+  .fhero .slide .fh-price b { font-size: 16px; }
+  .fhero .fh-btn { height: 44px; padding: 0 18px; font-size: 13.5px; }
 }
-@media (max-width: 1024px) { .fhero { overflow: hidden; } }
+@media (min-width: 721px) and (max-width: 1024px) {
+  .fhero .slide :is(h1, h2.fh-h) { font-size: clamp(28px, 5vw, 42px); line-height: 1.1; margin: 6px 0 10px; }
+  .fhero .slide .fh-p { font-size: 15px; margin: 0 0 14px; max-width: 70%; }
+}
+@media (max-width: 720px) {
+  .fhero .fh-txt:has(.fh-tag) .eyebrow { display: none; }
+  .fhero .fhero-in { padding-bottom: 30px; }
+  .fhero .slide .fh-price { margin-bottom: 6px; }
+  .fhero .slide :is(h1, h2.fh-h) { margin-bottom: 6px; }
+}
+@media (min-width: 721px) and (max-width: 1024px) {
+  .flashcar > .pcard, .catcar > .pcard { flex-basis: calc((100% - 3 * 12px) / 4); }
+}
+@media (min-width: 721px) and (max-width: 1024px) {
+  .fhero .fh-txt:has(.fh-price) .fh-p { display: none; }
+  .fhero .slide .rot { margin-bottom: 6px; }
+}
+
+/* ===== Cartes produit : hauteurs égales et boutons d'action alignés ; tablette = 4 par ligne ===== */
+.flashcar, .catcar { align-items: stretch; }
+.flashcar > .pcard, .catcar > .pcard { height: auto; align-self: stretch; }
+.pcard .pbody > :is(.btn-add, .stepper):first-of-type { margin-top: auto; }
+.pcard .pbody .stk-badge, .pcard .pbody .stock-t { flex: 0 0 auto; }
+@media (min-width: 721px) and (max-width: 1024px) {
+  .fgrid, .pgrid { grid-template-columns: repeat(4, 1fr); gap: 12px; }
+  .pbody { padding: 6px 10px 12px; }
+  .pbody h3 { font-size: 12.5px; }
+  .btn-add { padding: 0 8px; font-size: 12px; gap: 4px; }
+}

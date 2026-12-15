@@ -206,10 +206,6 @@ a.ann-item:hover span { text-decoration: underline; }
 /* ---------- héros : composition mobile (image en bandeau, puis texte, puis points) ---------- */
 @media (max-width: 1024px) {
   .fhero { flex-direction: column !important; }
-  .fhero .slide { flex-direction: column !important; justify-content: flex-start; align-items: stretch; }
-  .fhero .fhero-img, .fhero .fhero-img.alt { position: relative !important; right: auto; top: auto; width: 100% !important; height: auto !important; aspect-ratio: 16 / 9 !important; max-height: 250px; }
-  .fhero .fhero-img > img:first-child { -webkit-mask-image: linear-gradient(0deg, transparent 0, #000 14%); mask-image: linear-gradient(0deg, transparent 0, #000 14%); }
-  .fhero .fh-txt { padding-top: 4px; padding-bottom: 12px; }
   .fhero .fh-badge { left: auto; right: 4%; top: 6%; width: 26%; }
   .fhero .fh-disc { left: auto; right: 5%; top: 8%; }
 }
