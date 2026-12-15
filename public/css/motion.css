@@ -353,3 +353,8 @@ html { -webkit-tap-highlight-color: transparent; }
 .pay-hint { margin: 10px 0 0; font-size: 13px; color: var(--mut, #5b6560); }
 .ok-pay .pay-num { margin: 10px 0; }
 .ok-pay .btn { margin-top: 12px; }
+
+/* ---------- fiche produit : − / + de la quantité à 44 px ---------- */
+@media (max-width: 720px) {
+  .pd-info .qty button { width: 44px; }
+}

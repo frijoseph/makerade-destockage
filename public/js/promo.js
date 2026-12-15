@@ -212,7 +212,7 @@
       sticky.classList.toggle('show', on);
       document.documentElement.classList.toggle('mk-sticky', on);
     };
-    new IntersectionObserver(([en]) => { past = !en.isIntersecting && en.boundingClientRect.top < 0; paint(); }, { threshold: 0 }).observe(anchor);
+    new IntersectionObserver(([en]) => { past = !en.isIntersecting; paint(); }, { threshold: 0 }).observe(anchor);
     const end = $('.fresh-foot');
     if (end) new IntersectionObserver(([en]) => { atEnd = en.isIntersecting; paint(); }, { threshold: 0, rootMargin: '0px 0px -150px 0px' }).observe(end);
   }
