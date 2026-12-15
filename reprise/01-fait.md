@@ -210,3 +210,9 @@ Inspiration : analyse de jumia.ci (web et mobile), mécaniques seulement (pas de
 - Bons plans (bloc thématique) : une seule ligne alignée (tuiles 150×64 px), défilement horizontal manuel ou automatique aller-retour (gauche-droite puis retour), pause au toucher/survol, désactivé si « réduire les animations » ou onglet masqué ; réglage admin « Défilement automatique des tuiles » (`season_autoscroll`, défaut actif). Aucun mouvement vertical.
 - Assistant : le clic sur le micro demande d'abord l'autorisation (getUserMedia) puis lance la dictée ; AUCUN message d'erreur affiché si refus (demande explicite de l'utilisateur) ; chat mobile réduit en feuille (≈52 px du site visibles en haut, coins arrondis, fond assombri, suggestions limitées à 26 % de la hauteur).
 - Non vérifié : micro et autorisation sur un vrai téléphone (le navigateur intégré les bloque) ; si le micro est déjà bloqué dans les réglages du site, il reste muet sans explication ; tests PHP non relancés (JS/CSS seulement, hors schéma des réglages).
+
+## Assistant : commande guidée corrigée (commit `432b577`, déployé le 2026-12-15)
+- Bug corrigé : « Oui, je confirme » ne faisait rien (le verrou « occupé » posé par l'envoi du message bloquait submitOrder) → verrou dédié `submitting`.
+- Robustesse : une erreur dans une étape de la commande ne bloque plus l'assistant (try/catch, message « Un petit souci est survenu… », déverrouillage garanti).
+- Étape ville : bouton « Autre ville » (absent si « livrer seulement dans les zones » est actif) → le client précise sa ville dans le champ.
+- Testé en local à 361 px (checkout simulé) : nom → téléphone → ville → adresse → e-mail « Passer » → paiement → confirmation OK. Non testé sur un vrai téléphone ni avec une vraie commande.

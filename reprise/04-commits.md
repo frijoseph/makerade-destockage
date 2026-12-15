@@ -2,6 +2,7 @@
 
 | Commit | Date | Message |
 | --- | --- | --- |
+| `432b577` | 2026-12-15 | Assistant : commande guidée (confirmation qui ne se bloque plus, « Autre ville ») |
 | `1f26ec9` | 2026-12-15 | Assistant : autorisation du micro au clic sans message d'erreur, fenêtre mobile réduite |
 | `adda2f3` | 2026-12-15 | Bons plans : une ligne alignée, défilement manuel ou automatique aller-retour (réglable) |
 | `d14da7b` | 2026-12-15 | Mobile : notification de commande, popup newsletter compactés, bons plans en grille fixe |
