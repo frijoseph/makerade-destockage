@@ -2,6 +2,8 @@
 
 | Commit | Date | Message |
 | --- | --- | --- |
+| `719844c` | 2026-12-15 | Accueil mobile/tablette : slides texte sur image, balise h2 corrigée, cartes alignées, 4 produits par ligne (non déployé) |
+| `1967326` | 2026-12-15 | Accueil mobile : texte sur l'image, débordement du diaporama corrigé, caractères accentués réparés |
 | `4ad59d8` | 2026-12-15 | Accueil : slides animées (texte rejoué, étiquette, prix, fond coloré, transitions) paramétrables |
 | `be6853f` | 2026-12-15 | Accueil : ventes flash en carrousel, rangées Top ventes, bloc thématique, commande par appel, recommandé |
 | `13f3667` | 2026-12-14 | Cartes produit : l'image remplit le cadre (marges intérieures réduites) |
