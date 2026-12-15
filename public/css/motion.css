@@ -185,3 +185,50 @@ html { -webkit-tap-highlight-color: transparent; }
   .season-tile { flex-basis: 108px; }
 }
 
+
+/* ===== Slides : animations de texte rejouées à chaque slide, transitions, étiquette, prix ===== */
+.fhero .slide:not(.is-active) :is(.eyebrow, h1, h2.fh-h, .fh-p, .fh-btn, .fh-perks, .fh-tag, .fh-price, .fhero-img, .fh-script, .w > i) { animation: none; opacity: 0; }
+.fhero .slide:not(.is-active) .w > i { transform: translateY(115%); }
+.fhero .slide.is-active .fhero-img { animation: fh-in 1.1s .1s var(--ease) forwards; }
+.fhero .slide.is-active .fhero-img > img:first-child { animation: kb 9s ease-out forwards; }
+@keyframes kb { from { transform: scale(1); } to { transform: scale(1.07); } }
+.fhero .slide.is-active .eyebrow { animation: up .8s .1s var(--ease) forwards; }
+.fhero .slide.is-active :is(h1, h2.fh-h) { animation: up .8s .2s var(--ease) forwards; }
+.fhero .slide.is-active .fh-p { animation: up .8s .55s var(--ease) forwards; }
+.fhero .slide.is-active .fh-price { animation: pop .7s .7s var(--ease) both; }
+.fhero .slide.is-active .fh-btn { animation: up .8s .85s var(--ease) forwards; }
+.fhero .slide.is-active .fh-perks { animation: up .8s 1s var(--ease) forwards; }
+.fhero .slide.is-active .fh-tag { animation: tagin .6s 0s var(--ease) both; }
+@keyframes pop { 0% { opacity: 0; transform: scale(.6); } 70% { transform: scale(1.08); } 100% { opacity: 1; transform: none; } }
+@keyframes tagin { from { opacity: 0; transform: translateX(-30px); } to { opacity: 1; transform: none; } }
+@keyframes wup { from { transform: translateY(115%); } to { transform: none; } }
+@keyframes fx-left { from { opacity: 0; transform: translateX(-70px); } to { opacity: 1; transform: none; } }
+@keyframes fx-zoom { from { opacity: 0; transform: scale(.82); } to { opacity: 1; transform: none; } }
+/* mots qui montent (effet par défaut) */
+.fhero .slide[data-fx="words"] :is(h1, h2.fh-h) { opacity: 1; animation: none; }
+.fhero .w { display: inline-block; overflow: hidden; vertical-align: top; padding-bottom: .08em; }
+.fhero .w > i { display: inline-block; font-style: normal; opacity: 1; }
+.fhero .slide[data-fx="words"].is-active .w > i { animation: wup .75s calc(.2s + var(--i) * .09s) var(--ease) both; }
+.fhero .slide:not([data-fx="words"]) .w { display: inline; overflow: visible; padding: 0; }
+.fhero .slide:not([data-fx="words"]) .w > i { display: inline; opacity: 1; transform: none; }
+.fhero .slide[data-fx="slide"].is-active :is(h1, h2.fh-h) { animation: fx-left .8s .2s var(--ease) forwards; }
+.fhero .slide[data-fx="slide"].is-active .fh-p { animation: fx-left .8s .45s var(--ease) forwards; }
+.fhero .slide[data-fx="zoom"].is-active :is(h1, h2.fh-h) { animation: fx-zoom .8s .2s var(--ease) forwards; }
+.fhero .slide[data-fx="zoom"].is-active .fh-p { animation: fx-zoom .8s .45s var(--ease) forwards; }
+.fh-tag { display: inline-block; background: #e8452c; color: #fff; font-weight: 800; font-size: 13px; padding: 6px 14px; border-radius: 6px; margin-bottom: 12px; letter-spacing: .2px; }
+.fh-price { display: inline-flex; align-items: baseline; gap: 8px; background: var(--g); color: #fff; border-radius: 999px; padding: 9px 22px; margin: 0 0 18px; }
+.fh-price small { font-size: 14px; font-weight: 600; opacity: .95; }
+.fh-price b { font-size: clamp(20px, 2.2vw, 30px); font-weight: 800; letter-spacing: -.5px; }
+.slide[style*="--sbg"] { background: linear-gradient(90deg, var(--sbg), color-mix(in srgb, var(--sbg) 72%, #000)); }
+.fhero .slide.tone-light :is(h1, h2.fh-h, .fh-p, .eyebrow) { color: #fff; }
+.fhero .slide.tone-light :is(h1, h2.fh-h) em, .fhero .slide.tone-light .rot-in em { color: #ffd84d; }
+.fhero .slide.tone-light .fh-perks div, .fhero .slide.tone-light .fh-perks .ic { color: #fff; }
+.fhero .slide.tone-light .fh-btn { background: #fff; color: #111; }
+/* transitions entre slides */
+.fhero[data-transition="slide"] .slide { transition: opacity .8s ease, visibility .8s, transform .8s var(--ease); transform: translateX(7%); }
+.fhero[data-transition="slide"] .slide.is-active { transform: none; }
+.fhero[data-transition="zoom"] .slide { transition: opacity .8s ease, visibility .8s, transform .9s var(--ease); transform: scale(1.06); }
+.fhero[data-transition="zoom"] .slide.is-active { transform: none; }
+.hero-progress i.run { animation: heroBar var(--hero-dur, 5s) linear forwards; }
+@keyframes heroBar { from { width: 0; } to { width: 100%; } }
+@media (prefers-reduced-motion: reduce) { html:not(.mk-motion) .fhero .slide :is(.w > i, .fh-price, .fh-tag) { animation: none !important; opacity: 1 !important; transform: none !important; } }

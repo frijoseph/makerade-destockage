@@ -134,8 +134,10 @@
       cur = (n + slides.length) % slides.length;
       slides.forEach((s, i) => s.classList.toggle('is-active', i === cur));
       dots.forEach((d, i) => d.classList.toggle('on', i === cur));
+      const bar = $('#heroBar'); if (bar) { bar.classList.remove('run'); void bar.offsetWidth; bar.classList.add('run'); }
     };
-    const play = () => { clearInterval(timer); timer = setInterval(() => go(cur + 1), 6000); };
+    const ms = Math.max(2, +hero.dataset.interval || 5) * 1000; hero.style.setProperty('--hero-dur', ms / 1000 + 's');
+    const play = () => { clearInterval(timer); timer = setInterval(() => go(cur + 1), ms); const bar = $('#heroBar'); if (bar) { bar.classList.remove('run'); void bar.offsetWidth; bar.classList.add('run'); } };
     $('#heroNext').onclick = () => { go(cur + 1); play(); };
     $('#heroPrev').onclick = () => { go(cur - 1); play(); };
     dots.forEach((d, i) => d.onclick = () => { go(i); play(); });

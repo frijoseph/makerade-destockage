@@ -20,7 +20,7 @@
 
 {{-- ===== HERO ===== --}}
 @if (count($slides))
-<section class="fhero" id="hero" aria-roledescription="carousel">
+<section class="fhero" id="hero" aria-roledescription="carousel" data-interval="{{ max(2, (int) $shop->hero_interval) }}" data-transition="{{ $shop->hero_transition }}">
     <div class="bubbles" data-bubbles="14" aria-hidden="true"></div>
     <div class="hero-track" id="heroTrack">
         @foreach ($slides as $i => $slide)
@@ -29,7 +29,7 @@
                 $badge = Catalog::badge($slide['badge'] ?? null);
                 $isFeature = ($slide['layout'] ?? 'promo') === 'feature';
             @endphp
-            <div class="slide fs {{ $slide['theme'] ?? 'fs1' }} {{ $i === 0 ? 'is-active' : '' }}">
+            <div class="slide fs {{ $slide['theme'] ?? 'fs1' }} {{ ($slide['tone'] ?? 'dark') === 'light' ? 'tone-light' : '' }} {{ $i === 0 ? 'is-active' : '' }}" data-fx="{{ ($slide['text_effect'] ?? '') ?: $shop->hero_text_effect }}" @if (preg_match('/^#[0-9a-fA-F]{6}$/', (string) ($slide['bg'] ?? ''))) style="--sbg: {{ $slide['bg'] }}" @endif>
                 <div class="fhero-img {{ $isFeature ? '' : 'alt' }}">
                     @if ($image = $shop->imageUrl($slide['image'] ?? null))
                         <img src="{{ $image }}" alt="{{ $shop->interpolate($slide['title'] ?? '') }}" @if ($i === 0) fetchpriority="high" @else loading="lazy" @endif>
@@ -47,8 +47,9 @@
                     <div class="fh-script">{!! nl2br(e(str_replace(' ', "\n", $shop->interpolate($slide['script'])))) !!}<br><x-icon name="heart" :size="20" :stroke="1.6" /></div>
                 @endif
                 <div class="container fhero-in"><div class="fh-txt">
+                    @if (! empty($slide['tag']))<span class="fh-tag">★ {{ $shop->interpolate($slide['tag']) }}</span>@endif
                     @if (! empty($slide['eyebrow']))<p class="eyebrow">{{ $shop->interpolate($slide['eyebrow']) }}</p>@endif
-                    <{{ $i === 0 ? 'h1' : 'h2 class="fh-h"' }}>{{ $shop->interpolate($slide['title'] ?? '') }}
+                    <{{ $i === 0 ? 'h1' : 'h2 class="fh-h"' }}>@foreach (preg_split('/\s+/', trim($shop->interpolate($slide['title'] ?? ''))) as $wi => $word)<span class="w" style="--i: {{ $wi }}"><i>{{ $word }}</i></span> @endforeach
                         @if (count($words) > 1)
                             <br><span class="rot"><span class="rot-in">@foreach ([...$words, $words[0]] as $word)<em>{{ $word }}</em>@endforeach</span></span>
                         @elseif (count($words) === 1)
@@ -56,6 +57,7 @@
                         @endif
                     </{{ $i === 0 ? 'h1' : 'h2' }}>
                     @if (! empty($slide['text']))<p class="fh-p">{{ $shop->interpolate($slide['text']) }}</p>@endif
+                    @if (! empty($slide['price']))<div class="fh-price">@if (! empty($slide['price_prefix']))<small>{{ $shop->interpolate($slide['price_prefix']) }}</small>@endif<b>{{ $shop->interpolate($slide['price']) }}</b></div>@endif
                     @if (! empty($slide['button_label']))
                         <a href="{{ $shop->link($slide['button_url'] ?? '/shop') }}" class="fh-btn">{{ $shop->interpolate($slide['button_label']) }} <x-icon name="arrow-right" :size="16" :stroke="2.2" /></a>
                     @endif
