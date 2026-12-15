@@ -375,3 +375,10 @@ html { -webkit-tap-highlight-color: transparent; }
 @media (max-width: 720px) {
   .steps { grid-template-columns: 1fr; }
 }
+
+/* ---------- marques : 2 colonnes sur mobile (au lieu d'une seule, très longue) ---------- */
+@media (max-width: 720px) {
+  .brand-grid { grid-template-columns: repeat(2, 1fr); gap: 12px; }
+  .brand-card { padding: 12px; gap: 8px; }
+  .brand-card .brand { height: 72px; }
+}

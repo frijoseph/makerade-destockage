@@ -66,6 +66,10 @@ class ShopController extends Controller
 
         if ($cat && $cat !== 'all' && ($category = collect(Catalog::categories())->firstWhere('slug', $cat))) {
             app(Seo::class)->category($category['slug'], $category['name']);
+
+            if ($active === 'shop') {
+                $title = $category['name'];
+            }
         }
 
         return view('pages.listing', [

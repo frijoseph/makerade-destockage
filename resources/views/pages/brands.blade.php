@@ -9,7 +9,8 @@
         @foreach ($brands as $i => $b)
             <div class="brand-card reveal" style="--d: {{ $i * 50 }}ms">
                 <x-brand-logo :b="$b" />
-                <span>{{ collect($products)->where('brand', $b['name'])->count() }} produits</span>
+                @php $count = collect($products)->where('brand', $b['name'])->count(); @endphp
+                <span>{{ $count }} {{ $count > 1 ? 'produits' : 'produit' }}</span>
             </div>
         @endforeach
     </div>

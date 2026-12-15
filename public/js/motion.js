@@ -115,4 +115,9 @@
       setTimeout(() => { b.textContent = old; }, 1800);
     });
   })();
+  /* ---------- boutique : la catégorie active est ramenée dans la bande de filtres ---------- */
+  (function activeChip() {
+    const strip = document.querySelector('.chips'), on = strip && strip.querySelector('.chip.on');
+    if (strip && on && strip.scrollWidth > strip.clientWidth) strip.scrollLeft = on.offsetLeft - (strip.clientWidth - on.offsetWidth) / 2;
+  })();
 })();
