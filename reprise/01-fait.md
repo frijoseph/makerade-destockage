@@ -227,3 +227,8 @@ Inspiration : analyse de jumia.ci (web et mobile), mécaniques seulement (pas de
 - Déjà bon : pas de débordement (320/375/paysage 667×375), champs 44 px / 16 px, bouton 50 px, erreur « Identifiants incorrects. » lisible, e-mail conservé.
 - Ajouté : bouton Afficher/Masquer le mot de passe ; plus de focus automatique sur écran tactile (le clavier masquait le formulaire) ; e-mail avec inputmode/autocapitalize off ; cibles tactiles 44 px (Rester connecté, Retour à la boutique) ; bouton désactivé « Connexion… » après envoi ; marges réduites sous 420 px.
 - Non vérifié : capture visuelle de la version modifiée (panneau masqué), connexion réussie sur mobile, vrai téléphone. 79 tests admin OK.
+
+## Audit mobile des 17 groupes de réglages (commit `a4afb15`, déployé le 2026-12-15)
+- Mesure par script, chaque groupe dans un cadre de 375 px : aucun débordement, champs à 16 px (seul le sélecteur de couleur est à 13 px, sans saisie de texte). Pages de 1 038 px (Sécurité) à 6 833 px (Assistant) ; Accueil 6 485, Livraison 4 644, E-mails 3 735.
+- Corrigé : interrupteurs « Activé » et cases (moyens de paiement) à 44 px (23/42 px avant) ; aperçus d'images avec width/height 64×64 (template `admin/settings/field.blade.php` et aperçu JS dans `admin.js`) — les ≈ 14 images sans dimensions des réglages sont réglées.
+- Non vérifié : vrai téléphone, capture visuelle, rendu desktop de l'admin. 79 tests admin OK. Les images sans dimensions du détail commande et du formulaire produit n'ont pas été revues.

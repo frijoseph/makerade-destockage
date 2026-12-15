@@ -2,6 +2,7 @@
 
 | Commit | Date | Message |
 | --- | --- | --- |
+| `a4afb15` | 2026-12-15 | Admin : réglages mobile (interrupteurs 44 px, dimensions des aperçus d'images) |
 | `47a6f67` | 2026-12-15 | Admin : connexion mobile (afficher le mot de passe, pas de focus auto, cibles tactiles 44 px) |
 | `863a0eb` | 2026-12-15 | Assistant : plus de « •••• » dans la commande, popup jamais sur le chat, bouton Commander dès l'ouverture |
 | `432b577` | 2026-12-15 | Assistant : commande guidée (confirmation qui ne se bloque plus, « Autre ville ») |
