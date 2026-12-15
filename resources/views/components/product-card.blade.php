@@ -22,6 +22,9 @@
             </div>
         @endif
         <div class="price">@if (! empty($p['price_from']))<small class="from">À partir de</small> <b>{{ $shop->money($p['price_from']) }}</b>@else<b>{{ $shop->money($p['price']) }}</b>@if ($p['old_price'])<s>{{ $shop->money($p['old_price']) }}</s>@endif @endif</div>
+        @if ($flash && $stock !== null && $stock > 0)
+            <span class="stk-badge">{{ $stock }} {{ $stock > 1 ? 'articles restants' : 'article restant' }}</span>
+        @endif
         @if ($flash && $stock !== null && $stock > 0 && $sold > 0)
             <div class="stock"><i style="--w: {{ (int) round($sold / ($sold + $stock) * 100) }}%"></i></div>
         @endif

@@ -19,7 +19,34 @@ class ShopController extends Controller
             'featured' => array_slice(Catalog::products(), 0, (int) Setting::get('featured_count')),
             'flash' => array_slice(collect(Catalog::deals())->sortByDesc('off')->values()->all(), 0, (int) Setting::get('flash_count')),
             'brands' => Setting::get('brands_enabled') ? Catalog::featuredBrands() : [],
+            'categoryRows' => $this->categoryRows(),
         ]);
+    }
+
+    /**
+     * Best-selling products per category for the home page rows.
+     *
+     * @return array<int, array{category: array<string, mixed>, products: array<int, array<string, mixed>>}>
+     */
+    private function categoryRows(): array
+    {
+        if (! Setting::get('rows_enabled') || (int) Setting::get('rows_categories') < 1) {
+            return [];
+        }
+
+        $products = collect(Catalog::products());
+        $limit = (int) Setting::get('rows_products');
+
+        return collect(Catalog::categories())
+            ->map(fn ($category) => [
+                'category' => $category,
+                'products' => $products->where('category', $category['slug'])->sortByDesc(fn ($p) => (int) ($p['sold'] ?? 0))->take($limit)->values()->all(),
+            ])
+            ->filter(fn ($row) => count($row['products']) >= 2)
+            ->sortByDesc(fn ($row) => count($row['products']))
+            ->take((int) Setting::get('rows_categories'))
+            ->values()
+            ->all();
     }
 
     /**

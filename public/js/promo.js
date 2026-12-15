@@ -218,3 +218,35 @@
   /* ---------- page de confirmation : confettis ---------- */
   if ($('[data-celebrate]') && SHOP.confetti) setTimeout(() => UI().confetti({ count: 180, duration: 3200 }), 350);
 })();
+
+
+/* ---------- carrousels (flÃ¨ches + dÃ©filement tactile) et Â« RecommandÃ© pour vous Â» ---------- */
+(function () {
+  const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
+  const initCarousel = track => {
+    if (track.dataset.ready) return; track.dataset.ready = '1';
+    const host = track.parentElement;
+    host.classList.add('has-car');
+    const mk = dir => { const b = document.createElement('button'); b.type = 'button'; b.className = 'car-arrow ' + (dir < 0 ? 'prev' : 'next'); b.setAttribute('aria-label', dir < 0 ? 'PrÃ©cÃ©dent' : 'Suivant'); b.textContent = dir < 0 ? 'â€¹' : 'â€º'; b.addEventListener('click', () => track.scrollBy({ left: dir * track.clientWidth * .85, behavior: 'smooth' })); host.appendChild(b); return b; };
+    const prev = mk(-1), next = mk(1);
+    const paint = () => { prev.hidden = track.scrollLeft < 8; next.hidden = track.scrollLeft + track.clientWidth >= track.scrollWidth - 8; };
+    track.addEventListener('scroll', paint, { passive: true }); addEventListener('resize', paint); paint();
+  };
+  const run = () => $$('[data-scroller]').forEach(initCarousel);
+  run();
+
+  const sec = $('#recoSec'), box = $('#recoGrid');
+  if (sec && box) {
+    let CAT = {}; try { CAT = JSON.parse($('#catalog').textContent); } catch (e) {}
+    let seen = []; try { seen = JSON.parse(localStorage.getItem('mk_recent')) || []; } catch (e) {}
+    const cats = new Set(seen.map(s => CAT[s] && CAT[s].category).filter(Boolean));
+    const pool = Object.values(CAT).filter(p => !seen.includes(p.slug) && (p.stock == null || p.stock > 0) && cats.has(p.category)).slice(0, 10);
+    if (pool.length >= 2) {
+      const B = window.MK_BASE || '', money = window.mkMoney || (n => n);
+      const esc = x => String(x ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+      box.innerHTML = pool.map(p => `<article class="pcard in" data-id="${esc(p.slug)}"><a href="${B}/product/${esc(p.slug)}" class="pimg">${p.off > 0 ? `<span class="off">-${p.off} %</span>` : ''}${p.image ? `<img class="art photo" src="${esc(p.image)}" alt="${esc(p.name)}" loading="lazy">` : ''}</a><div class="pbody"><h3><a href="${B}/product/${esc(p.slug)}">${esc(p.name)}</a></h3><p class="pvar">${esc(p.variant)}</p><div class="price"><b>${esc(money(p.price))}</b></div><a class="btn-add" href="${B}/product/${esc(p.slug)}">Voir le produit</a></div></article>`).join('');
+      sec.hidden = false; run();
+    }
+  }
+})();
+

@@ -13,6 +13,11 @@
         ->values();
 @endphp
 
+{{-- ===== COMMANDE PAR APPEL (mobile) ===== --}}
+@if ($shop->call_order_enabled && $shop->contact_phone)
+<a class="callorder" href="tel:{{ preg_replace('/\\s+/', '', $shop->contact_phone) }}"><x-icon name="phone" :size="16" :stroke="2" /> {{ str_replace('{phone}', $shop->phone($shop->contact_phone), $shop->call_order_text) }}</a>
+@endif
+
 {{-- ===== HERO ===== --}}
 @if (count($slides))
 <section class="fhero" id="hero" aria-roledescription="carousel">
@@ -91,9 +96,27 @@
         @endif
         <a href="{{ route('deals') }}" class="fl-all">Voir tout <x-icon name="arrow-right" :size="15" :stroke="2.2" /></a>
     </div>
-    <div class="fgrid flashgrid">
-        @foreach ($flash as $p)
-            <x-product-card :p="$p" :flash="true" />
+    <div class="fl-wrap">
+        <div @class(['fgrid', 'flashgrid', 'flashcar' => $shop->flash_carousel]) @if ($shop->flash_carousel) data-scroller @endif>
+            @foreach ($flash as $p)
+                <x-product-card :p="$p" :flash="true" />
+            @endforeach
+        </div>
+    </div>
+</section>
+@endif
+
+{{-- ===== BLOC THÉMATIQUE ===== --}}
+@php $seasonTiles = array_values(array_filter((array) $shop->season_tiles, fn ($t) => ! empty($t['label']))); @endphp
+@if ($shop->season_enabled && count($seasonTiles))
+<section class="container fsec season" style="--season-bg: {{ $shop->season_bg }}">
+    <h2 class="reveal">{{ $shop->season_title }}</h2>
+    <div class="season-row" data-scroller>
+        @foreach ($seasonTiles as $i => $tile)
+            <a href="{{ $shop->link($tile['url'] ?? '/shop') }}" class="season-tile reveal" style="--d: {{ $i * 70 }}ms; --tile-bg: {{ $tile['bg'] ?? '#15833b' }}">
+                <span class="st-art">@if ($image = $shop->imageUrl($tile['image'] ?? null))<img src="{{ $image }}" alt="" loading="lazy">@else<x-icon name="gift" :size="34" :stroke="1.6" />@endif</span>
+                <span class="st-n">{{ $tile['label'] }}</span>
+            </a>
         @endforeach
     </div>
 </section>
@@ -131,6 +154,14 @@
         <div class="fgrid">@foreach ($featured as $p)<x-product-card :p="$p" />@endforeach</div>
     </section>
 @endif
+
+{{-- ===== TOP VENTES PAR CATÉGORIE ===== --}}
+@foreach ($categoryRows as $row)
+<section class="container fsec catrow">
+    <div class="fsec-h reveal"><h2>{{ str_replace('{category}', $row['category']['name'], $shop->rows_title) }}</h2><a href="{{ route('shop', ['cat' => $row['category']['slug']]) }}" class="ul-link">Voir plus <x-icon name="arrow-right" :size="15" :stroke="2" /></a></div>
+    <div class="fl-wrap"><div class="fgrid catcar" data-scroller>@foreach ($row['products'] as $p)<x-product-card :p="$p" />@endforeach</div></div>
+</section>
+@endforeach
 
 {{-- ===== CHIFFRES (réels) ===== --}}
 @if ($stats->isNotEmpty())
@@ -185,6 +216,12 @@
 <section class="container fsec" id="recentSec" hidden>
     <div class="fsec-h reveal"><h2>Récemment consultés</h2></div>
     <div class="recent-grid" id="recentGrid"></div>
+</section>
+@endif
+@if ($shop->recommended_enabled)
+<section class="container fsec" id="recoSec" hidden>
+    <div class="fsec-h reveal"><h2>{{ $shop->recommended_title }}</h2></div>
+    <div class="fl-wrap"><div class="fgrid catcar" id="recoGrid" data-scroller></div></div>
 </section>
 @endif
 

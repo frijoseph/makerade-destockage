@@ -66,7 +66,7 @@ class AdminPagesTest extends TestCase
     {
         $product = Product::factory()->discounted()->create();
         Product::factory()->lowStock()->create();
-        $order = OrderPlacement::place(['name' => 'Awa Koné', 'phone' => '+2250701020304', 'city' => 'Abidjan'], [$product->id => 2]);
+        $order = OrderPlacement::place(['name' => 'Awa KonÃ©', 'phone' => '+2250701020304', 'city' => 'Abidjan'], [$product->id => 2]);
 
         $uri = strtr($uri, [
             '{order}' => (string) $order->id,
@@ -98,7 +98,7 @@ class AdminPagesTest extends TestCase
             'shipping_fee' => 1000,
             'free_shipping_threshold' => 25000,
             'return_days' => 14,
-            'product_perks' => [['icon' => 'truck', 'text' => 'Livraison offerte dès {free_shipping_threshold}']],
+            'product_perks' => [['icon' => 'truck', 'text' => 'Livraison offerte dÃ¨s {free_shipping_threshold}']],
         ]])->assertSessionHasNoErrors();
 
         $this->assertSame("12\u{202F}500\u{00A0}FCFA", Money::format(12500));
@@ -106,7 +106,7 @@ class AdminPagesTest extends TestCase
         $this->assertSame(1000.0, OrderPlacement::shippingFeeFor(5000));
         $this->assertSame(0.0, OrderPlacement::shippingFeeFor(30000));
         $this->assertSame(['wave', 'orange_money'], Setting::get('payment_methods'));
-        $this->assertSame("Livraison offerte dès 25\u{202F}000\u{00A0}FCFA", Setting::interpolate(Setting::get('product_perks')[0]['text']));
+        $this->assertSame("Livraison offerte dÃ¨s 25\u{202F}000\u{00A0}FCFA", Setting::interpolate(Setting::get('product_perks')[0]['text']));
     }
 
     public function test_settings_are_validated_from_the_schema(): void
@@ -125,7 +125,7 @@ class AdminPagesTest extends TestCase
 
         $this->actingAs(User::factory()->admin()->create())
             ->put(route('admin.settings.update', 'home'), [
-                'settings' => ['hero_slides' => [array_merge($slides[0], ['title' => 'Nouveau titre'])], 'flash_count' => 4, 'featured_count' => 8, 'brands_limit' => 0, 'brands_speed' => 32],
+                'settings' => ['hero_slides' => [array_merge($slides[0], ['title' => 'Nouveau titre'])], 'flash_count' => 4, 'season_bg' => '#e7f6ea', 'rows_categories' => 3, 'rows_products' => 10, 'featured_count' => 8, 'brands_limit' => 0, 'brands_speed' => 32],
                 'files' => ['hero_slides' => [['image' => UploadedFile::fake()->image('slide.jpg')]]],
             ])
             ->assertSessionHasNoErrors();
