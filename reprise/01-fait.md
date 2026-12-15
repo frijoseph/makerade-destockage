@@ -314,3 +314,6 @@ Inspiration : analyse de jumia.ci (web et mobile), mécaniques seulement (pas de
 
 ## Livraison en FCFA (commit `b93776c`, déployé le 2026-12-15)
 - Défauts : livraison offerte dès 25 000 FCFA (avant 49), frais 1 500 FCFA (avant 4,99). Modifiables dans Réglages > Livraison et retours ; rien n'était enregistré en base.
+
+## Devise FCFA par défaut (commit `ca948e8`, déployé le 2026-12-15)
+- La production affichait « $25,000.00 » : aucun réglage monétaire enregistré, donc défauts en dollars. Défauts devenus FCFA après le montant, 0 décimale, code XOF (modifiables dans Réglages).

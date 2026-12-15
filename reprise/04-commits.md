@@ -2,6 +2,7 @@
 
 | Commit | Date | Message |
 | --- | --- | --- |
+| `ca948e8` | 2026-12-15 | Devise par défaut en FCFA (symbole après, 0 décimale, XOF) |
 | `b93776c` | 2026-12-15 | Livraison : seuil offert (25 000) et frais (1 500) par défaut en FCFA |
 | `a02e8c0` | 2026-12-15 | Catalogue réel : 45 produits Facebook (prix FCFA, photos) et vraies marques |
 | `f5df81d` | 2026-12-15 | Newsletter mobile : saisie du téléphone en 16 px |
