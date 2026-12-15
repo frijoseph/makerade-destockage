@@ -306,3 +306,8 @@ Inspiration : analyse de jumia.ci (web et mobile), mécaniques seulement (pas de
 ## Newsletter : téléphone mobile (commit `f5df81d`, déployé le 2026-12-15)
 - Le sélecteur d'indicatif fait déjà 126×49 px (liste à options de 44 px) : le vrai défaut était la saisie du numéro en 14 px (zoom automatique sur iPhone) ; passée à 16 px ≤ 720 px (motion.css).
 - Décisions : vérification SMS (OTP) laissée de côté ; domaine acheté chez LWS, retour de l'utilisateur attendu avant la bascule depuis makerade.hubmox.com.
+
+## Catalogue réel (commit `a02e8c0`, déployé le 2026-12-15)
+- 45 produits repris de la page Facebook Makerade Destockage (noms, formats, prix FCFA des publications, photos) via `RealCatalogSeeder` (données dans `database/seeders/real-catalog/`), relançable sans doublon.
+- 17 vraies marques (texte coloré, pas de logos) ; marques et produits de démo retirés (masqués s'ils ont des commandes).
+- Stock initial 50 à ajuster ; 5 produits sans photo omis ; photos parfois 300 px. Seuil de livraison offerte ("49 FCFA") à corriger dans les réglages.

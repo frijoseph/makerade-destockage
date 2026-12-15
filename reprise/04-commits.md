@@ -2,6 +2,7 @@
 
 | Commit | Date | Message |
 | --- | --- | --- |
+| `a02e8c0` | 2026-12-15 | Catalogue réel : 45 produits Facebook (prix FCFA, photos) et vraies marques |
 | `f5df81d` | 2026-12-15 | Newsletter mobile : saisie du téléphone en 16 px |
 | `b7f5d3e` | 2026-12-15 | Accueil mobile : numéro de la ligne Commande par appel bien formaté (réglage saisi avec espaces) |
 | `92e5cd4` | 2026-12-15 | Marques et catégories mobile : marques sur 2 colonnes, titre de catégorie, filtre actif visible |
