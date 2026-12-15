@@ -281,3 +281,8 @@ Inspiration : analyse de jumia.ci (web et mobile), mécaniques seulement (pas de
 - Barre d'achat fixe (nom, prix, Ajouter) : elle ne s'affichait qu'après le bloc d'achat (≈1 100 px sous la photo) et le pied de page la masquait aussitôt (fenêtre d'une quinzaine de pixels). Elle apparaît maintenant dès l'ouverture, jusqu'à ce que le bloc d'achat soit à l'écran, et se masque près du pied de page (`promo.js`).
 - Boutons − / + de la quantité 44 px. Aucun débordement, champ de recherche 16 px, produit épuisé : message + bouton désactivé + pas de barre fixe.
 - Non vérifié : produit avec variantes (aucun en local ; le bouton de la barre reste désactivé tant qu'aucune variante n'est choisie), vrai téléphone.
+
+## Audit mobile de la boutique et de la recherche (commit `b913db6`, déployé le 2026-12-15)
+- Mesuré à 375 px : grille 2 colonnes (cartes 166 px), aucun débordement, images avec dimensions et en chargement différé, menu de tri 44 px (options 44 px), recherche sans résultat avec bouton 44 px.
+- Corrigé : pastilles de catégories 38 → 44 px ; − / + des cartes 32×30 → 44×38 ; suggestions de recherche 34 → 48 px ; le champ de recherche de l'en-tête garde le mot cherché sur /shop ; « 1 produit trouvé » (accord).
+- Non vérifié : vrai téléphone, clavier mobile avec les suggestions. La pastille flottante « Tentez votre chance » recouvre un coin de carte (réglage des fenêtres promo, laissé tel quel).

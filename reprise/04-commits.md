@@ -2,6 +2,7 @@
 
 | Commit | Date | Message |
 | --- | --- | --- |
+| `b913db6` | 2026-12-15 | Boutique et recherche mobile : filtres et quantités 44 px, suggestions 48 px, recherche conservée dans le champ, accord du compteur |
 | `337ba2d` | 2026-12-15 | Fiche produit mobile : barre d'achat fixe visible dès l'ouverture, quantité 44 px |
 | `df3299c` | 2026-12-15 | Paiement : moyens paramétrables (nom, numéro marchand, instructions), numéro affiché au choix, capture envoyée sur WhatsApp |
 | `bcbb6ca` | 2026-12-15 | Panier : contrôle du stock avant confirmation, erreur de commande visible, barre fixe corrigée, Retirer contrasté |
