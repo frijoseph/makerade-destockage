@@ -99,4 +99,20 @@
     main.addEventListener('click', () => setTimeout(() => { if (form && !form.hidden) form.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 60));
     paint();
   })();
+/* ---------- paiement : infos du moyen choisi (numéro marchand) + bouton Copier ---------- */
+  (function payInfo() {
+    const radios = document.querySelectorAll('input[name=payment_method]');
+    const show = () => {
+      const cur = document.querySelector('input[name=payment_method]:checked');
+      document.querySelectorAll('[data-pay-info]').forEach(p => { p.hidden = !cur || p.dataset.payInfo !== cur.value; });
+    };
+    radios.forEach(r => r.addEventListener('change', show));
+    show();
+    document.addEventListener('click', async e => {
+      const b = e.target.closest('.pay-copy'); if (!b) return;
+      const ok = window.MKUI ? await MKUI.copy(b.dataset.copy) : false;
+      const old = b.textContent; b.textContent = ok ? 'Copié ✓' : 'Copiez-le à la main';
+      setTimeout(() => { b.textContent = old; }, 1800);
+    });
+  })();
 })();

@@ -340,3 +340,16 @@ html { -webkit-tap-highlight-color: transparent; }
 /* ---------- panier : « Retirer » assez contrasté (≥ 4,5:1 sur blanc) ---------- */
 .citem .rm { color: #6b7570; }
 .citem .rm:hover { color: #e0364b; }
+
+/* ---------- paiement : numéro marchand du moyen choisi ---------- */
+.pay-info { margin-top: 12px; padding: 14px; border: 1px solid var(--g, #0b6b2e); border-radius: 14px; background: var(--g-xl, #f3faf5); }
+.pay-info[hidden] { display: none; }
+.pay-info-lbl { margin: 0 0 6px; font-size: 13px; color: var(--mut, #5b6560); }
+.pay-num { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.pay-num b { font-size: 20px; letter-spacing: .5px; word-break: break-all; }
+.pay-copy { min-height: 44px; padding: 0 16px; border: 1px solid var(--g, #0b6b2e); border-radius: 10px; background: #fff; color: var(--g, #0b6b2e); font-weight: 700; font-size: 14px; cursor: pointer; flex-shrink: 0; }
+.pay-holder { margin: 6px 0 0; font-size: 14px; color: var(--mut, #5b6560); }
+.pay-note { margin: 10px 0 0; font-size: 14px; line-height: 1.5; }
+.pay-hint { margin: 10px 0 0; font-size: 13px; color: var(--mut, #5b6560); }
+.ok-pay .pay-num { margin: 10px 0; }
+.ok-pay .btn { margin-top: 12px; }

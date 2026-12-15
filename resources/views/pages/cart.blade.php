@@ -18,13 +18,26 @@
                 <fieldset class="pay-field">
                     <legend>Moyen de paiement</legend>
                     <div class="pay-grid" role="radiogroup">
-                        @foreach ($shop->paymentMethods() as $value => $label)
+                        @foreach ($shop->paymentOptions() as $option)
                             <label class="pay-opt">
-                                <input type="radio" name="payment_method" value="{{ $value }}" @checked($loop->first)>
-                                <span><x-payment-icon :method="$value" :size="34" /><b>{{ $label }}</b><i class="pay-check" aria-hidden="true"></i></span>
+                                <input type="radio" name="payment_method" value="{{ $option['value'] }}" @checked($loop->first)>
+                                <span><x-payment-icon :method="$option['value']" :size="34" /><b>{{ $option['label'] }}</b><i class="pay-check" aria-hidden="true"></i></span>
                             </label>
                         @endforeach
                     </div>
+                    @foreach ($shop->paymentOptions() as $option)
+                        @if ($option['online'] && ($option['number'] !== '' || $option['note'] !== ''))
+                            <div class="pay-info" data-pay-info="{{ $option['value'] }}" hidden>
+                                @if ($option['number'] !== '')
+                                    <p class="pay-info-lbl">Numéro marchand {{ $option['label'] }}</p>
+                                    <div class="pay-num"><b>{{ $option['number'] }}</b><button type="button" class="pay-copy" data-copy="{{ $option['number'] }}">Copier</button></div>
+                                    @if ($option['holder'] !== '')<p class="pay-holder">{{ $option['holder'] }}</p>@endif
+                                @endif
+                                @if ($option['note'] !== '')<p class="pay-note">{!! nl2br(e($option['note'])) !!}</p>@endif
+                                @if (\App\Support\WhatsApp::number() && \App\Models\Setting::get('payment_proof_enabled'))<p class="pay-hint">Après votre paiement, vous pourrez nous envoyer la capture sur WhatsApp pour valider votre commande.</p>@endif
+                            </div>
+                        @endif
+                    @endforeach
                 </fieldset>
                 @if (trim((string) $shop->checkout_guest_note) !== '' && ! auth()->check())<p class="guest-note"><x-icon name="check" :size="16" /> {{ $shop->text('checkout_guest_note') }}</p>@endif
                 <p class="checkout-hint">{{ $shop->text('checkout_hint') }}</p>

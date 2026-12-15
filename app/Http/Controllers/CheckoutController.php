@@ -64,6 +64,7 @@ class CheckoutController extends Controller
         return view('pages.order-confirmation', [
             'order' => $order->load('items'),
             'whatsappUrl' => WhatsApp::orderUrl($order),
+            'proofUrl' => WhatsApp::proofUrl($order),
             'pushUrl' => Push::enabled() && Setting::get('push_customer_order') ? URL::temporarySignedRoute('push.customer', now()->addDays(7), ['order' => $order->number]) : null,
             'receiptUrl' => URL::temporarySignedRoute('checkout.receipt', now()->addHour(), ['order' => $order->number]),
         ]);

@@ -134,6 +134,36 @@ class ShopSettings
     }
 
     /**
+     * Payment methods offered, with what the customer needs to pay (merchant number, holder, instructions).
+     *
+     * @return list<array{value: string, label: string, online: bool, number: string, holder: string, note: string}>
+     */
+    public function paymentOptions(): array
+    {
+        $enabled = (array) Setting::get('payment_methods');
+
+        return collect(PaymentMethod::cases())
+            ->filter(fn (PaymentMethod $method): bool => in_array($method->value, $enabled, true))
+            ->map(fn (PaymentMethod $method): array => $this->paymentDetails($method))
+            ->values()->all();
+    }
+
+    /**
+     * @return array{value: string, label: string, online: bool, number: string, holder: string, note: string}
+     */
+    public function paymentDetails(PaymentMethod $method): array
+    {
+        return [
+            'value' => $method->value,
+            'label' => $method->label(),
+            'online' => $method->isOnline(),
+            'number' => trim((string) Setting::get('pay_'.$method->value.'_number')),
+            'holder' => trim((string) Setting::get('pay_'.$method->value.'_holder')),
+            'note' => trim((string) Setting::get('pay_'.$method->value.'_note')),
+        ];
+    }
+
+    /**
      * Social networks that have a URL, as network => url.
      *
      * @return array<string, string>

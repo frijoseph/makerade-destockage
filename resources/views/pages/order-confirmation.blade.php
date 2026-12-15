@@ -35,6 +35,19 @@
                 <p class="with-ic"><x-payment-icon :method="$order->payment_method" :size="28" /> <b>{{ $order->payment_method->label() }}</b></p>
                 <p class="ok-due {{ $isPaid ? 'paid' : '' }}">{{ $isPaid ? 'Déjà réglée' : 'À régler : '.$money($order->total) }}</p>
             </article>
+            @php($pay = $shop->paymentDetails($order->payment_method))
+            @if ($pay['online'] && ! $isPaid && ($pay['number'] !== '' || $pay['note'] !== '' || $proofUrl))
+                <article class="ok-card ok-pay">
+                    <h2><x-icon name="package" :size="18" /> {{ $shop->text('payment_proof_title') }}</h2>
+                    @if ($pay['number'] !== '')
+                        <p>{{ strtr($shop->text('payment_proof_text'), ['{total}' => $money($order->total), '{method}' => $pay['label'], '{merchant_number}' => $pay['number']]) }}</p>
+                        <div class="pay-num"><b>{{ $pay['number'] }}</b><button type="button" class="pay-copy" data-copy="{{ $pay['number'] }}">Copier</button></div>
+                        @if ($pay['holder'] !== '')<p class="pay-holder">{{ $pay['holder'] }}</p>@endif
+                    @endif
+                    @if ($pay['note'] !== '')<p class="pay-note">{!! nl2br(e($pay['note'])) !!}</p>@endif
+                    @if ($proofUrl)<a href="{{ $proofUrl }}" target="_blank" rel="noopener" class="btn btn-wa block"><x-icon name="chat" :size="18" /> {{ $shop->text('payment_proof_button') }}</a>@endif
+                </article>
+            @endif
             <article class="ok-card">
                 <h2><x-icon name="package" :size="18" /> Vos articles ({{ $order->items->sum('quantity') }})</h2>
                 <ul class="ok-items">

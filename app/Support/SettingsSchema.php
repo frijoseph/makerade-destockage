@@ -94,7 +94,8 @@ class SettingsSchema
                     'currency_decimals' => ['type' => 'select', 'label' => 'Décimales', 'default' => '2', 'options' => ['2' => '2 (10.50)', '0' => '0 (1 050)']],
                     'decimal_separator' => ['type' => 'select', 'label' => 'Séparateur décimal', 'default' => 'dot', 'options' => ['dot' => 'Point (10.50)', 'comma' => 'Virgule (10,50)']],
                     'thousands_separator' => ['type' => 'select', 'label' => 'Séparateur de milliers', 'default' => 'comma', 'options' => ['comma' => 'Virgule (1,000)', 'space' => 'Espace (1 000)', 'dot' => 'Point (1.000)', 'none' => 'Aucun (1000)']],
-                    'payment_methods' => ['type' => 'checkboxes', 'label' => 'Moyens de paiement proposés', 'default' => ['cash_on_delivery', 'orange_money', 'mtn_momo', 'wave', 'moov_money'], 'options' => collect(PaymentMethod::cases())->mapWithKeys(fn (PaymentMethod $method): array => [$method->value => $method->label()])->all()],
+                    'payment_methods' => ['type' => 'checkboxes', 'label' => 'Moyens de paiement proposés', 'default' => ['cash_on_delivery', 'orange_money', 'mtn_momo', 'wave', 'moov_money'], 'options' => collect(PaymentMethod::cases())->mapWithKeys(fn (PaymentMethod $method): array => [$method->value => $method->defaultLabel()])->all()],
+                    ...self::paymentFields(),
                 ],
             ],
             'delivery' => [
@@ -533,6 +534,36 @@ Jeux et surprises : des codes promo, une roue de la chance et des offres peuvent
     /**
      * @return array<string, array<string, string>>
      */
+    /**
+     * Per payment method: public name, merchant number, account holder and instructions; then the proof-by-WhatsApp wording.
+     *
+     * @return array<string, array<string, mixed>>
+     */
+    private static function paymentFields(): array
+    {
+        $fields = [];
+
+        foreach (PaymentMethod::cases() as $method) {
+            $name = $method->defaultLabel();
+            $fields['pay_'.$method->value.'_label'] = ['type' => 'text', 'label' => $name.' : nom affiché', 'default' => $name];
+
+            if ($method->isOnline()) {
+                $fields['pay_'.$method->value.'_number'] = ['type' => 'text', 'label' => $name.' : numéro marchand', 'help' => 'Affiché au client quand il choisit ce moyen. Laissez vide pour ne rien afficher.', 'default' => ''];
+                $fields['pay_'.$method->value.'_holder'] = ['type' => 'text', 'label' => $name.' : nom du compte marchand', 'default' => ''];
+            }
+
+            $fields['pay_'.$method->value.'_note'] = ['type' => 'textarea', 'label' => $name.' : instructions au client', 'help' => 'Texte libre affiché sous le moyen de paiement choisi (étapes, code USSD, délai…).', 'default' => ''];
+        }
+
+        $fields['payment_proof_enabled'] = ['type' => 'boolean', 'label' => 'Proposer d’envoyer la capture de paiement sur WhatsApp', 'default' => true];
+        $fields['payment_proof_title'] = ['type' => 'text', 'label' => 'Titre du bloc de paiement (confirmation)', 'default' => 'Réglez votre commande'];
+        $fields['payment_proof_text'] = ['type' => 'textarea', 'label' => 'Texte du bloc de paiement (confirmation)', 'help' => 'Valeurs : {total}, {method}, {merchant_number}.', 'default' => 'Envoyez {total} au numéro marchand {merchant_number}, puis transmettez-nous la capture du paiement sur WhatsApp : nous validerons votre commande.'];
+        $fields['payment_proof_button'] = ['type' => 'text', 'label' => 'Bouton d’envoi de la capture', 'default' => 'Envoyer la capture sur WhatsApp'];
+        $fields['payment_proof_message'] = ['type' => 'textarea', 'label' => 'Message WhatsApp de la capture', 'help' => 'Valeurs : {number}, {total}, {payment}, {name}, {phone}, {shop_name}.', 'default' => "Bonjour {shop_name}, je viens de payer la commande {number} ({total}) par {payment}.\nNom : {name}\nTéléphone : {phone}\nJe vous envoie la capture du paiement ci-dessous."];
+
+        return $fields;
+    }
+
     private static function linkFields(): array
     {
         return ['label' => ['type' => 'text', 'label' => 'Libellé'], 'url' => ['type' => 'text', 'label' => 'Adresse']];

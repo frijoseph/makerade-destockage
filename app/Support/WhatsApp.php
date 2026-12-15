@@ -81,6 +81,24 @@ class WhatsApp
         ]));
     }
 
+    /**
+     * Link to send the payment screenshot for an order to the shop (the customer attaches the image in WhatsApp).
+     */
+    public static function proofUrl(Order $order): ?string
+    {
+        if (! Setting::get('payment_proof_enabled') || ! $order->payment_method->isOnline()) {
+            return null;
+        }
+
+        return self::url(self::fill((string) Setting::get('payment_proof_message'), [
+            'number' => $order->number,
+            'total' => Money::format($order->total),
+            'payment' => $order->payment_method->label(),
+            'name' => (string) $order->shipping_name,
+            'phone' => (string) $order->shipping_phone,
+        ]));
+    }
+
     private static function absolute(string $path): string
     {
         return preg_match('#^https?://#', $path) ? $path : url('/'.ltrim($path, '/'));
