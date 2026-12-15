@@ -302,3 +302,7 @@ Inspiration : analyse de jumia.ci (web et mobile), mécaniques seulement (pas de
 - Corrigé : `Phone::format` ramène d'abord le numéro à ses chiffres (un contact saisi avec espaces dans les réglages s'affichait « +225 0 7 00 0 0 00 0 0 ») ; test unitaire `PhoneFormatTest`. En production, la ligne « Commande par appel » affiche bien « +225 07 00 00 00 00 ».
 - 23 images sans width/height dans la page d'accueil : laissées (tailles fixées en CSS, CLS quasi nul). 289 tests OK.
 - Non vérifié : vrai téléphone, accueil ≥ 1 280 px.
+
+## Newsletter : téléphone mobile (commit `f5df81d`, déployé le 2026-12-15)
+- Le sélecteur d'indicatif fait déjà 126×49 px (liste à options de 44 px) : le vrai défaut était la saisie du numéro en 14 px (zoom automatique sur iPhone) ; passée à 16 px ≤ 720 px (motion.css).
+- Décisions : vérification SMS (OTP) laissée de côté ; domaine acheté chez LWS, retour de l'utilisateur attendu avant la bascule depuis makerade.hubmox.com.
