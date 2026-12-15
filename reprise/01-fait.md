@@ -262,3 +262,11 @@ Inspiration : analyse de jumia.ci (web et mobile), mécaniques seulement (pas de
 - Corrigé : « Mot de passe oublié ? » 37 → 44 px ; `GET /account/login` et `/account/register` redirigent vers `/account` (RedirectController, compatible avec `route:cache`, `Route::redirect` interdit car il capte aussi le POST) ; `CustomerAuthController::login` ignore une adresse `url.intended` d'administration (un client était renvoyé vers /admin/login et se retrouvait déconnecté).
 - Vérifié en ligne : accueil 200, /account 200, /account/login 302 ; optimize (cache des routes) OK. 284 tests OK.
 - Non vérifié : vrai téléphone, déconnexion complète, tablette 721-1024 px.
+
+## Audit mobile du panier et du paiement (commit `bcbb6ca`, déployé le 2026-12-15)
+- Mesuré à 375 px : cartes du panier 343 px, Moins/Plus/Retirer 44 px, champs 16 px, 5 moyens de paiement 56 px, bouton de confirmation 50 px, aucun débordement.
+- Corrigé : « Oui, je commande » semblait ne rien faire quand un article était épuisé (erreur serveur peu visible). Maintenant : contrôle du stock avant confirmation (fenêtre « Stock insuffisant » + « Ajuster mon panier ») et, si le serveur refuse, fenêtre « Commande non enregistrée » avec défilement vers le message.
+- Corrigé : la barre fixe « Total / Passer la commande » ne collait pas à l'écran (l'animation d'entrée `.page` en `both` créait un repère de positionnement ; passée en `backwards`).
+- Corrigé : « Retirer » plus contrasté (#6b7570).
+- Vérifié en ligne : accueil 200, /cart 200. Commande locale réussie, 284 tests OK.
+- Non vérifié : vrai téléphone, clavier mobile, paiements Mobile Money réels, barre d'achat de la fiche produit.
