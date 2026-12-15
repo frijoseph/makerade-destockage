@@ -220,14 +220,14 @@
 })();
 
 
-/* ---------- carrousels (flÃ¨ches + dÃ©filement tactile) et Â« RecommandÃ© pour vous Â» ---------- */
+/* ---------- carrousels (flèches + défilement tactile) et « Recommandé pour vous » ---------- */
 (function () {
   const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
   const initCarousel = track => {
     if (track.dataset.ready) return; track.dataset.ready = '1';
     const host = track.parentElement;
     host.classList.add('has-car');
-    const mk = dir => { const b = document.createElement('button'); b.type = 'button'; b.className = 'car-arrow ' + (dir < 0 ? 'prev' : 'next'); b.setAttribute('aria-label', dir < 0 ? 'PrÃ©cÃ©dent' : 'Suivant'); b.textContent = dir < 0 ? 'â€¹' : 'â€º'; b.addEventListener('click', () => track.scrollBy({ left: dir * track.clientWidth * .85, behavior: 'smooth' })); host.appendChild(b); return b; };
+    const mk = dir => { const b = document.createElement('button'); b.type = 'button'; b.className = 'car-arrow ' + (dir < 0 ? 'prev' : 'next'); b.setAttribute('aria-label', dir < 0 ? 'Précédent' : 'Suivant'); b.textContent = dir < 0 ? '‹' : '›'; b.addEventListener('click', () => track.scrollBy({ left: dir * track.clientWidth * .85, behavior: 'smooth' })); host.appendChild(b); return b; };
     const prev = mk(-1), next = mk(1);
     const paint = () => { prev.hidden = track.scrollLeft < 8; next.hidden = track.scrollLeft + track.clientWidth >= track.scrollWidth - 8; };
     track.addEventListener('scroll', paint, { passive: true }); addEventListener('resize', paint); paint();

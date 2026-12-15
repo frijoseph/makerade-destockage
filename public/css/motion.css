@@ -161,7 +161,7 @@ html { -webkit-tap-highlight-color: transparent; }
 .pcard .pimg .art:not(.photo) { width: 78%; height: 100%; }
 
 
-/* ===== Inspiration marketplace : carrousels, bloc thÃ©matique, appel ===== */
+/* ===== Inspiration marketplace : carrousels, bloc thématique, appel ===== */
 .fl-wrap { position: relative; }
 .flashcar, .catcar { display: flex; gap: 12px; overflow-x: auto; scroll-snap-type: x proximity; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
 .flashcar::-webkit-scrollbar, .catcar::-webkit-scrollbar, .season-row::-webkit-scrollbar { display: none; }
@@ -232,3 +232,28 @@ html { -webkit-tap-highlight-color: transparent; }
 .hero-progress i.run { animation: heroBar var(--hero-dur, 5s) linear forwards; }
 @keyframes heroBar { from { width: 0; } to { width: 100%; } }
 @media (prefers-reduced-motion: reduce) { html:not(.mk-motion) .fhero .slide :is(.w > i, .fh-price, .fh-tag) { animation: none !important; opacity: 1 !important; transform: none !important; } }
+
+/* ===== Slides mobile : le texte est posé sur l'image ===== */
+@media (max-width: 720px) {
+  .fhero .slide { position: relative; flex-direction: column; justify-content: flex-end; align-items: stretch; min-height: clamp(430px, 118vw, 540px); height: auto; overflow: hidden; }
+  .fhero .fhero-img, .fhero .fhero-img.alt { position: absolute; inset: 0; width: 100%; height: 100%; aspect-ratio: auto; right: auto; opacity: 1; animation: none; z-index: 1; }
+  .fhero .fhero-img > img:first-child { width: 100%; height: 100%; object-fit: cover; object-position: center; -webkit-mask-image: none; mask-image: none; }
+  .fhero .slide::after { content: ""; position: absolute; inset: 0; z-index: 2; pointer-events: none; background: linear-gradient(180deg, rgba(0,0,0,.08) 0%, rgba(0,0,0,.18) 30%, rgba(0,0,0,.82) 100%); }
+  .fhero .fhero-in { position: relative; z-index: 4; padding-bottom: 46px; }
+  .fhero .fh-txt { max-width: none; padding: 0 2px; }
+  .fhero .slide :is(h1, h2.fh-h, .fh-p, .eyebrow) { color: #fff; text-shadow: 0 1px 10px rgba(0,0,0,.35); }
+  .fhero .slide :is(h1, h2.fh-h) { font-size: clamp(28px, 8.4vw, 38px); margin-bottom: 8px; }
+  .fhero .slide :is(h1, h2.fh-h) em, .fhero .slide .rot-in em { color: #ffd84d; }
+  .fhero .slide .fh-p { font-size: 14px; margin: 6px 0 14px; max-width: none; }
+  .fhero .slide .fh-perks { display: none; }
+  .fhero .fh-badge, .fhero .fh-disc { top: 10px; left: auto; right: 10px; width: 78px; }
+  .hero-dots { position: absolute; left: 50%; bottom: 14px; transform: translateX(-50%); padding: 0; z-index: 7; }
+  .hero-dots button { background: rgba(255,255,255,.55); }
+  .hero-dots button.on { background: #fff; }
+}
+@media (max-width: 720px) {
+  .fhero .slide :is(h1, h2.fh-h) { line-height: 1.14; margin-bottom: 12px; }
+  .fhero .slide .rot { height: 1.14em; }
+  .fhero .slide .rot-in em { height: 1.14em; line-height: 1.14; }
+}
+@media (max-width: 1024px) { .fhero { overflow: hidden; } }
