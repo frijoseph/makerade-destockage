@@ -182,3 +182,17 @@ Les tests PHPUnit passent (193 avant le chantier assistant vendeur/WhatsApp ; le
 - Correction en fin de `public/css/motion.css` : `.pcard .pimg` en `padding: 8px 8px 2px`, image à 100 % du cadre (`object-fit: contain`). La hauteur du cadre et le format des cartes ne changent pas.
 - Mesuré : desktop 1280 px ≈ 199×116 → 215×140 px ; mobile 375 px ≈ 134×92 → 150×120 px ; pas de débordement.
 - Limites : les photos très larges (tubes Colgate, ratio 3:1) restent limitées par la largeur du cadre ; badges et cœur se superposent à l'image sur les photos larges ; cartes de l'accueil non vérifiées visuellement. Pour des produits encore plus grands il faudrait augmenter la hauteur du cadre (change le format).
+
+## Accueil façon marketplace (commit `be6853f`, déployé)
+Inspiration : analyse de jumia.ci (web et mobile), mécaniques seulement (pas de visuels ni de textes repris). Tout est paramétrable dans Réglages > Page d'accueil.
+- Ventes flash en carrousel (défilement tactile, flèches sur ordinateur), pastille « N articles restants » sur les cartes flash.
+- Rangées « Top ventes · catégorie » (catégories les mieux fournies, tri par ventes) : titre, nombre de catégories et de produits réglables.
+- Bloc thématique à tuiles colorées (titre, fond, tuiles : libellé, lien, image, couleur).
+- Ligne « Commande par appel » (mobile) avec le numéro de contact ; rangée « Recommandé pour vous » selon les produits consultés (masquée sans historique).
+- Corrections : attribut `data-scroller` (conflit avec `data-carousel` de app.js) ; test AdminPagesTest complété.
+- Non vérifié : flèches avec un catalogue plus fourni, rangée « Recommandé », tactile sur vrai téléphone. Déjà présents et non refaits : barre d'annonces, bannière flottante, balayage du héros, étoiles (si avis), popups.
+
+## Slides animées façon vidéo Jumia (commit `4ad59d8`, déployé)
+- Animations du texte rejouées à chaque slide (avant : une seule fois au chargement) ; effets : mots qui montent (défaut), apparition douce, glissement, zoom ; zoom lent de l'image.
+- Par slide : étiquette, texte avant le prix, prix (pastille), fond personnalisé (hex), couleur du texte, animation propre. Globaux : durée (5 s), transition (glissement/fondu/zoom), animation par défaut ; barre de progression calée sur la durée.
+- Vérifié à 1280 px sur une slide de test (restaurée) ; non vérifié : 375 px, vrai téléphone, animation en continu. Les slides existantes n'ont pas encore d'étiquette ni de prix : à remplir dans l'admin.

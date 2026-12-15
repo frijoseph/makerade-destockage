@@ -2,6 +2,8 @@
 
 | Commit | Date | Message |
 | --- | --- | --- |
+| `4ad59d8` | 2026-12-15 | Accueil : slides animées (texte rejoué, étiquette, prix, fond coloré, transitions) paramétrables |
+| `be6853f` | 2026-12-15 | Accueil : ventes flash en carrousel, rangées Top ventes, bloc thématique, commande par appel, recommandé |
 | `13f3667` | 2026-12-14 | Cartes produit : l'image remplit le cadre (marges intérieures réduites) |
 | `0f55bb0` | 2026-12-14 | Reprise : audit mobile des pages admin |
 | `5acae98` | 2026-12-14 | Admin mobile : tableaux en cartes, champs 16px, cibles 44px, sans débordement, réglages repliables |
