@@ -224,7 +224,7 @@
     if (!file || !box) return;
     box.innerHTML = '';
     const img = document.createElement('img');
-    img.alt = '';
+    img.alt = ''; img.width = 64; img.height = 64;
     img.src = URL.createObjectURL(file);
     box.appendChild(img);
   });

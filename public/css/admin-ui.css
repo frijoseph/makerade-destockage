@@ -528,3 +528,8 @@ body.rte-lock { overflow: hidden; }
   .table.is-cards td button:not(.icon-btn) { min-height: 44px; }
   .table.is-cards td, .table.is-cards td small { overflow-wrap: anywhere; white-space: normal; }
 }
+
+/* ---------- réglages : interrupteurs « Activé » et cases faciles à toucher (mobile) ---------- */
+@media (max-width: 640px) {
+  .field > .check, .checks .check { min-height: 44px; }
+}

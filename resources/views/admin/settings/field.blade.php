@@ -40,7 +40,7 @@
     <div class="field {{ ($wide ?? false) ? 'span-2' : '' }}">
         <span>{{ $field['label'] }}</span>
         <div class="image-field">
-            <span class="image-thumb" id="{{ $id }}p">@if ($url = \App\Models\Setting::imageUrl($value))<img src="{{ $url }}" alt="">@else<x-admin.icon name="image" :size="22" />@endif</span>
+            <span class="image-thumb" id="{{ $id }}p">@if ($url = \App\Models\Setting::imageUrl($value))<img src="{{ $url }}" alt="" width="64" height="64">@else<x-admin.icon name="image" :size="22" />@endif</span>
             <input type="hidden" name="{{ $name }}" value="{{ $value }}">
             <input type="file" name="{{ $fileName }}" accept="image/*" data-image-input="#{{ $id }}p" aria-label="{{ $field['label'] }}">
         </div>
