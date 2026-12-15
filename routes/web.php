@@ -11,6 +11,7 @@ use App\Http\Controllers\PushController;
 use App\Http\Controllers\PwaController;
 use App\Http\Controllers\SeoController;
 use App\Http\Controllers\ShopController;
+use Illuminate\Routing\RedirectController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', [ShopController::class, 'home'])->name('home');
@@ -32,6 +33,8 @@ Route::get('/account', [AccountController::class, 'show'])->name('account');
 
 Route::prefix('account')->group(function () {
     Route::middleware('guest')->group(function () {
+        Route::get('/login', RedirectController::class)->defaults('destination', '/account')->defaults('status', 302);
+        Route::get('/register', RedirectController::class)->defaults('destination', '/account')->defaults('status', 302);
         Route::post('/login', [Auth\CustomerAuthController::class, 'login'])->middleware('throttle:8,1')->name('account.login');
         Route::post('/register', [Auth\CustomerAuthController::class, 'register'])->middleware('throttle:6,1')->name('account.register');
         Route::get('/forgot-password', [Auth\PasswordResetController::class, 'request'])->name('password.request');

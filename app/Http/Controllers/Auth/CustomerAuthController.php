@@ -54,6 +54,11 @@ class CustomerAuthController extends Controller
         $request->session()->regenerate();
         $request->user()->forceFill(['last_login_at' => now()])->save();
 
+        // une adresse d'administration mémorisée plus tôt ne doit jamais renvoyer un client vers l'espace admin
+        if (str_starts_with((string) $request->session()->get('url.intended'), url('/admin'))) {
+            $request->session()->forget('url.intended');
+        }
+
         return redirect()->intended(route('account'))->with('status', 'Content de vous revoir, '.explode(' ', $request->user()->name)[0].' !');
     }
 

@@ -325,3 +325,14 @@ html { -webkit-tap-highlight-color: transparent; }
   .cform input:not([type="checkbox"]), .cform textarea, .cform select { font-size: 16px; }
   .contact-info a[href^="tel:"], .contact-info a[href^="mailto:"] { display: inline-flex; align-items: center; min-height: 44px; }
 }
+
+/* ---------- compte : lien « Mot de passe oublié ? » facile à toucher ---------- */
+@media (max-width: 720px) { a[href$="/account/forgot-password"] { display: inline-flex; align-items: center; min-height: 44px; } }
+
+/* ---------- compte : déconnexion en bas de page sur mobile ---------- */
+.acc-logout-bottom { display: none; }
+@media (max-width: 720px) {
+  .acc-logout-top { display: none; }
+  .acc-logout-bottom { display: block; margin-top: 28px; padding-top: 18px; border-top: 1px solid var(--line); }
+  .acc-logout-bottom .btn { width: 100%; justify-content: center; min-height: 46px; }
+}

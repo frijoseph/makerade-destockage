@@ -65,7 +65,7 @@
     <div class="acc-head reveal">
         <span class="acc-avatar">{{ mb_strtoupper(mb_substr($member->name, 0, 1)) }}</span>
         <div><h2>Bonjour, {{ $firstName }} 👋</h2><p>{{ $member->phone ? $shop->phone($member->phone) : $member->email }}</p></div>
-        <form method="POST" action="{{ route('account.logout') }}" data-confirm-logout>
+        <form method="POST" action="{{ route('account.logout') }}" data-confirm-logout class="acc-logout acc-logout-top">
             @csrf
             <button class="btn btn-ghost"><x-icon name="logout" :size="18" /> Déconnexion</button>
         </form>
@@ -138,6 +138,12 @@
             <label>Confirmation<input type="password" name="password_confirmation" required autocomplete="new-password"></label>
         </div>
         <button class="btn btn-primary btn-lg">Modifier le mot de passe</button>
+    </form>
+
+    {{-- sur mobile, la déconnexion est en bas de page, hors du chemin des actions courantes --}}
+    <form method="POST" action="{{ route('account.logout') }}" data-confirm-logout class="acc-logout acc-logout-bottom">
+        @csrf
+        <button class="btn btn-ghost block"><x-icon name="logout" :size="18" /> Se déconnecter</button>
     </form>
 @endif
 </section>
