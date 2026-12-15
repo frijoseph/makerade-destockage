@@ -370,3 +370,8 @@ html { -webkit-tap-highlight-color: transparent; }
 @media (max-width: 720px) {
   .suggest a { min-height: 48px; }
 }
+
+/* ---------- suivi de commande : étapes à la verticale sur mobile (la règle à n colonnes ne doit pas la casser) ---------- */
+@media (max-width: 720px) {
+  .steps { grid-template-columns: 1fr; }
+}
