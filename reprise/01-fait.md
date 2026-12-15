@@ -222,3 +222,8 @@ Inspiration : analyse de jumia.ci (web et mobile), mécaniques seulement (pas de
 - Corrigé : les « •••••• » à la place du téléphone/adresse/e-mail dans la conversation → le client voit ce qu'il a saisi ; la copie conservée sur l'appareil est remplacée par « Numéro de téléphone saisi », « Adresse de livraison saisie », « Adresse e-mail saisie » (aucune donnée perso en localStorage).
 - Corrigé : le popup (newsletter, etc.) ne s'ouvre plus par-dessus le chat ouvert (nouvel essai toutes les 5 s) ; le bouton « Commander maintenant (N) » est en tête des suggestions dès l'ouverture quand le panier n'est pas vide.
 - Non vérifié : clavier mobile réel, fenêtre d'autorisation du micro, montants réels (prix locaux de test).
+
+## Audit connexion admin sur mobile (commit `47a6f67`, déployé le 2026-12-15)
+- Déjà bon : pas de débordement (320/375/paysage 667×375), champs 44 px / 16 px, bouton 50 px, erreur « Identifiants incorrects. » lisible, e-mail conservé.
+- Ajouté : bouton Afficher/Masquer le mot de passe ; plus de focus automatique sur écran tactile (le clavier masquait le formulaire) ; e-mail avec inputmode/autocapitalize off ; cibles tactiles 44 px (Rester connecté, Retour à la boutique) ; bouton désactivé « Connexion… » après envoi ; marges réduites sous 420 px.
+- Non vérifié : capture visuelle de la version modifiée (panneau masqué), connexion réussie sur mobile, vrai téléphone. 79 tests admin OK.
