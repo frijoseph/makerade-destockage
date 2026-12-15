@@ -311,3 +311,6 @@ Inspiration : analyse de jumia.ci (web et mobile), mécaniques seulement (pas de
 - 45 produits repris de la page Facebook Makerade Destockage (noms, formats, prix FCFA des publications, photos) via `RealCatalogSeeder` (données dans `database/seeders/real-catalog/`), relançable sans doublon.
 - 17 vraies marques (texte coloré, pas de logos) ; marques et produits de démo retirés (masqués s'ils ont des commandes).
 - Stock initial 50 à ajuster ; 5 produits sans photo omis ; photos parfois 300 px. Seuil de livraison offerte ("49 FCFA") à corriger dans les réglages.
+
+## Livraison en FCFA (commit `b93776c`, déployé le 2026-12-15)
+- Défauts : livraison offerte dès 25 000 FCFA (avant 49), frais 1 500 FCFA (avant 4,99). Modifiables dans Réglages > Livraison et retours ; rien n'était enregistré en base.
