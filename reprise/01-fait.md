@@ -291,3 +291,8 @@ Inspiration : analyse de jumia.ci (web et mobile), mécaniques seulement (pas de
 - Suivi (/track-order) : formulaire OK (champs 16 px, erreurs visibles, commande inconnue = message rouge). Corrigé : après une recherche réussie, les 5 étapes débordaient (page à 560 px) car la règle `repeat(var(--n))` de promo.css annulait la disposition verticale mobile ; `.steps` en colonne ≤ 720 px (motion.css).
 - Favoris : vide (bouton 44 px), remplis (2 colonnes, produit épuisé « Indisponible », cœur à zone tactile 44 px, retrait immédiat) : rien à corriger.
 - Non vérifié : vrai téléphone, commande annulée sur la page de suivi.
+
+## Audit mobile des marques et des catégories (commit `92e5cd4`, déployé le 2026-12-15)
+- Marques (/brands) : grille passée de 1 à 2 colonnes sur mobile (cartes 166 px, logos 72 px, sans débordement) ; « 1 produit » au singulier. Les marques mènent à /shop?q=<nom> (pas de page dédiée par marque).
+- Catégories (/shop?cat=…) : le titre et le fil d'Ariane affichent le nom de la catégorie (au lieu de « Tous les produits », uniquement sur /shop) ; la catégorie active est ramenée au centre de la bande de filtres défilante (`motion.js`). 288 tests OK.
+- Non vérifié : vrai téléphone.
