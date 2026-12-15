@@ -204,3 +204,9 @@ Inspiration : analyse de jumia.ci (web et mobile), mécaniques seulement (pas de
 - Cartes produit : hauteurs égales par rangée, boutons d'action alignés en bas ; tablette (721–1024 px) : 4 produits par ligne (grilles et carrousels).
 - Vérifié en simulation (375, 412, 768 px), jamais sur un vrai appareil ; 900–1024 px non mesuré.
 - Déployé sur le serveur (HEAD `1f06b31`, accueil en 200) ; rendu en ligne non vérifié visuellement (Ctrl+F5 conseillé : feuilles de style en cache).
+
+## Mobile : notification de commande, popup, bons plans, assistant (commits `d14da7b`, `adda2f3`, `1f26ec9`, déployés le 2026-12-15)
+- Notification « Commandé à… » compactée (≈197×55 px, à gauche, sans recouvrir le bouton de l'assistant) ; popup newsletter compacté (marges, icône, titre, champs 42 px, boutons empilés). Le vrai popup avec sélecteur d'indicatif n'a pas été testé (maquette seulement).
+- Bons plans (bloc thématique) : une seule ligne alignée (tuiles 150×64 px), défilement horizontal manuel ou automatique aller-retour (gauche-droite puis retour), pause au toucher/survol, désactivé si « réduire les animations » ou onglet masqué ; réglage admin « Défilement automatique des tuiles » (`season_autoscroll`, défaut actif). Aucun mouvement vertical.
+- Assistant : le clic sur le micro demande d'abord l'autorisation (getUserMedia) puis lance la dictée ; AUCUN message d'erreur affiché si refus (demande explicite de l'utilisateur) ; chat mobile réduit en feuille (≈52 px du site visibles en haut, coins arrondis, fond assombri, suggestions limitées à 26 % de la hauteur).
+- Non vérifié : micro et autorisation sur un vrai téléphone (le navigateur intégré les bloque) ; si le micro est déjà bloqué dans les réglages du site, il reste muet sans explication ; tests PHP non relancés (JS/CSS seulement, hors schéma des réglages).

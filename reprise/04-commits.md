@@ -2,6 +2,10 @@
 
 | Commit | Date | Message |
 | --- | --- | --- |
+| `1f26ec9` | 2026-12-15 | Assistant : autorisation du micro au clic sans message d'erreur, fenêtre mobile réduite |
+| `adda2f3` | 2026-12-15 | Bons plans : une ligne alignée, défilement manuel ou automatique aller-retour (réglable) |
+| `d14da7b` | 2026-12-15 | Mobile : notification de commande, popup newsletter compactés, bons plans en grille fixe |
+| `57f7378` | 2026-12-15 | Reprise : déploiement des slides mobile/tablette |
 | `1f06b31` | 2026-12-15 | Reprise : commits récents |
 | `2da5fa7` | 2026-12-15 | Reprise : slides mobile/tablette, cartes alignées |
 | `719844c` | 2026-12-15 | Accueil mobile/tablette : slides texte sur image, balise h2 corrigée, cartes alignées, 4 produits par ligne |
