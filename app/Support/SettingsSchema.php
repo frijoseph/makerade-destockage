@@ -163,6 +163,7 @@ class SettingsSchema
                     'season_enabled' => ['type' => 'boolean', 'label' => 'Afficher le bloc thématique (saison, fête, opération)', 'default' => true],
                     'season_title' => ['type' => 'text', 'label' => 'Titre du bloc thématique', 'default' => 'Les bons plans du moment'],
                     'season_bg' => ['type' => 'color', 'label' => 'Couleur de fond du bloc thématique', 'default' => '#e7f6ea'],
+                    'season_autoscroll' => ['type' => 'boolean', 'label' => 'Défilement automatique des tuiles (gauche-droite puis retour)', 'default' => true],
                     'season_tiles' => ['type' => 'list', 'label' => 'Tuiles du bloc thématique', 'default' => [
                         ['label' => 'Ventes flash', 'url' => '/best-deals', 'image' => '', 'bg' => '#15833b'],
                         ['label' => 'Nouveautés', 'url' => '/new-arrivals', 'image' => '', 'bg' => '#e8452c'],

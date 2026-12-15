@@ -298,8 +298,8 @@ html { -webkit-tap-highlight-color: transparent; }
   .sale img { width: 34px; height: 34px; border-radius: 6px; }
   .sale small { font-size: 10px; margin-top: 0; }
   .sale button { top: 2px; right: 6px; font-size: 12px; }
-  .season-row { display: grid; grid-template-columns: repeat(2, 1fr); overflow: visible; scroll-snap-type: none; gap: 10px; }
-  .season-tile { flex: none; flex-direction: row; justify-content: flex-start; gap: 10px; padding: 10px 12px; text-align: left; font-size: 14px; transition: none; }
+  .season-row { display: flex; overflow-x: auto; overflow-y: hidden; overscroll-behavior-x: contain; scroll-snap-type: none; gap: 10px; scrollbar-width: none; touch-action: pan-x pan-y; }
+  .season-tile { flex: 0 0 150px; flex-direction: row; justify-content: flex-start; gap: 10px; padding: 10px 12px; text-align: left; font-size: 14px; transition: none; }
   .season-tile:hover { transform: none; }
   .st-art { width: 44px; height: 44px; flex: none; }
   .st-art .ic { width: 24px; height: 24px; }

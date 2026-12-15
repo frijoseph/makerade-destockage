@@ -250,3 +250,23 @@
   }
 })();
 
+
+/* ---------- défilement automatique aller-retour (gauche-droite, droite-gauche) ---------- */
+(function () {
+  const row = document.querySelector('[data-autoscroll]');
+  if (!row || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  let dir = 1, paused = false, last = 0, resume;
+  const hold = ms => { paused = true; clearTimeout(resume); resume = setTimeout(() => { paused = false; }, ms); };
+  ['touchstart', 'pointerdown', 'wheel', 'mouseenter', 'focusin'].forEach(e => row.addEventListener(e, () => hold(4000), { passive: true }));
+  row.addEventListener('mouseleave', () => hold(1200));
+  const tick = t => {
+    const max = row.scrollWidth - row.clientWidth;
+    if (!paused && max > 4 && !document.hidden) {
+      const dt = Math.min(48, t - last || 16);
+      row.scrollLeft += dir * dt * 0.03;
+      if (row.scrollLeft >= max - 1) { dir = -1; hold(900); } else if (row.scrollLeft <= 0) { dir = 1; hold(900); }
+    }
+    last = t; requestAnimationFrame(tick);
+  };
+  requestAnimationFrame(tick);
+})();

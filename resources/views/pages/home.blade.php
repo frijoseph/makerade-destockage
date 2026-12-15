@@ -113,7 +113,7 @@
 @if ($shop->season_enabled && count($seasonTiles))
 <section class="container fsec season" style="--season-bg: {{ $shop->season_bg }}">
     <h2 class="reveal">{{ $shop->season_title }}</h2>
-    <div class="season-row" data-scroller>
+    <div class="season-row" data-scroller @if ($shop->season_autoscroll) data-autoscroll @endif>
         @foreach ($seasonTiles as $i => $tile)
             <a href="{{ $shop->link($tile['url'] ?? '/shop') }}" class="season-tile reveal" style="--d: {{ $i * 70 }}ms; --tile-bg: {{ $tile['bg'] ?? '#15833b' }}">
                 <span class="st-art">@if ($image = $shop->imageUrl($tile['image'] ?? null))<img src="{{ $image }}" alt="" loading="lazy">@else<x-icon name="gift" :size="34" :stroke="1.6" />@endif</span>
