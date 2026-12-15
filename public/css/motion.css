@@ -382,3 +382,8 @@ html { -webkit-tap-highlight-color: transparent; }
   .brand-card { padding: 12px; gap: 8px; }
   .brand-card .brand { height: 72px; }
 }
+
+/* ---------- newsletter : téléphone en 16 px (pas de zoom automatique sur iPhone) ---------- */
+@media (max-width: 720px) {
+  .newsband .news-form input, .news-form .phone-field input { font-size: 16px; }
+}
