@@ -286,3 +286,8 @@ Inspiration : analyse de jumia.ci (web et mobile), mécaniques seulement (pas de
 - Mesuré à 375 px : grille 2 colonnes (cartes 166 px), aucun débordement, images avec dimensions et en chargement différé, menu de tri 44 px (options 44 px), recherche sans résultat avec bouton 44 px.
 - Corrigé : pastilles de catégories 38 → 44 px ; − / + des cartes 32×30 → 44×38 ; suggestions de recherche 34 → 48 px ; le champ de recherche de l'en-tête garde le mot cherché sur /shop ; « 1 produit trouvé » (accord).
 - Non vérifié : vrai téléphone, clavier mobile avec les suggestions. La pastille flottante « Tentez votre chance » recouvre un coin de carte (réglage des fenêtres promo, laissé tel quel).
+
+## Audit mobile des favoris et du suivi de commande (commit `0e00905`, déployé le 2026-12-15)
+- Suivi (/track-order) : formulaire OK (champs 16 px, erreurs visibles, commande inconnue = message rouge). Corrigé : après une recherche réussie, les 5 étapes débordaient (page à 560 px) car la règle `repeat(var(--n))` de promo.css annulait la disposition verticale mobile ; `.steps` en colonne ≤ 720 px (motion.css).
+- Favoris : vide (bouton 44 px), remplis (2 colonnes, produit épuisé « Indisponible », cœur à zone tactile 44 px, retrait immédiat) : rien à corriger.
+- Non vérifié : vrai téléphone, commande annulée sur la page de suivi.
