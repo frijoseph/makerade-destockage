@@ -291,3 +291,26 @@ html { -webkit-tap-highlight-color: transparent; }
   .pbody h3 { font-size: 12.5px; }
   .btn-add { padding: 0 8px; font-size: 12px; gap: 4px; }
 }
+
+/* ===== Mobile : notification de commande, popup, bons plans plus compacts ===== */
+@media (max-width: 720px) {
+  .sale { left: 10px; right: auto; bottom: 74px; max-width: min(290px, calc(100vw - 92px)); padding: 6px 26px 6px 6px; gap: 8px; font-size: 11.5px; line-height: 1.3; border-radius: 10px; border-left-width: 3px; box-shadow: 0 10px 24px -12px rgba(0,0,0,.35); }
+  .sale img { width: 34px; height: 34px; border-radius: 6px; }
+  .sale small { font-size: 10px; margin-top: 0; }
+  .sale button { top: 2px; right: 6px; font-size: 12px; }
+  .season-row { display: grid; grid-template-columns: repeat(2, 1fr); overflow: visible; scroll-snap-type: none; gap: 10px; }
+  .season-tile { flex: none; flex-direction: row; justify-content: flex-start; gap: 10px; padding: 10px 12px; text-align: left; font-size: 14px; transition: none; }
+  .season-tile:hover { transform: none; }
+  .st-art { width: 44px; height: 44px; flex: none; }
+  .st-art .ic { width: 24px; height: 24px; }
+}
+@media (max-width: 560px) {
+  .mk-promo { width: min(88vw, 380px) !important; padding: 12px 14px 14px !important; }
+  .mk-promo .pp-ic { font-size: 32px; margin: 4px 0 0; }
+  .mk-promo .pp-title { font-size: 1.05rem; margin: 4px 0 4px; padding: 0 22px; }
+  .mk-promo .pp-body, .mk-promo .swal2-html-container { font-size: .84rem; line-height: 1.35; margin: 0 0 6px; }
+  .mk-promo .pp-img { height: 100px; margin-bottom: 8px; }
+  .mk-promo input, .mk-promo select { height: 42px; }
+  .mk-promo .swal2-actions { margin: 8px 0 0; gap: 6px; flex-direction: column; width: 100%; }
+  .mk-promo .swal2-actions button { min-height: 42px; margin: 0; width: 100%; font-size: 15px; padding-top: 0; padding-bottom: 0; }
+}
