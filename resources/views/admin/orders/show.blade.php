@@ -28,7 +28,7 @@
                         <tr>
                             <td>
                                 <div class="thumb">
-                                    @if ($item->product?->image_url)<img src="{{ $item->product->image_url }}" alt="">@else<span class="ph"><x-admin.icon name="box" :size="18" /></span>@endif
+                                    @if ($item->product?->image_url)<img src="{{ $item->product->image_url }}" alt="" width="44" height="44">@else<span class="ph"><x-admin.icon name="box" :size="18" /></span>@endif
                                     <span>
                                         @if ($item->product)<a href="{{ route('admin.products.edit', $item->product) }}" class="strong">{{ $item->product_name }}</a>@else<b>{{ $item->product_name }}</b><small>Produit supprimé</small>@endif
                                     </span>

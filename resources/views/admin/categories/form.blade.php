@@ -22,7 +22,7 @@
             <label class="field span-2"><span>Description <em>(facultatif)</em></span><textarea name="description" rows="3">{{ old('description', $category->description) }}</textarea></label>
             <div class="field span-2"><span>Image (accueil et menu)</span>
                 <div class="image-field">
-                    <span class="image-thumb" id="catImg">@if ($url = \App\Models\Setting::imageUrl($category->image))<img src="{{ $url }}" alt="">@else<x-admin.icon name="image" :size="22" />@endif</span>
+                    <span class="image-thumb" id="catImg">@if ($url = \App\Models\Setting::imageUrl($category->image))<img src="{{ $url }}" alt="" width="64" height="64">@else<x-admin.icon name="image" :size="22" />@endif</span>
                     <input type="file" name="image_file" accept="image/*" data-image-input="#catImg" aria-label="Image de la catégorie">
                     @if ($category->image)<label class="check"><input type="checkbox" name="remove_image" value="1"> Retirer</label>@endif
                 </div>

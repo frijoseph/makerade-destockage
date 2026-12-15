@@ -33,7 +33,7 @@
             <label class="field"><span>Lien au clic <em>(facultatif)</em></span><input type="text" name="url" value="{{ old('url', $brand->url) }}" maxlength="255" placeholder="/shop?brand=… ou https://…" @error('url') aria-invalid="true" @enderror><small>Par défaut : recherche des produits de la marque.</small></label>
             <div class="field span-2"><span>Logo <em>(image, facultatif)</em></span>
                 <div class="image-field">
-                    <span class="image-thumb" id="brandLogo">@if ($url = \App\Models\Setting::imageUrl($brand->logo))<img src="{{ $url }}" alt="">@else<x-admin.icon name="image" :size="22" />@endif</span>
+                    <span class="image-thumb" id="brandLogo">@if ($url = \App\Models\Setting::imageUrl($brand->logo))<img src="{{ $url }}" alt="" width="64" height="64">@else<x-admin.icon name="image" :size="22" />@endif</span>
                     <input type="file" name="logo_file" accept="image/*" data-image-input="#brandLogo" aria-label="Logo de la marque">
                     @if ($brand->logo)<label class="check"><input type="checkbox" name="remove_logo" value="1"> Retirer</label>@endif
                 </div>

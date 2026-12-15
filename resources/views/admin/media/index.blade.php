@@ -89,7 +89,7 @@
                         @php $used = $usage[$file->path] ?? 0; @endphp
                         <li class="mm-card" data-file="{{ json_encode(['id' => $file->id, 'name' => $file->name, 'url' => $file->url, 'folder' => $file->media_folder_id, 'used' => $used]) }}">
                             <a href="{{ $file->url }}" target="_blank" rel="noopener" class="mm-thumb" aria-label="Ouvrir {{ $file->name }}">
-                                @if ($file->isImage())<img src="{{ $file->url }}" alt="" loading="lazy">@else<span class="mm-doc"><x-admin.icon name="folder" :size="30" :stroke="1.4" /><b>{{ strtoupper(pathinfo($file->name, PATHINFO_EXTENSION)) }}</b></span>@endif
+                                @if ($file->isImage())<img src="{{ $file->url }}" alt="" width="160" height="120" loading="lazy">@else<span class="mm-doc"><x-admin.icon name="folder" :size="30" :stroke="1.4" /><b>{{ strtoupper(pathinfo($file->name, PATHINFO_EXTENSION)) }}</b></span>@endif
                             </a>
                             <div class="mm-info">
                                 <b title="{{ $file->name }}">{{ $file->name }}</b>

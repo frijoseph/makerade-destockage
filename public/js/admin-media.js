@@ -49,7 +49,7 @@
           f.folders.map(x => `<button type="button" data-f="${x.id}" class="${String(state.folder) === String(x.id) ? 'is-active' : ''}"><span>${esc(x.name)}</span><em>${x.count}</em></button>`).join('');
       }
       $('[data-pick-grid]', el).innerHTML = state.files.map(file =>
-        `<li data-id="${file.id}" class="${chosen.has(file.id) ? 'is-picked' : ''}" title="${esc(file.name)}">${file.image ? `<img src="${esc(file.url)}" alt="" loading="lazy">` : `<b style="display:grid;place-items:center;height:100%">${esc(file.name.split('.').pop().toUpperCase())}</b>`}<span>${esc(file.name)}</span></li>`).join('')
+        `<li data-id="${file.id}" class="${chosen.has(file.id) ? 'is-picked' : ''}" title="${esc(file.name)}">${file.image ? `<img src="${esc(file.url)}" alt="" width="120" height="120" loading="lazy">` : `<b style="display:grid;place-items:center;height:100%">${esc(file.name.split('.').pop().toUpperCase())}</b>`}<span>${esc(file.name)}</span></li>`).join('')
         || '<li style="grid-column:1/-1;aspect-ratio:auto;border:0;background:none;cursor:default;padding:20px;text-align:center" class="muted">Aucun fichier dans ce dossier.</li>';
       $('[data-pick-more]', el).hidden = !state.next;
       $('[data-pick-hint]', el).textContent = chosen.size ? `${chosen.size} sélectionné(s)` : (multiple ? 'Cliquez sur plusieurs images pour les sélectionner.' : 'Cliquez sur une image pour la choisir.');
@@ -90,7 +90,7 @@
       const files = await pick({ multiple: false, title: 'Photo principale' });
       if (!files) return;
       idInput.value = files[0].id;
-      preview.innerHTML = `<img src="${esc(files[0].url)}" alt="">`;
+      preview.innerHTML = `<img src="${esc(files[0].url)}" alt="" width="400" height="400">`;
       const upload = $('input[name="image"]'); if (upload) upload.value = '';
       UI().toast('Photo choisie : elle sera appliquée à l’enregistrement.');
     });
@@ -100,7 +100,7 @@
   if (galleryBtn) {
     const box = $('[data-media-gallery-picked]'), picked = new Map();
     const render = () => {
-      box.innerHTML = [...picked.values()].map(f => `<li><img src="${esc(f.url)}" alt=""><input type="hidden" name="gallery_media_ids[]" value="${f.id}"><button type="button" data-unpick="${f.id}" aria-label="Retirer">×</button></li>`).join('');
+      box.innerHTML = [...picked.values()].map(f => `<li><img src="${esc(f.url)}" alt="" width="104" height="104"><input type="hidden" name="gallery_media_ids[]" value="${f.id}"><button type="button" data-unpick="${f.id}" aria-label="Retirer">×</button></li>`).join('');
     };
     galleryBtn.addEventListener('click', async () => {
       const files = await pick({ multiple: true, title: 'Photos secondaires' });

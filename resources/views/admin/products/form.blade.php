@@ -129,7 +129,7 @@
             <header class="card-head"><h2>Photo</h2></header>
             <div class="preview" id="imgPreview">
                 @if ($product->image_url)
-                    <img src="{{ $product->image_url }}" alt="">
+                    <img src="{{ $product->image_url }}" alt="" width="400" height="400">
                 @elseif ($product->exists)
                     <x-product-art :kind="$product->kind" :c1="$product->c1" :c2="$product->c2" :label="$product->name" />
                 @else
@@ -154,7 +154,7 @@
                 <ul class="gallery-admin">
                     @foreach ($product->images as $image)
                         <li>
-                            <img src="{{ $image->url }}" alt="">
+                            <img src="{{ $image->url }}" alt="" width="104" height="104">
                             <label class="check"><input type="radio" name="promote_image" value="{{ $image->id }}"> Photo principale</label>
                             <label class="check"><input type="checkbox" name="remove_gallery[]" value="{{ $image->id }}"> Supprimer</label>
                         </li>

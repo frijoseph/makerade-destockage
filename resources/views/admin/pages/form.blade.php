@@ -65,7 +65,7 @@
                     <label class="field"><span>Rubrique</span><input type="text" name="tag" value="{{ old('tag', $page->tag) }}" maxlength="60" placeholder="Entretien, Soins…"></label>
                 @endif
                 <div class="preview" id="coverPreview" style="aspect-ratio: 16/9">
-                    @if ($page->cover)<img src="{{ \App\Models\Setting::imageUrl($page->cover) }}" alt="">@else<span class="ph"><x-admin.icon name="image" :size="30" :stroke="1.4" /><br>Image de couverture</span>@endif
+                    @if ($page->cover)<img src="{{ \App\Models\Setting::imageUrl($page->cover) }}" alt="" width="400" height="400">@else<span class="ph"><x-admin.icon name="image" :size="30" :stroke="1.4" /><br>Image de couverture</span>@endif
                 </div>
                 <input type="file" name="cover_file" accept="image/*" data-image-input="#coverPreview" aria-label="Image de couverture">
                 @if ($page->cover)<label class="check"><input type="checkbox" name="remove_cover" value="1"> Retirer l’image</label>@endif

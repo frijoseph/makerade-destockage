@@ -114,7 +114,7 @@
                 </div>
                 <div data-kind-only="promo newsletter">
                     <div class="preview" id="popImg" style="aspect-ratio: 16/9">
-                        @if ($popup->image)<img src="{{ \App\Models\Setting::imageUrl($popup->image) }}" alt="">@else<span class="ph"><x-admin.icon name="image" :size="28" :stroke="1.4" /><br>Image d’en-tête (facultatif)</span>@endif
+                        @if ($popup->image)<img src="{{ \App\Models\Setting::imageUrl($popup->image) }}" alt="" width="400" height="400">@else<span class="ph"><x-admin.icon name="image" :size="28" :stroke="1.4" /><br>Image d’en-tête (facultatif)</span>@endif
                     </div>
                     <input type="file" name="image_file" accept="image/*" data-image-input="#popImg" aria-label="Image du popup" style="margin-top: 10px">
                     @if ($popup->image)<label class="check" style="margin-top: 8px"><input type="checkbox" name="remove_image" value="1"> Retirer l’image</label>@endif
