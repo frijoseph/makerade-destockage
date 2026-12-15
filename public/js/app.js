@@ -353,7 +353,10 @@
   }
 
   /* ---------- forms ---------- */
-  const valid = f => { let ok = true; $$('[required]', f).forEach(i => { const bad = i.type === 'checkbox' ? !i.checked : (!i.value.trim() || (i.type === 'email' && !/^\S+@\S+\.\S+$/.test(i.value))); i.classList.toggle('invalid', bad); if (bad) ok = false; }); return ok; };
+  const valid = f => { let ok = true; $$('[required]', f).forEach(i => { const bad = i.type === 'checkbox' ? !i.checked : (!i.value.trim() || (i.type === 'email' && !/^\S+@\S+\.\S+$/.test(i.value))); i.classList.toggle('invalid', bad); if (bad) ok = false; });
+    // le premier champ à corriger est amené à l'écran et reçoit le curseur
+    if (!ok) { const first = f.querySelector('.invalid'); if (first && first.offsetParent !== null) { first.scrollIntoView({ block: 'center', behavior: 'smooth' }); try { first.focus({ preventScroll: true }); } catch (e) {} } }
+    return ok; };
   $$('form[data-validate]').forEach(f => f.addEventListener('submit', e => { if (!valid(f)) { e.preventDefault(); toast('Merci de compléter les champs en rouge.', null, 'error'); } }));
   $$('[data-toggle-pass]').forEach(b => b.addEventListener('click', () => { const i = b.parentElement.querySelector('input'); i.type = i.type === 'password' ? 'text' : 'password'; b.classList.toggle('on', i.type === 'text'); }));
   $$('[data-confirm-logout]').forEach(f => f.addEventListener('submit', async e => { if (f.dataset.ok) return; e.preventDefault(); if (await MKUI.confirm({ title: 'Se déconnecter ?', text: 'Vous pourrez vous reconnecter à tout moment.', confirmText: 'Me déconnecter' })) { f.dataset.ok = '1'; f.submit(); } }));
