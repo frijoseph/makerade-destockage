@@ -314,3 +314,8 @@ html { -webkit-tap-highlight-color: transparent; }
   .mk-promo .swal2-actions { margin: 8px 0 0; gap: 6px; flex-direction: column; width: 100%; }
   .mk-promo .swal2-actions button { min-height: 42px; margin: 0; width: 100%; font-size: 15px; padding-top: 0; padding-bottom: 0; }
 }
+
+/* ---------- blog et « Nos sites » : mobile ---------- */
+.post .link-all { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; }
+.site-img { position: relative; }
+.site-img img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; padding: 10px; }
