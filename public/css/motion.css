@@ -336,3 +336,7 @@ html { -webkit-tap-highlight-color: transparent; }
   .acc-logout-bottom { display: block; margin-top: 28px; padding-top: 18px; border-top: 1px solid var(--line); }
   .acc-logout-bottom .btn { width: 100%; justify-content: center; min-height: 46px; }
 }
+
+/* ---------- panier : « Retirer » assez contrasté (≥ 4,5:1 sur blanc) ---------- */
+.citem .rm { color: #6b7570; }
+.citem .rm:hover { color: #e0364b; }

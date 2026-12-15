@@ -327,6 +327,14 @@
     if (!valid(coForm)) return toast('Merci de compléter les champs en rouge.', null, 'error');
     const items = cartItems();
     if (!Object.keys(items).length) return toast('Votre panier est vide.', null, 'error');
+    // stock insuffisant : on le dit tout de suite, avec un bouton pour ajuster le panier
+    const short = Object.entries(items).filter(([k, q]) => CATALOG[k] && typeof CATALOG[k].stock === 'number' && q > CATALOG[k].stock);
+    if (short.length) {
+      const lines = short.map(([k, q]) => CATALOG[k].stock > 0 ? `${esc(CATALOG[k].name)} : ${CATALOG[k].stock} disponible(s)` : `${esc(CATALOG[k].name)} : épuisé`).join('<br>');
+      const fix = await MKUI.confirm({ title: 'Stock insuffisant', icon: 'warning', confirmText: 'Ajuster mon panier', cancelText: 'Plus tard', html: `<p>Certains articles ne sont plus disponibles en quantité suffisante :</p><p><b>${lines}</b></p>` });
+      if (fix) { short.forEach(([k]) => { if (CATALOG[k].stock > 0) store.cart[k] = CATALOG[k].stock; else delete store.cart[k]; }); store.sync(); renderCart(); renderTotals(); queuePreview(); toast('Panier ajusté.'); }
+      return;
+    }
     const t = totals(), pay = coForm.querySelector('[name=payment_method]:checked')?.closest('label')?.textContent.trim() || '';
     const ok = await MKUI.confirm({
       title: 'Confirmer votre commande ?', icon: 'question', confirmText: 'Oui, je commande', cancelText: 'Vérifier',
@@ -340,7 +348,9 @@
       store.cart = {}; save('mk_coupon', ''); store.sync();
       location.href = data.redirect;
     } catch (err) {
-      showError(coErr, err.message); toast(err.message, null, 'error'); submit.disabled = false; submit.textContent = label;
+      showError(coErr, err.message); submit.disabled = false; submit.textContent = label;
+      coErr.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      if (window.Swal) Swal.fire({ icon: 'error', title: 'Commande non enregistrée', text: err.message, confirmButtonText: 'Compris', buttonsStyling: false, customClass: { popup: 'mk-swal', confirmButton: 'mk-btn mk-btn-primary' } }); else toast(err.message, null, 'error');
     }
   });
 

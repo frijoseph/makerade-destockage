@@ -26,7 +26,7 @@ ul,ol{padding:0;list-style:none}
 
 /* progress + page transitions */
 .progress{position:fixed;inset:0 auto auto 0;height:3px;width:0;background:linear-gradient(90deg,var(--g-2),var(--yellow));z-index:200;transition:width .1s}
-.page{animation:pageIn .6s var(--ease) both}
+.page{animation:pageIn .6s var(--ease) backwards}
 .page.leaving{opacity:0;transform:translateY(8px);transition:.25s ease}
 @keyframes pageIn{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
 
