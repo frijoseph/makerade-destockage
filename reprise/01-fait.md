@@ -249,3 +249,9 @@ Inspiration : analyse de jumia.ci (web et mobile), mécaniques seulement (pas de
 - Corrigé : « Lire la suite » 21 → 44 px (`.post .link-all`) ; images de « Nos sites » rognées (logo carré coupé) → `object-fit: contain` + marge, image en absolu dans la case 16/10 (fin de `motion.css`).
 - Démo locale (2 sites) créée puis restaurée ; 284 tests OK.
 - Non vérifié : articles avec photo de couverture (aucune en local), vrai téléphone.
+
+## Audit mobile des pages légales et du contact (commit `59f314e`, déployé le 2026-12-15)
+- Pages `/page/{about,returns,shipping,terms,privacy}` à 375 px : aucun débordement, un seul h1, texte 16 px / interligne 27 px, ni tableau ni formulaire : rien à corriger.
+- Contact : déjà bon (champs 46-50 px, bouton 50 px, autocomplete, champ piège invisible) ; envoi vide → nom/téléphone/message en rouge, envoi complet → « Message envoyé… » (mail en log local, un message de test reste dans l'admin local).
+- Corrigé : champs à 13 px (zoom iOS) → 16 px ; liens tél/e-mail 20 → 44 px ; `valid()` de `app.js` met le premier champ invalide au point et à l'écran (vaut aussi pour la newsletter et autres formulaires validés). 284 tests OK.
+- Non vérifié : clavier mobile réel, vrai téléphone, détail du sélecteur d'indicatif.
