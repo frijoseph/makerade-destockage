@@ -197,10 +197,10 @@ Inspiration : analyse de jumia.ci (web et mobile), mécaniques seulement (pas de
 - Par slide : étiquette, texte avant le prix, prix (pastille), fond personnalisé (hex), couleur du texte, animation propre. Globaux : durée (5 s), transition (glissement/fondu/zoom), animation par défaut ; barre de progression calée sur la durée.
 - Vérifié à 1280 px sur une slide de test (restaurée) ; non vérifié : 375 px, vrai téléphone, animation en continu. Les slides existantes n'ont pas encore d'étiquette ni de prix : à remplir dans l'admin.
 
-## Slides mobile/tablette : texte sur l'image (commits `1967326` déployé, `719844c` poussé, PAS encore déployé)
+## Slides mobile/tablette : texte sur l'image (commits `1967326` et `719844c`, déployés le 2026-12-15)
 - Mobile et tablette (≤ 1024 px) : l'image remplit le cadre de la slide et le texte est posé dessus (dégradé sombre, texte blanc), sans agrandir la slide : format d'origine 16/10 (258 px à 412 px de large). Mobile : paragraphe et atouts masqués, sur-titre masqué si une étiquette est présente ; tablette : paragraphe masqué si un prix est présent.
 - Bug corrigé : la balise des titres des slides 2 et 3 était rendue avec des guillemets échappés (`class="&quot;fh-h&quot;"`), donc sans style ; règles `promo.css` (!important, bandeau 250 px) retirées. Cadre du héros en `overflow:hidden` ≤ 1024 px (la transition en glissement faisait déborder la page à 401 px).
 - Caractères accentués réparés dans `promo.js` et `motion.css` (double encodage UTF-8 causé par des ajouts via PowerShell). Leçon : ne pas ajouter de fichiers texte avec `Get-Content -Raw` + `Add-Content` sous PowerShell 5.1.
 - Cartes produit : hauteurs égales par rangée, boutons d'action alignés en bas ; tablette (721–1024 px) : 4 produits par ligne (grilles et carrousels).
 - Vérifié en simulation (375, 412, 768 px), jamais sur un vrai appareil ; 900–1024 px non mesuré.
-- À faire : déployer `719844c` (le jeton de session cPanel avait expiré ; il faut l'URL du terminal de la nouvelle session ou lancer la commande de déploiement à la main).
+- Déployé sur le serveur (HEAD `1f06b31`, accueil en 200) ; rendu en ligne non vérifié visuellement (Ctrl+F5 conseillé : feuilles de style en cache).

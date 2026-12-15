@@ -61,4 +61,3 @@
 - Revoir le rendu desktop de l'admin après les règles communes mobiles, et tester sur un vrai téléphone.
 - Auditer la page de connexion admin (déconnecté) et les groupes de Paramètres non mesurés.
 - Ajouter width/height aux images restantes de l'admin.
-- Déployer le commit `719844c` (slides texte sur image, cartes alignées, tablette 4 par ligne) : en attente d'une session cPanel valide.
