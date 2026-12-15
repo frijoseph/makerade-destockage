@@ -159,7 +159,9 @@
   const render = p => (p.kind === 'wheel' ? showWheel : p.kind === 'newsletter' ? showNewsletter : showPromo)(p);
   let shown = false;
   const fire = p => {
-    if (shown || busy() || !allowed(p)) return;
+    if (shown || !allowed(p)) return;
+    // jamais par-dessus l'assistant (commande en cours) : on réessaie plus tard
+    if (busy() || document.querySelector('.ai-root.is-open')) { setTimeout(() => fire(p), 5000); return; }
     shown = true; mark(p); track(p, 'impression'); render(p);
   };
 

@@ -107,7 +107,7 @@
   function refreshChips() {
     let list = [];
     if (flow) list = flow.chips || [];
-    else if (!state.messages.length) list = (cfg.suggestions || []).map(t => ({ t }));
+    else if (!state.messages.length) list = (cfg.order && cartCount() > 0 ? [{ t: `${cfg.order.cta} (${cartCount()})`, act: 'order', primary: true }] : []).concat((cfg.suggestions || []).map(t => ({ t })));
     else if (cfg.order && cartCount() > 0) list = [{ t: `${cfg.order.cta} (${cartCount()})`, act: 'order', primary: true }];
     chips.innerHTML = '';
     list.forEach(c => {
@@ -362,8 +362,9 @@
     if (!text || busy) return;
     busy = true; sendBtn.disabled = true; chips.hidden = true;
     const maskable = flow && ['phone', 'address', 'email'].includes(flow.step);
-    state.messages.push({ r: 'u', t: maskable ? '••••••' : text }); save();
-    bubble('u', maskable ? '••••••' : text);
+    const HIDDEN = { phone: 'Numéro de téléphone saisi', address: 'Adresse de livraison saisie', email: 'Adresse e-mail saisie' };
+    state.messages.push({ r: 'u', t: maskable ? HIDDEN[flow.step] : text }); save();
+    bubble('u', text); // le client voit ce qu'il a saisi ; seule la copie conservée sur l'appareil est masquée
     if (cfg.order) {
       const low = norm(text), asks = /\?\s*$/.test(text.trim());
       // la commande guidée prend la main ; quoi qu'il arrive, l'assistant ne reste jamais bloqué
