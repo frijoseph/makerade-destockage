@@ -2,6 +2,7 @@
 
 | Commit | Date | Message |
 | --- | --- | --- |
+| `863a0eb` | 2026-12-15 | Assistant : plus de « •••• » dans la commande, popup jamais sur le chat, bouton Commander dès l'ouverture |
 | `432b577` | 2026-12-15 | Assistant : commande guidée (confirmation qui ne se bloque plus, « Autre ville ») |
 | `1f26ec9` | 2026-12-15 | Assistant : autorisation du micro au clic sans message d'erreur, fenêtre mobile réduite |
 | `adda2f3` | 2026-12-15 | Bons plans : une ligne alignée, défilement manuel ou automatique aller-retour (réglable) |
