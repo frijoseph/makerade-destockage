@@ -2,6 +2,7 @@
 
 | Commit | Date | Message |
 | --- | --- | --- |
+| `b7f5d3e` | 2026-12-15 | Accueil mobile : numéro de la ligne Commande par appel bien formaté (réglage saisi avec espaces) |
 | `92e5cd4` | 2026-12-15 | Marques et catégories mobile : marques sur 2 colonnes, titre de catégorie, filtre actif visible |
 | `0e00905` | 2026-12-15 | Suivi de commande mobile : étapes à la verticale sans débordement |
 | `b913db6` | 2026-12-15 | Boutique et recherche mobile : filtres et quantités 44 px, suggestions 48 px, recherche conservée dans le champ, accord du compteur |

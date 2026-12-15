@@ -296,3 +296,9 @@ Inspiration : analyse de jumia.ci (web et mobile), mécaniques seulement (pas de
 - Marques (/brands) : grille passée de 1 à 2 colonnes sur mobile (cartes 166 px, logos 72 px, sans débordement) ; « 1 produit » au singulier. Les marques mènent à /shop?q=<nom> (pas de page dédiée par marque).
 - Catégories (/shop?cat=…) : le titre et le fil d'Ariane affichent le nom de la catégorie (au lieu de « Tous les produits », uniquement sur /shop) ; la catégorie active est ramenée au centre de la bande de filtres défilante (`motion.js`). 288 tests OK.
 - Non vérifié : vrai téléphone.
+
+## Audit mobile de l'accueil et des bannières (commit `b7f5d3e`, déployé le 2026-12-15)
+- Mesuré à 375, 320 et 768 px : bannière (3 diapositives : étiquette, titre, bouton 339×44, badge de remise ; points 9 px à zone tactile 44 px), toutes les sections sans débordement, décalage de mise en page (CLS) 0,007.
+- Corrigé : `Phone::format` ramène d'abord le numéro à ses chiffres (un contact saisi avec espaces dans les réglages s'affichait « +225 0 7 00 0 0 00 0 0 ») ; test unitaire `PhoneFormatTest`. En production, la ligne « Commande par appel » affiche bien « +225 07 00 00 00 00 ».
+- 23 images sans width/height dans la page d'accueil : laissées (tailles fixées en CSS, CLS quasi nul). 289 tests OK.
+- Non vérifié : vrai téléphone, accueil ≥ 1 280 px.
