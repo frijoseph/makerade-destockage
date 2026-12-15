@@ -2,6 +2,7 @@
 
 | Commit | Date | Message |
 | --- | --- | --- |
+| `e4a2697` | 2026-12-15 | Compte mobile : déconnexion en bas de page, lien mot de passe oublié 44 px, /account/login redirigé, intended admin ignoré |
 | `59f314e` | 2026-12-15 | Contact mobile : champs 16 px, liens 44 px, focus sur le premier champ invalide |
 | `985c611` | 2026-12-15 | Blog et Nos sites : Lire la suite à 44 px, images de sites non rognées |
 | `ae50f84` | 2026-12-15 | Admin : dimensions des images (commande, produit, pages, popups, marques, catégories, médiathèque) |

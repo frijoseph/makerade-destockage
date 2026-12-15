@@ -255,3 +255,10 @@ Inspiration : analyse de jumia.ci (web et mobile), mécaniques seulement (pas de
 - Contact : déjà bon (champs 46-50 px, bouton 50 px, autocomplete, champ piège invisible) ; envoi vide → nom/téléphone/message en rouge, envoi complet → « Message envoyé… » (mail en log local, un message de test reste dans l'admin local).
 - Corrigé : champs à 13 px (zoom iOS) → 16 px ; liens tél/e-mail 20 → 44 px ; `valid()` de `app.js` met le premier champ invalide au point et à l'écran (vaut aussi pour la newsletter et autres formulaires validés). 284 tests OK.
 - Non vérifié : clavier mobile réel, vrai téléphone, détail du sélecteur d'indicatif.
+
+## Audit mobile du compte et des commandes client (commit `e4a2697`, déployé le 2026-12-15)
+- Mesuré à 375 px avec un compte client de test local : connexion/inscription (champs 16 px, boutons 44-52 px), espace connecté (3 onglets 44 px, champs 16 px avec autocomplete, aucun débordement), carte de commande 343 px (« Voir le détail » et « Reçu » 44 px), détail de commande signé et reçu sans débordement.
+- Déconnexion : bouton déplacé **en bas de page sur mobile** (`.acc-logout-bottom`, pleine largeur, même confirmation SweetAlert, filet de séparation) ; en haut sur ordinateur (`.acc-logout-top`).
+- Corrigé : « Mot de passe oublié ? » 37 → 44 px ; `GET /account/login` et `/account/register` redirigent vers `/account` (RedirectController, compatible avec `route:cache`, `Route::redirect` interdit car il capte aussi le POST) ; `CustomerAuthController::login` ignore une adresse `url.intended` d'administration (un client était renvoyé vers /admin/login et se retrouvait déconnecté).
+- Vérifié en ligne : accueil 200, /account 200, /account/login 302 ; optimize (cache des routes) OK. 284 tests OK.
+- Non vérifié : vrai téléphone, déconnexion complète, tablette 721-1024 px.
