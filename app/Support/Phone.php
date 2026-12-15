@@ -111,7 +111,8 @@ class Phone
             return (string) $e164;
         }
 
-        [$iso, $national] = static::split($e164);
+        // Un numéro saisi avec espaces dans les réglages (« +225 07 00 00 00 00 ») est d'abord ramené à ses chiffres.
+        [$iso, $national] = static::split('+'.preg_replace('/\D+/', '', $e164));
 
         return '+'.static::countries()[$iso]['dial'].' '.trim(chunk_split($national, 2, ' '));
     }
