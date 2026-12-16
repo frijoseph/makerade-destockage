@@ -370,3 +370,7 @@ Inspiration : analyse de jumia.ci (web et mobile), mécaniques seulement (pas de
 - Pages offres « joker » (admin : Marketing > Pages offres) : nom = lien de menu (header, tiroir, menu des catégories), couleurs/motif/effet/ruban, dates + minuteur en jours/h/min/s, offres (packs à prix fixe, prix barré, pastille, photo de panier facultative ; sans photo, panier CSS automatique). Remise calculée côté serveur depuis le contenu du panier (EventOffers). Route /offres/{slug}.
 - Notifications de confiance toujours affichées (messages paramétrables, intervalle), bandeau du haut animé (effet/vitesse), slides activables et planifiables, menu du header simplifié (réglages), seconde photo produit au survol/toucher.
 - Production : migrations event_pages (+ pattern/ribbon) passées ; seeder EventPageSeeder (database/seeders/assets/events = 6 photos de paniers générées avec ChatGPT) a créé la page de test black-friday-test.
+
+
+## Données de démonstration (2026-12-16)
+- php artisan demo:fill remplit clients/commandes (notes [DEMO], stock réel inchangé) et active la section Avis clients (réglages Accueil) ; php artisan demo:clear supprime tout et masque les avis. A lancer demo:clear avant la mise en service réelle.

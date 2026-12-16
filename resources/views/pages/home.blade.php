@@ -231,6 +231,22 @@
 </section>
 @endif
 
+{{-- ===== AVIS CLIENTS ===== --}}
+@if ($shop->testimonials_enabled && count((array) $shop->testimonials))
+<section class="container fsec testi" id="avis">
+    <h2 class="reveal">{{ $shop->text('testimonials_title') }}</h2>
+    <div class="testi-grid">
+        @foreach ((array) $shop->testimonials as $i => $t)
+            <figure class="testi-c reveal" style="--d: {{ $i * 70 }}ms">
+                <div class="testi-s" aria-label="{{ (int) ($t['rating'] ?? 5) }} sur 5">@for ($n = 1; $n <= 5; $n++)<x-icon name="star" :size="16" @class(['off' => $n > (int) ($t['rating'] ?? 5)]) />@endfor</div>
+                <blockquote>{{ $t['text'] ?? '' }}</blockquote>
+                <figcaption><b>{{ $t['name'] ?? '' }}</b>@if (! empty($t['city'])) <span>{{ $t['city'] }}</span>@endif</figcaption>
+            </figure>
+        @endforeach
+    </div>
+</section>
+@endif
+
 {{-- ===== POURQUOI NOUS CHOISIR ===== --}}
 @if (count((array) $shop->why_items))
 <section class="container fsec why">

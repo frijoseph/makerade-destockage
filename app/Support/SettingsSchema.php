@@ -241,6 +241,14 @@ class SettingsSchema
                     'brands_limit' => ['type' => 'number', 'label' => 'Nombre maximum de marques', 'help' => '0 = toutes les marques mises en avant.', 'default' => 0, 'rules' => ['required', 'integer', 'min:0', 'max:100']],
                     'brands_speed' => ['type' => 'number', 'label' => 'Durée d’un défilement complet (secondes)', 'help' => '0 = bandeau fixe, sans défilement.', 'default' => 32, 'rules' => ['required', 'integer', 'min:0', 'max:300']],
                     'brands_link_all' => ['type' => 'boolean', 'label' => 'Afficher le lien « Voir toutes les marques »', 'default' => true],
+                    'testimonials_enabled' => ['type' => 'boolean', 'label' => 'Afficher les avis clients', 'help' => 'À activer uniquement avec de vrais avis de clients.', 'default' => false],
+                    'testimonials_title' => ['type' => 'text', 'label' => 'Titre des avis clients', 'default' => 'Ils nous font confiance'],
+                    'testimonials' => ['type' => 'list', 'label' => 'Avis clients', 'default' => [], 'fields' => [
+                        'name' => ['type' => 'text', 'label' => 'Prénom et initiale'],
+                        'city' => ['type' => 'text', 'label' => 'Ville'],
+                        'rating' => ['type' => 'number', 'label' => 'Note (1 à 5)', 'default' => 5],
+                        'text' => ['type' => 'textarea', 'label' => 'Avis'],
+                    ]],
                     'why_title' => ['type' => 'text', 'label' => 'Titre « Pourquoi nous choisir »', 'default' => 'Pourquoi choisir {shop_name} ?'],
                     'why_items' => ['type' => 'list', 'label' => 'Arguments « Pourquoi nous choisir »', 'default' => [
                         ['icon' => 'grid', 'title' => 'Large choix', 'text' => 'Entretien et bien-être au même endroit'],

@@ -362,3 +362,12 @@ body{background:#fdfdfd;color:var(--ink)}
 .ev-front i{position:absolute;left:0;right:0;top:34%;height:22%;background:repeating-linear-gradient(90deg,#fff 0 9px,#f3ece0 9px 18px);box-shadow:0 2px 0 rgba(0,0,0,.1),0 -2px 0 rgba(0,0,0,.08)}
 .ev-photo{background:color-mix(in srgb,var(--ev-ac) 16%,#fff2e2);aspect-ratio:1/1;overflow:hidden}.ev-photo img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .5s var(--ease,ease)}.ev-card:hover .ev-photo img{transform:scale(1.05)}
 @media (prefers-reduced-motion:reduce){.ev-row img{animation:none!important}}
+
+/* Avis clients */
+.testi{padding-top:30px;padding-bottom:26px}.testi h2{margin-bottom:16px}
+.testi-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.testi-c{margin:0;background:#fff;border:1px solid var(--line,#e6e6e6);border-radius:14px;padding:16px;box-shadow:0 6px 18px rgba(0,0,0,.05)}
+.testi-s{display:flex;gap:2px;color:#f5b82e;margin-bottom:8px}.testi-s .off{color:#ddd}
+.testi-c blockquote{margin:0 0 10px;font-size:.95rem;line-height:1.5}
+.testi-c figcaption span{color:#777;margin-left:6px;font-size:.85rem}
+@media (max-width:760px){.testi-grid{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:82%;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:6px}.testi-c{scroll-snap-align:start}}
