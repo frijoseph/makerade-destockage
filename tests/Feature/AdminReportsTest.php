@@ -137,6 +137,19 @@ class AdminReportsTest extends TestCase
             ->assertViewHas('metrics', fn (array $metrics): bool => $metrics[0]['b'] === 0.0 && $metrics[0]['change'] === null);
     }
 
+    public function test_comparison_has_a_print_ready_pdf_document(): void
+    {
+        Order::factory()->create(['status' => OrderStatus::Confirmed, 'total' => 5000, 'placed_at' => now()->subDays(2)]);
+
+        $this->get(route('admin.reports.compare.pdf', ['period' => '7d', 'auto' => 1]))
+            ->assertOk()
+            ->assertSee('Comparaison de périodes')
+            ->assertSee('Période A')
+            ->assertSee('window.print()', false);
+
+        $this->get(route('admin.reports.compare', ['period' => '7d']))->assertOk()->assertSee(route('admin.reports.compare.pdf', ['period' => '7d', 'auto' => 1]));
+    }
+
     public function test_report_can_be_exported_to_excel(): void
     {
         Order::factory()->create(['status' => OrderStatus::Confirmed, 'total' => 8000, 'placed_at' => now()->subDay()]);

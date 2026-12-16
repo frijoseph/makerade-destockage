@@ -37,6 +37,22 @@ class ReportController extends Controller
      */
     public function compare(Request $request): View
     {
+        return view('admin.reports.compare', $this->comparison($request));
+    }
+
+    /**
+     * Print-ready A4 version of the comparison; the browser's print dialog saves it as a PDF.
+     */
+    public function comparePdf(Request $request): View
+    {
+        return view('documents.report-compare', $this->comparison($request) + ['back' => route('admin.reports.compare', $request->except('auto'))]);
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    private function comparison(Request $request): array
+    {
         $a = $this->report($request);
         $hasB = $request->filled('b_period') || $request->filled('b_from') || $request->filled('b_to');
         $b = $hasB ? SalesReport::fromRequest($request->query('b_period'), $request->query('b_from'), $request->query('b_to')) : $a->previous();
@@ -49,7 +65,7 @@ class ReportController extends Controller
             $metrics[] = ['label' => $label, 'money' => $money, 'a' => (float) $totalsA[$key], 'b' => (float) $totalsB[$key], 'change' => $this->percentChange((float) $totalsA[$key], (float) $totalsB[$key])];
         }
 
-        return view('admin.reports.compare', [
+        return [
             'a' => $a,
             'b' => $b,
             'metrics' => $metrics,
@@ -59,7 +75,7 @@ class ReportController extends Controller
             'products' => $this->mergeRows($a->topProducts(10), $b->topProducts(10), 'name', 'units'),
             'newCustomers' => [$a->newCustomers(), $b->newCustomers()],
             'sameLength' => $a->days() === $b->days(),
-        ]);
+        ];
     }
 
     /**

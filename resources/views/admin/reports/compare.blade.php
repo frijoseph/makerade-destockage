@@ -18,6 +18,7 @@
 @section('subheading', 'A : '.$labelOf($a).'  —  B : '.$labelOf($b))
 
 @section('actions')
+    <a href="{{ route('admin.reports.compare.pdf', request()->query() + ['auto' => 1]) }}" target="_blank" rel="noopener" class="btn"><x-admin.icon name="printer" :size="16" /> <span class="lbl-long">Exporter PDF</span><span class="lbl-short">PDF</span></a>
     <a href="{{ route('admin.reports.index', request()->only(['period', 'from', 'to'])) }}" class="btn"><x-admin.icon name="chev-left" :size="18" /> Rapports</a>
 @endsection
 
