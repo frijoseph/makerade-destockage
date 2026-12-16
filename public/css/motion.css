@@ -408,3 +408,6 @@ html { -webkit-tap-highlight-color: transparent; }
   .fhero .fhero-img.alt{width:66%}
   .fhero .fhero-img.alt>img:first-child{object-fit:cover;object-position:right center}
 }
+
+/* Anti-tremblement : l'en-tête qui rétrécit ne doit pas servir d'ancre de défilement */
+.header, .annbar { overflow-anchor: none; }

@@ -90,7 +90,8 @@
   const header = $('#header'), prog = $('#progress'), top = $('#toTop');
   const onScroll = () => {
     const y = scrollY, h = document.documentElement.scrollHeight - innerHeight;
-    header.classList.toggle('stuck', y > 20);
+    /* hystérésis : sinon le rétrécissement de l'en-tête décale la page, repasse sous le seuil et fait trembler l'écran */
+    if (y > 90) { header.classList.add('stuck'); } else if (y < 8) { header.classList.remove('stuck'); }
     prog.style.width = (h > 0 ? y / h * 100 : 0) + '%';
     top.classList.toggle('show', y > 600);
   };
