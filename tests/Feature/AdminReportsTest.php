@@ -150,6 +150,24 @@ class AdminReportsTest extends TestCase
         $this->get(route('admin.reports.compare', ['period' => '7d']))->assertOk()->assertSee(route('admin.reports.compare.pdf', ['period' => '7d', 'auto' => 1]));
     }
 
+    public function test_comparison_can_be_exported_to_excel(): void
+    {
+        Order::factory()->create(['status' => OrderStatus::Confirmed, 'total' => 5000, 'placed_at' => now()->subDays(2)]);
+        Order::factory()->create(['status' => OrderStatus::Confirmed, 'total' => 2000, 'placed_at' => now()->subDays(10)]);
+
+        $response = $this->get(route('admin.reports.compare.excel', ['period' => '7d']))->assertOk();
+
+        $zip = new \ZipArchive;
+        $this->assertTrue($zip->open($response->baseResponse->getFile()->getPathname()) === true);
+        $this->assertStringContainsString('Résumé', $zip->getFromName('xl/workbook.xml'));
+        $this->assertStringContainsString('Paiements', $zip->getFromName('xl/workbook.xml'));
+        $summary = $zip->getFromName('xl/worksheets/sheet1.xml');
+        $this->assertStringContainsString('<v>5000</v>', $summary);
+        $this->assertStringContainsString('<v>2000</v>', $summary);
+        $this->assertStringContainsString('<v>150</v>', $summary);
+        $zip->close();
+    }
+
     public function test_report_can_be_exported_to_excel(): void
     {
         Order::factory()->create(['status' => OrderStatus::Confirmed, 'total' => 8000, 'placed_at' => now()->subDay()]);

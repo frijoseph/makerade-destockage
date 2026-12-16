@@ -7,6 +7,7 @@ use App\Models\Setting;
 use App\Support\Mail\ReportMailer;
 use App\Support\SalesInsights;
 use App\Support\SalesReport;
+use App\Support\Spreadsheet\ComparisonSpreadsheet;
 use App\Support\Spreadsheet\ReportSpreadsheet;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -46,6 +47,19 @@ class ReportController extends Controller
     public function comparePdf(Request $request): View
     {
         return view('documents.report-compare', $this->comparison($request) + ['back' => route('admin.reports.compare', $request->except('auto'))]);
+    }
+
+    public function compareExcel(Request $request): BinaryFileResponse
+    {
+        $data = $this->comparison($request);
+        $path = ComparisonSpreadsheet::build($data['a'], $data['b'], $data['metrics'], [
+            'Catégories' => $data['categories'],
+            'Paiements' => $data['payments'],
+            'Villes' => $data['cities'],
+            'Produits (quantités)' => $data['products'],
+        ], $data['newCustomers']);
+
+        return response()->download($path, 'comparaison-ventes-'.$data['a']->from->format('Y-m-d').'_vs_'.$data['b']->from->format('Y-m-d').'.xlsx', ['Content-Type' => 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'])->deleteFileAfterSend();
     }
 
     /**
