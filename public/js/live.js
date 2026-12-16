@@ -81,7 +81,12 @@
     if (rm) { delete st.cart[id]; st.sync(); }
   });
   addEventListener('mk:cart', () => { syncCards(); renderMini(); });
-  window.mkAdded = id => { if (document.querySelector('.ai-root.is-open')) return MK().toast(`${CAT[id] ? CAT[id].name : 'Article'} ajouté au panier.`); if (page === 'cart') MK().toast(`${CAT[id] ? CAT[id].name : 'Article'} ajouté au panier.`); else setTimeout(open, 350); };
+  // Le panier ne s'ouvre jamais tout seul : une confirmation discrète propose de l'ouvrir (lien « Voir le panier »).
+  window.mkAdded = id => { const name = CAT[id] ? CAT[id].name : 'Article'; MK().toast(`${name} ajouté au panier.`, page === 'cart' || document.querySelector('.ai-root.is-open') ? null : ['Voir le panier', B + '/cart']); };
+  document.addEventListener('click', e => {
+    const link = e.target.closest('.mk-toast a[href$="/cart"]'); if (!link || page === 'cart') return;
+    e.preventDefault(); renderMini(); open();
+  });
   // un clic sur l'icône du panier ouvre le panier latéral
   document.addEventListener('click', e => {
     const c = e.target.closest('.act-cart'); if (!c || page === 'cart') return;
