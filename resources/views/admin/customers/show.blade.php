@@ -5,6 +5,7 @@
 @section('heading', $customer->name)
 @section('subheading')Client depuis le {{ $customer->created_at->translatedFormat('j F Y') }}@endsection
 @section('actions')
+    <a href="{{ route('admin.orders.create', ['customer' => $customer->id]) }}" class="btn btn-primary"><x-admin.icon name="plus" :size="18" :stroke="2.4" /> Saisir une commande</a>
     <a href="{{ route('admin.customers.index') }}" class="btn"><x-admin.icon name="chev-left" :size="18" /> Clients</a>
 @endsection
 

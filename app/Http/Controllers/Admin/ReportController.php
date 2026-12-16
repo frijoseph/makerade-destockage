@@ -10,6 +10,7 @@ use App\Support\SalesReport;
 use App\Support\Spreadsheet\ReportSpreadsheet;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Str;
 use Illuminate\View\View;
 use Symfony\Component\HttpFoundation\BinaryFileResponse;
@@ -29,6 +30,61 @@ class ReportController extends Controller
     public function pdf(Request $request): View
     {
         return view('documents.report', $this->data($request) + ['back' => route('admin.reports.index', $request->except('auto'))]);
+    }
+
+    /**
+     * Two periods side by side: the one asked for (A) against another one (B), by default the period just before.
+     */
+    public function compare(Request $request): View
+    {
+        $a = $this->report($request);
+        $hasB = $request->filled('b_period') || $request->filled('b_from') || $request->filled('b_to');
+        $b = $hasB ? SalesReport::fromRequest($request->query('b_period'), $request->query('b_from'), $request->query('b_to')) : $a->previous();
+
+        $totalsA = $a->totals();
+        $totalsB = $b->totals();
+        $metrics = [];
+
+        foreach (['revenue' => ['Chiffre d’affaires', true], 'orders' => ['Commandes confirmées', false], 'average_basket' => ['Panier moyen', true], 'units' => ['Articles vendus', false]] as $key => [$label, $money]) {
+            $metrics[] = ['label' => $label, 'money' => $money, 'a' => (float) $totalsA[$key], 'b' => (float) $totalsB[$key], 'change' => $this->percentChange((float) $totalsA[$key], (float) $totalsB[$key])];
+        }
+
+        return view('admin.reports.compare', [
+            'a' => $a,
+            'b' => $b,
+            'metrics' => $metrics,
+            'categories' => $this->mergeRows($a->revenueByCategory(), $b->revenueByCategory(), 'name', 'value'),
+            'payments' => $this->mergeRows($a->breakdown('payment_method'), $b->breakdown('payment_method'), 'name', 'value'),
+            'cities' => $this->mergeRows($a->breakdown('shipping_city'), $b->breakdown('shipping_city'), 'name', 'value'),
+            'products' => $this->mergeRows($a->topProducts(10), $b->topProducts(10), 'name', 'units'),
+            'newCustomers' => [$a->newCustomers(), $b->newCustomers()],
+            'sameLength' => $a->days() === $b->days(),
+        ]);
+    }
+
+    /**
+     * Joins two ranked lists on their name: one row per name with its value in A and in B, biggest first.
+     *
+     * @param  Collection<int, array<string, mixed>>  $a
+     * @param  Collection<int, array<string, mixed>>  $b
+     * @return Collection<int, array{name: string, a: float, b: float, change: float|null}>
+     */
+    private function mergeRows(Collection $a, Collection $b, string $nameKey, string $valueKey): Collection
+    {
+        $valuesA = $a->mapWithKeys(fn (array $row): array => [(string) $row[$nameKey] => (float) $row[$valueKey]]);
+        $valuesB = $b->mapWithKeys(fn (array $row): array => [(string) $row[$nameKey] => (float) $row[$valueKey]]);
+
+        return $valuesA->keys()->merge($valuesB->keys())->unique()->map(fn (string $name): array => [
+            'name' => $name,
+            'a' => $valuesA->get($name, 0.0),
+            'b' => $valuesB->get($name, 0.0),
+            'change' => $this->percentChange($valuesA->get($name, 0.0), $valuesB->get($name, 0.0)),
+        ])->sortByDesc(fn (array $row): float => max($row['a'], $row['b']))->values();
+    }
+
+    private function percentChange(float $current, float $reference): ?float
+    {
+        return $reference === 0.0 ? null : round(($current - $reference) / $reference * 100, 1);
     }
 
     /**

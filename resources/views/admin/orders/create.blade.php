@@ -40,14 +40,14 @@
         <section class="card">
             <header class="card-head"><h2>Client et livraison</h2></header>
             <div class="form-grid">
-                <label class="field"><span>Nom complet</span><input type="text" name="customer[name]" value="{{ old('customer.name') }}" required></label>
-                <div class="field"><span>Téléphone</span><x-phone-input name="customer[phone]" country-name="customer[phone_country]" required /><small>Un client existant est retrouvé par son numéro.</small></div>
-                <label class="field"><span>E-mail <em>(facultatif)</em></span><input type="email" name="customer[email]" value="{{ old('customer.email') }}"></label>
+                <label class="field"><span>Nom complet</span><input type="text" name="customer[name]" value="{{ old('customer.name', $customer?->name) }}" required></label>
+                <div class="field"><span>Téléphone</span><x-phone-input name="customer[phone]" country-name="customer[phone_country]" :value="$customer?->phone" required /><small>Un client existant est retrouvé par son numéro.</small></div>
+                <label class="field"><span>E-mail <em>(facultatif)</em></span><input type="email" name="customer[email]" value="{{ old('customer.email', $customer?->email) }}"></label>
                 <label class="field"><span>Ville</span>
-                    <input type="text" name="customer[city]" value="{{ old('customer.city', $shop->default_city) }}" list="cities">
+                    <input type="text" name="customer[city]" value="{{ old('customer.city', $customer?->city ?? $shop->default_city) }}" list="cities">
                     <datalist id="cities">@foreach ($shop->zones() as $zone)<option value="{{ $zone['name'] }}">@endforeach</datalist>
                 </label>
-                <label class="field span-2"><span>Adresse / repère de livraison</span><input type="text" name="customer[address]" value="{{ old('customer.address') }}" placeholder="Quartier, rue, point de repère"></label>
+                <label class="field span-2"><span>Adresse / repère de livraison</span><input type="text" name="customer[address]" value="{{ old('customer.address', $customer?->address) }}" placeholder="Quartier, rue, point de repère"></label>
                 <label class="field span-2"><span>Note interne <em>(facultatif)</em></span><textarea name="notes" rows="3">{{ old('notes') }}</textarea></label>
             </div>
         </section>

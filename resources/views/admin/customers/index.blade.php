@@ -1,9 +1,33 @@
 @extends('admin.layouts.app')
 @php use App\Support\Money; @endphp
 
+@php
+    $crud = [
+        'nameKey' => 'name',
+        'addTitle' => 'Ajouter un client',
+        'editTitle' => 'Client « :name »',
+        'storeUrl' => route('admin.customers.store'),
+        'width' => 560,
+        'defaults' => ['city' => $shop->default_city],
+        'fields' => [
+            ['name' => 'name', 'label' => 'Nom complet', 'type' => 'text', 'required' => true, 'wide' => true],
+            ['name' => 'phone', 'label' => 'Téléphone', 'type' => 'tel', 'required' => true, 'placeholder' => '07 00 00 00 00', 'help' => 'Avec ou sans indicatif ; sert à retrouver le client à chaque commande.'],
+            ['name' => 'email', 'label' => 'E-mail (facultatif)', 'type' => 'email'],
+            ['name' => 'city', 'label' => 'Ville', 'type' => 'text'],
+            ['name' => 'address', 'label' => 'Adresse / repère de livraison', 'type' => 'text', 'wide' => true],
+            ['name' => 'notes', 'label' => 'Note interne (facultatif)', 'type' => 'textarea', 'wide' => true],
+        ],
+    ];
+@endphp
+
 @section('title', 'Clients')
 @section('heading', 'Clients')
-@section('subheading', 'Créés automatiquement à chaque commande, reconnus par leur numéro de téléphone.')
+@section('subheading', 'Créés automatiquement à chaque commande, ou ajoutés ici ; reconnus par leur numéro de téléphone.')
+
+@section('actions')
+    <button type="button" class="btn" data-crud-add><x-admin.icon name="users-plus" :size="18" /> <span class="lbl-long">Ajouter un client</span><span class="lbl-short">Client</span></button>
+    <a href="{{ route('admin.orders.create') }}" class="btn btn-primary"><x-admin.icon name="plus" :size="18" :stroke="2.4" /> <span class="lbl-long">Saisir une commande</span><span class="lbl-short">Commande</span></a>
+@endsection
 
 @section('content')
 <section class="stat-grid">
@@ -13,7 +37,8 @@
     <x-admin.stat tone="blue" icon="star" label="Avec un compte" :value="$stats['accounts']" />
 </section>
 
-<section class="card">
+<section class="card" data-crud>
+    <script type="application/json" data-crud-config>{!! json_encode($crud, JSON_HEX_TAG | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) !!}</script>
     <form method="GET" class="toolbar fold-toolbar" data-filters style="margin-bottom: 18px">
         <label class="search grow">
             <x-admin.icon name="search" :size="18" />

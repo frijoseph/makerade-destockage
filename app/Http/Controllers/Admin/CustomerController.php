@@ -3,8 +3,10 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\StoreCustomerRequest;
 use App\Models\Customer;
 use App\OrderStatus;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
 
@@ -43,6 +45,13 @@ class CustomerController extends Controller
             'customers' => $customers,
             'cities' => Customer::query()->whereNotNull('city')->distinct()->orderBy('city')->pluck('city'),
         ]);
+    }
+
+    public function store(StoreCustomerRequest $request): JsonResponse
+    {
+        $customer = Customer::query()->create($request->validated());
+
+        return response()->json(['message' => "Client « {$customer->name} » ajouté.", 'url' => route('admin.customers.show', $customer)], 201);
     }
 
     public function show(Customer $customer): View

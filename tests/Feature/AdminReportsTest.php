@@ -122,6 +122,21 @@ class AdminReportsTest extends TestCase
             ->assertSee('Meilleurs produits');
     }
 
+    public function test_two_periods_can_be_compared(): void
+    {
+        Order::factory()->create(['status' => OrderStatus::Confirmed, 'total' => 5000, 'placed_at' => now()->subDays(2)]);
+        Order::factory()->create(['status' => OrderStatus::Confirmed, 'total' => 2000, 'placed_at' => now()->subDays(10)]);
+
+        $this->get(route('admin.reports.compare', ['period' => '7d']))
+            ->assertOk()
+            ->assertSee('Comparer deux périodes')
+            ->assertViewHas('metrics', fn (array $metrics): bool => $metrics[0]['a'] === 5000.0 && $metrics[0]['b'] === 2000.0 && $metrics[0]['change'] === 150.0);
+
+        $this->get(route('admin.reports.compare', ['period' => '7d', 'b_period' => 'yesterday']))
+            ->assertOk()
+            ->assertViewHas('metrics', fn (array $metrics): bool => $metrics[0]['b'] === 0.0 && $metrics[0]['change'] === null);
+    }
+
     public function test_report_can_be_exported_to_excel(): void
     {
         Order::factory()->create(['status' => OrderStatus::Confirmed, 'total' => 8000, 'placed_at' => now()->subDay()]);

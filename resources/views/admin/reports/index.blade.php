@@ -15,6 +15,7 @@
 
 @section('actions')
     <x-admin.period-filter :report="$report" :group="$group" :with-group="true" />
+    <a href="{{ route('admin.reports.compare', collect($query)->only(['period', 'from', 'to'])->all()) }}" class="btn"><x-admin.icon name="trend-up" :size="16" /> <span class="lbl-long">Comparer</span><span class="lbl-short">Comparer</span></a>
     <form method="POST" action="{{ route('admin.reports.mail') }}" data-confirm="Le rapport affiché sera envoyé par e-mail aux destinataires configurés (ou à vous)." data-confirm-title="Envoyer le rapport ?" data-confirm-button="Oui, envoyer">
         @csrf
         @foreach (collect($query)->only(['period', 'from', 'to', 'group']) as $name => $value)<input type="hidden" name="{{ $name }}" value="{{ $value }}">@endforeach

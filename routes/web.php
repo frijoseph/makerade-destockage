@@ -108,6 +108,7 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::get('/reports', [Admin\ReportController::class, 'index'])->name('reports.index');
         Route::get('/reports/pdf', [Admin\ReportController::class, 'pdf'])->name('reports.pdf');
         Route::post('/reports/mail', [Admin\ReportController::class, 'mail'])->middleware('throttle:6,1')->name('reports.mail');
+        Route::get('/reports/compare', [Admin\ReportController::class, 'compare'])->name('reports.compare');
         Route::get('/reports/excel', [Admin\ReportController::class, 'excel'])->name('reports.excel');
         Route::get('/reports/export', [Admin\ReportController::class, 'export'])->name('reports.export');
 
@@ -130,6 +131,7 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::resource('brands', Admin\BrandController::class)->except('show');
 
         Route::get('/customers', [Admin\CustomerController::class, 'index'])->name('customers.index');
+        Route::post('/customers', [Admin\CustomerController::class, 'store'])->name('customers.store');
         Route::get('/customers/{customer}', [Admin\CustomerController::class, 'show'])->name('customers.show');
 
         Route::get('/stock', [Admin\StockController::class, 'index'])->name('stock.index');

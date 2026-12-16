@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\StoreOrderRequest;
+use App\Models\Customer;
 use App\Models\Order;
 use App\Models\Product;
 use App\OrderChannel;
@@ -94,9 +95,10 @@ class OrderController extends Controller
         return [$report->from, $report->to];
     }
 
-    public function create(): View
+    public function create(Request $request): View
     {
         return view('admin.orders.create', [
+            'customer' => Customer::query()->find($request->integer('customer')),
             'products' => Product::query()->active()->with(['brand', 'variants'])->orderBy('name')->get(),
         ]);
     }

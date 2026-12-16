@@ -84,6 +84,14 @@ class SalesReport
         return new self(array_key_exists((string) $period, self::PERIODS) && $period !== 'custom' ? (string) $period : '30d');
     }
 
+    /**
+     * The period of the same length just before this one.
+     */
+    public function previous(): self
+    {
+        return new self('custom', $this->previousFrom, $this->previousTo);
+    }
+
     public function label(): string
     {
         if ($this->period === 'custom') {
