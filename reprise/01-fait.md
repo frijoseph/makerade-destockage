@@ -350,3 +350,7 @@ Inspiration : analyse de jumia.ci (web et mobile), mécaniques seulement (pas de
 ## Comparaison de périodes, ajout de client (commit `5c4068f`, déployé le 2026-12-16)
 - Rapports > Comparer : période A contre B (B par défaut = période précédente), écarts en %, catégories, paiements, villes, produits.
 - Clients : bouton « Ajouter un client » (modale, téléphone unique) et « Saisir une commande » ; fiche client : saisie de commande pré-remplie (?customer=).
+
+## Menu et textes d'accueil (commit `dc6c2cf`, déployé le 2026-12-16)
+- fresh.css : espacements du sous-menu resserrés sous 1440 px, lien « Offres spéciales » en flex:none (plus coupé).
+- Paramètres > Page d'accueil : 13 petits textes rendus modifiables (Voir tout, compte à rebours, pastilles de remise, test de propreté, etc.). Prix : slides dans Page d'accueil, cartes dans Produits.
