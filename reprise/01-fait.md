@@ -354,3 +354,6 @@ Inspiration : analyse de jumia.ci (web et mobile), mécaniques seulement (pas de
 ## Menu et textes d'accueil (commit `dc6c2cf`, déployé le 2026-12-16)
 - fresh.css : espacements du sous-menu resserrés sous 1440 px, lien « Offres spéciales » en flex:none (plus coupé).
 - Paramètres > Page d'accueil : 13 petits textes rendus modifiables (Voir tout, compte à rebours, pastilles de remise, test de propreté, etc.). Prix : slides dans Page d'accueil, cartes dans Produits.
+
+## Comparaison : export PDF (commit `c20296c`, déployé le 2026-12-16)
+- Bouton « Exporter PDF » sur Rapports > Comparer : page A4 imprimable (documents/report-compare.blade.php, route reports.compare.pdf), chiffres clés + catégories, paiements, villes, produits.
