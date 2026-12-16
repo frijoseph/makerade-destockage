@@ -2,6 +2,8 @@
 
 | Commit | Date | Message |
 | --- | --- | --- |
+| `d71deda` | 2026-12-16 | Boutique : menu événement en étoile bordeaux clignotante, page événement animée, tiroir mobile simplifié |
+| `bf92bdc` | 2026-12-16 | Produits : photos secondaires de présentation (products:gallery) |
 | `c06ee27` | 2026-12-16 | Démonstration : commandes de démo (demo:fill / demo:clear) et section Avis clients paramétrable |
 | `b6bbd37` | 2026-12-16 | Boutique : pages offres événementielles configurables, notifications de confiance, bandeau animé, slides planifiables, menu simplifié, seconde photo au survol |
 | `ead1c57` | 2026-12-16 | Boutique : le panier ne s'ouvre plus automatiquement après un ajout |
