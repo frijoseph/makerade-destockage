@@ -5,6 +5,7 @@ namespace App\Support;
 use App\OrderStatus;
 use App\PaymentMethod;
 use App\Support\Mail\MailSettings;
+use App\Support\Mail\ReportMailer;
 
 /**
  * Every shop setting editable from the admin: group, field type, label and default value.
@@ -331,6 +332,12 @@ class SettingsSchema
                     'mail_customer_status_subject' => ['type' => 'text', 'label' => 'Objet du suivi', 'help' => 'Valeurs : {order_number}, {status}, {customer_name}, {shop_name}.', 'default' => 'Commande {order_number} : {status}', 'rules' => ['nullable', 'string', 'max:200']],
                     'mail_customer_status_intro' => ['type' => 'textarea', 'label' => 'Texte du suivi', 'default' => 'Bonjour {customer_name}, le statut de votre commande {order_number} a changé : {status}.'],
                     'mail_signature' => ['type' => 'text', 'label' => 'Signature', 'default' => 'À bientôt, l’équipe {shop_name}', 'rules' => ['nullable', 'string', 'max:200']],
+                    'report_mail_enabled' => ['type' => 'boolean', 'label' => 'Rapport des ventes : envoi automatique par e-mail', 'help' => 'Envoie le rapport (chiffres, analyse, fichier Excel joint) sans que vous ayez à y penser.', 'default' => false],
+                    'report_mail_frequency' => ['type' => 'select', 'label' => 'Rapport : fréquence', 'default' => 'weekly', 'options' => ReportMailer::FREQUENCIES],
+                    'report_mail_weekday' => ['show_when' => ['report_mail_frequency' => 'weekly'], 'type' => 'select', 'label' => 'Rapport : jour d’envoi', 'default' => '1', 'options' => ['1' => 'Lundi', '2' => 'Mardi', '3' => 'Mercredi', '4' => 'Jeudi', '5' => 'Vendredi', '6' => 'Samedi', '7' => 'Dimanche']],
+                    'report_mail_time' => ['type' => 'text', 'label' => 'Rapport : heure d’envoi (HH:MM)', 'help' => 'Heure du serveur. Exemple : 07:30.', 'default' => '07:00', 'rules' => ['required', 'regex:/^([01]?\\d|2[0-3]):[0-5]\\d$/']],
+                    'report_mail_recipients' => ['type' => 'textarea', 'label' => 'Rapport : destinataires', 'help' => 'Une ou plusieurs adresses séparées par une virgule ou un retour à la ligne. Vide = adresse qui reçoit les alertes.', 'default' => '', 'rules' => ['nullable', 'string', 'max:1000']],
+                    'report_mail_attach_excel' => ['type' => 'boolean', 'label' => 'Rapport : joindre le fichier Excel', 'default' => true],
                 ],
             ],
             'sites' => [

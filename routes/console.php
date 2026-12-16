@@ -24,6 +24,8 @@ Schedule::call(function (): void {
     }
 })->daily()->name('ai-conversations-retention');
 
+Schedule::command('reports:send')->everyFiveMinutes()->withoutOverlapping()->name('sales-report-mail');
+
 Artisan::command('inspire', function () {
     $this->comment(Inspiring::quote());
 })->purpose('Display an inspiring quote');

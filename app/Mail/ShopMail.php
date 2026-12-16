@@ -6,6 +6,7 @@ use App\Models\Setting;
 use App\Support\ShopSettings;
 use Illuminate\Mail\Mailable;
 use Illuminate\Mail\Mailables\Address;
+use Illuminate\Mail\Mailables\Attachment;
 use Illuminate\Mail\Mailables\Content;
 use Illuminate\Mail\Mailables\Envelope;
 
@@ -18,6 +19,7 @@ class ShopMail extends Mailable
      * @param  list<string>  $paragraphs
      * @param  array{lines: list<array{name: string, quantity: int, total: string}>, totals: list<array{label: string, value: string, strong?: bool}>}|null  $order
      * @param  list<array{label: string, value: string}>  $details
+     * @param  array<string, string>  $attachFiles  path on disk => file name shown in the mail
      */
     public function __construct(
         public string $mailSubject,
@@ -28,6 +30,7 @@ class ShopMail extends Mailable
         public ?string $actionLabel = null,
         public ?string $actionUrl = null,
         public ?string $replyToAddress = null,
+        public array $attachFiles = [],
     ) {}
 
     public function envelope(): Envelope
@@ -36,6 +39,17 @@ class ShopMail extends Mailable
             subject: $this->mailSubject,
             replyTo: $this->replyToAddress ? [new Address($this->replyToAddress)] : [],
         );
+    }
+
+    /**
+     * @return list<Attachment>
+     */
+    public function attachments(): array
+    {
+        return collect($this->attachFiles)
+            ->map(fn (string $name, string $path): Attachment => Attachment::fromPath($path)->as($name))
+            ->values()
+            ->all();
     }
 
     public function content(): Content

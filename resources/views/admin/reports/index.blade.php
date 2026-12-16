@@ -15,6 +15,11 @@
 
 @section('actions')
     <x-admin.period-filter :report="$report" :group="$group" :with-group="true" />
+    <form method="POST" action="{{ route('admin.reports.mail') }}" data-confirm="Le rapport affiché sera envoyé par e-mail aux destinataires configurés (ou à vous)." data-confirm-title="Envoyer le rapport ?" data-confirm-button="Oui, envoyer">
+        @csrf
+        @foreach (collect($query)->only(['period', 'from', 'to', 'group']) as $name => $value)<input type="hidden" name="{{ $name }}" value="{{ $value }}">@endforeach
+        <button class="btn"><x-admin.icon name="mail" :size="16" /> <span class="lbl-long">Envoyer par e-mail</span><span class="lbl-short">E-mail</span></button>
+    </form>
     <a href="{{ route('admin.reports.pdf', $query + ['auto' => 1]) }}" target="_blank" rel="noopener" class="btn"><x-admin.icon name="printer" :size="16" /> <span class="lbl-long">Exporter PDF</span><span class="lbl-short">PDF</span></a>
     <a href="{{ route('admin.reports.excel', $query) }}" class="btn"><x-admin.icon name="download" :size="16" /> <span class="lbl-long">Exporter Excel</span><span class="lbl-short">Excel</span></a>
     <a href="{{ route('admin.reports.export', $query) }}" class="btn"><x-admin.icon name="download" :size="16" /> <span class="lbl-long">Exporter CSV</span><span class="lbl-short">CSV</span></a>

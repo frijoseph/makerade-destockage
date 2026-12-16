@@ -3,13 +3,18 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Models\Setting;
+use App\Support\Mail\ReportMailer;
 use App\Support\SalesInsights;
 use App\Support\SalesReport;
 use App\Support\Spreadsheet\ReportSpreadsheet;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Str;
 use Illuminate\View\View;
 use Symfony\Component\HttpFoundation\BinaryFileResponse;
 use Symfony\Component\HttpFoundation\StreamedResponse;
+use Throwable;
 
 class ReportController extends Controller
 {
@@ -79,6 +84,29 @@ class ReportController extends Controller
         $path = ReportSpreadsheet::build($report, $this->group($request, $report));
 
         return response()->download($path, 'rapport-ventes-'.$report->from->format('Y-m-d').'_'.$report->to->format('Y-m-d').'.xlsx', ['Content-Type' => 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'])->deleteFileAfterSend();
+    }
+
+    /**
+     * Mails the report currently on screen to the configured recipients (or to the person asking).
+     */
+    public function mail(Request $request): RedirectResponse
+    {
+        $report = $this->report($request);
+        $to = ReportMailer::recipients() ?: array_filter([$request->user()->email]);
+
+        try {
+            ReportMailer::send($report, $this->group($request, $report), $to, (bool) Setting::get('report_mail_attach_excel'));
+        } catch (Throwable $exception) {
+            report($exception);
+
+            return back()->withErrors(['mail' => 'Échec de l’envoi : '.Str::limit($exception->getMessage(), 300)]);
+        }
+
+        $logged = in_array(config('mail.default'), ['log', 'array'], true);
+
+        return back()->with('status', $logged
+            ? 'Rapport écrit dans le journal (mode « '.config('mail.default').' ») : aucun e-mail réel n’est parti. Configurez le serveur d’envoi dans Paramètres > E-mails.'
+            : 'Rapport envoyé à '.implode(', ', $to).'.');
     }
 
     private function report(Request $request): SalesReport

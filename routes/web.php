@@ -107,6 +107,7 @@ Route::prefix('admin')->name('admin.')->group(function () {
 
         Route::get('/reports', [Admin\ReportController::class, 'index'])->name('reports.index');
         Route::get('/reports/pdf', [Admin\ReportController::class, 'pdf'])->name('reports.pdf');
+        Route::post('/reports/mail', [Admin\ReportController::class, 'mail'])->middleware('throttle:6,1')->name('reports.mail');
         Route::get('/reports/excel', [Admin\ReportController::class, 'excel'])->name('reports.excel');
         Route::get('/reports/export', [Admin\ReportController::class, 'export'])->name('reports.export');
 
