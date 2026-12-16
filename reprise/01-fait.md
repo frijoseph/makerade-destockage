@@ -346,3 +346,7 @@ Inspiration : analyse de jumia.ci (web et mobile), mécaniques seulement (pas de
 
 ## Rapport : envoi automatique par e-mail (commit `dbaad06`, déployé le 2026-12-16)
 - Paramètres > E-mails : interrupteur, fréquence (jour/semaine/mois), jour, heure, destinataires, Excel joint. Commande `reports:send` (planifiée toutes les 5 min dans routes/console.php, via le cron schedule:run existant ; envoi unique par période, `--force` possible). Bouton « Envoyer par e-mail » sur Rapports. Nécessite le SMTP configuré en production (sinon écrit dans le journal).
+
+## Comparaison de périodes, ajout de client (commit `5c4068f`, déployé le 2026-12-16)
+- Rapports > Comparer : période A contre B (B par défaut = période précédente), écarts en %, catégories, paiements, villes, produits.
+- Clients : bouton « Ajouter un client » (modale, téléphone unique) et « Saisir une commande » ; fiche client : saisie de commande pré-remplie (?customer=).

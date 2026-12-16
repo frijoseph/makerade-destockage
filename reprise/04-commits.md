@@ -2,6 +2,7 @@
 
 | Commit | Date | Message |
 | --- | --- | --- |
+| `5c4068f` | 2026-12-16 | Admin : comparaison de deux périodes, ajout de client, saisie de commande depuis les clients |
 | `dbaad06` | 2026-12-16 | Admin : envoi automatique du rapport par e-mail (fréquence, heure, destinataires, Excel joint, envoi manuel) |
 | `45408ee` | 2026-12-16 | Admin : export Excel du rapport (9 feuilles, montants numériques) |
 | `fe569cc` | 2026-12-16 | Rapport PDF : graphique des ventes, périodes sans vente affichées à zéro |
