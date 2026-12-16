@@ -2,6 +2,8 @@
 
 | Commit | Date | Message |
 | --- | --- | --- |
+| `39f7037` | 2026-12-16 | Accueil : fin du tremblement (hystérésis de l'en-tête rétréci, pas d'ancre de défilement) |
+| `f5ab27e` | 2026-12-16 | Accueil : bannière Fraîcheur avec vraies marques, séparateur de milliers par défaut en espace |
 | `dcf2915` | 2026-12-16 | Accueil : slides et bannières avec humains et vraies marques, barre d'annonces animée |
 | `b4e4508` | 2026-12-16 | Accueil : slides et bannières avec les vraies photos produits |
 | `ca948e8` | 2026-12-15 | Devise par défaut en FCFA (symbole après, 0 décimale, XOF) |

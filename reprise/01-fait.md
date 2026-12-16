@@ -324,3 +324,8 @@ Inspiration : analyse de jumia.ci (web et mobile), mécaniques seulement (pas de
 ## Accueil : humains et vraies marques (commit `dcf2915`, déployé le 2026-12-16)
 - 4 slides (lessives avec lave-linge, maison en famille, soins en couple, offre spéciale fêtes) et 2 bannières avec des personnes et les vraies marques (Skip, Le Chat, Ariel, Gama, Ambi Pur, Sanytol, Le Petit Marseillais) ; rendus ChatGPT à partir des photos produits. Défauts modifiables dans Réglages.
 - Barre d'annonces animée (CSS) + image/GIF optionnel par message.
+
+## Accueil : corrections en ligne (commits `f5ab27e` et `39f7037`, déployés le 2026-12-16)
+- Bannière « Propre, net et frais » refaite avec les vraies marques (fichier `ban-fraicheur-2.jpg`, renommé pour contourner le cache Cloudflare).
+- Séparateur de milliers par défaut = espace (la production affichait « 25,000 FCFA »).
+- Tremblement de la page au défilement léger : l'en-tête rétréci (`.stuck`) repassait sous le seuil de 20 px en boucle. Hystérésis (réduit après 90 px, rétabli sous 8 px) + `overflow-anchor:none` sur l'en-tête et la barre d'annonces.
