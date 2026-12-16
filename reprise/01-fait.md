@@ -374,3 +374,7 @@ Inspiration : analyse de jumia.ci (web et mobile), mécaniques seulement (pas de
 
 ## Données de démonstration (2026-12-16)
 - php artisan demo:fill remplit clients/commandes (notes [DEMO], stock réel inchangé) et active la section Avis clients (réglages Accueil) ; php artisan demo:clear supprime tout et masque les avis. A lancer demo:clear avant la mise en service réelle.
+
+
+## Photos secondaires produits (2026-12-16)
+- php artisan products:gallery crée 2 photos secondaires par produit (fonds pêche et menthe, à partir de la photo principale ; --force pour regénérer). Elles servent à l'effet de survol/toucher et à la galerie des fiches. Pour de vraies photos (autre angle), les téléverser dans la fiche produit.
