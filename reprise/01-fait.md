@@ -360,3 +360,7 @@ Inspiration : analyse de jumia.ci (web et mobile), mécaniques seulement (pas de
 
 ## Comparaison : export Excel (commit `f7ecf5d`, déployé le 2026-12-16)
 - Bouton « Exporter Excel » sur Rapports > Comparer : classeur 5 feuilles (Résumé, Catégories, Paiements, Villes, Produits) A / B / écart %, montants numériques (ComparisonSpreadsheet, route reports.compare.excel).
+
+## Domaine makerade-destockage.com et panier (commit `ead1c57`, déployé le 2026-12-16)
+- Panier : plus d'ouverture automatique après un ajout ; notification avec lien « Voir le panier » qui ouvre le panneau (live.js).
+- Domaine : ajouté au cPanel Hubmox (racine ~/makerade/public) ; A @ -> 152.53.211.182 chez N0C et dans la zone LWS ; transfert chez LWS à demander par l'utilisateur (option « Mettre à jour ma zone DNS », code de l'ancien informaticien). Reste : après transfert, mettre les NS LWS, vérifier la zone, AutoSSL (certificat encore provisoire), puis APP_URL=https://makerade-destockage.com.
