@@ -373,3 +373,19 @@ a.ann-item:hover span { text-decoration: underline; }
 .mk-promo .phone-field .ts-control, .mk-promo .phone-field .ts-wrapper { min-height: 48px; }
 @media (max-width: 560px) { .mk-wheelpop .pp-title { font-size: 1.2rem; padding: 0 22px; } }
 .mk-promo .phone-field { grid-template-columns: 102px minmax(0, 1fr); gap: 6px; }
+
+/* Animations du texte de la barre d'annonces (choisies dans Paramètres) */
+.ann-fx-blink .ann-item.is-active span{animation:annBlink 1s steps(2,jump-none) infinite}
+.ann-fx-bounce .ann-item.is-active span{animation:annBounce 1s ease-in-out infinite}
+.ann-fx-rainbow .ann-item.is-active span{background:linear-gradient(90deg,#ffd54a,#ff7a59,#ff5fa2,#7dd3fc,#a3e635,#ffd54a);background-size:300% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:annRainbow 3s linear infinite}
+.ann-fx-shine .ann-item.is-active span{background:linear-gradient(100deg,currentColor 40%,#fff6b0 50%,currentColor 60%);background-size:250% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:annRainbow 2.4s linear infinite}
+.ann-fx-typing .ann-item.is-active span{display:inline-block;max-width:0;white-space:nowrap;border-right:2px solid currentColor;animation:annType 2.2s steps(28,end) forwards,annCaret .7s step-end infinite}
+.ann-fx-marquee .annbar-track{overflow:hidden}
+.ann-fx-marquee .ann-item.is-active span{overflow:visible;text-overflow:clip;white-space:nowrap;display:inline-block;animation:annMarquee 11s linear infinite}
+@keyframes annBlink{50%{opacity:.25}}
+@keyframes annBounce{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
+@keyframes annRainbow{to{background-position:300% 0}}
+@keyframes annType{to{max-width:100%}}
+@keyframes annCaret{50%{border-color:transparent}}
+@keyframes annMarquee{from{transform:translateX(min(60vw,380px))}to{transform:translateX(calc(max(-60vw,-380px) - 100%))}}
+@media (prefers-reduced-motion:reduce){.ann-fx-blink .ann-item span,.ann-fx-bounce .ann-item span,.ann-fx-rainbow .ann-item span,.ann-fx-shine .ann-item span,.ann-fx-marquee .ann-item span{animation:none!important}}

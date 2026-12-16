@@ -6,7 +6,7 @@
                 'fileName' => "{$fileName}[{$index}][{$subKey}]",
                 'errorKey' => "{$errorKey}.{$index}.{$subKey}",
                 'field' => $subField,
-                'value' => $row[$subKey] ?? null,
+                'value' => $row[$subKey] ?? ($subField['default'] ?? null),
                 'wide' => $subField['type'] === 'textarea',
             ])
         @endforeach

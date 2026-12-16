@@ -48,21 +48,24 @@ class PromoController extends Controller
             return response()->json(['message' => $exception->getMessage()], 422);
         }
 
+        $offers = CartResolver::offerDiscount($data['items']);
+        $discount = min($promotion['discount'] + $offers['amount'], $subtotal);
         $shipping = $promotion['free_shipping'] ? 0.0 : OrderPlacement::shippingFeeFor($subtotal, $data['city'] ?? null);
         $coupon = $promotion['coupon'];
 
         return response()->json([
             'subtotal' => $subtotal,
-            'discount' => $promotion['discount'],
+            'discount' => $discount,
+            'offers' => $offers['applied'],
             'shipping' => $shipping,
-            'total' => $subtotal - $promotion['discount'] + $shipping,
+            'total' => $subtotal - $discount + $shipping,
             'coupon' => $coupon ? [
                 'code' => $coupon->code,
                 'label' => $coupon->label ?: $coupon->benefit(),
                 'benefit' => $coupon->benefit(),
                 'auto' => $promotion['auto'],
             ] : null,
-            'formatted' => ['discount' => Money::format($promotion['discount'])],
+            'formatted' => ['discount' => Money::format($discount)],
         ]);
     }
 

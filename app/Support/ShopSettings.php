@@ -3,6 +3,7 @@
 namespace App\Support;
 
 use App\Models\DeliveryZone;
+use App\Models\EventPage;
 use App\Models\Popup;
 use App\Models\Setting;
 use App\PaymentMethod;
@@ -288,6 +289,29 @@ class ShopSettings
     }
 
     /**
+     * Live event pages shown as highlighted links in the header.
+     *
+     * @return list<array{label: string, url: string, badge: string, effect: string, bg: string, fg: string, accent: string, ribbon: string}>
+     */
+    public function eventLinks(): array
+    {
+        return EventOffers::liveEvents()
+            ->where('show_in_menu', true)
+            ->map(fn (EventPage $event): array => [
+                'label' => $event->name,
+                'url' => route('event', $event),
+                'badge' => (string) $event->badge,
+                'effect' => $event->effect,
+                'bg' => $event->bg_color,
+                'fg' => $event->text_color,
+                'accent' => $event->accent_color,
+                'ribbon' => $event->ribbon_color,
+            ])
+            ->values()
+            ->all();
+    }
+
+    /**
      * Without a custom menu: the first categories, the others grouped under a « Plus » sub-menu so the bar never overflows.
      *
      * @return list<array{label: string, url: string, children: list<array{label: string, url: string}>}>
@@ -360,6 +384,13 @@ class ShopSettings
                 'countries' => collect(Phone::countries())->map(fn (array $country, string $iso): array => ['iso' => $iso] + $country)->values()->all(),
             ],
             'recentSales' => Catalog::recentSales(),
+            'socialProof' => [
+                'messages' => Setting::get('social_proof_enabled') ? collect((array) Setting::get('social_proof_messages'))
+                    ->filter(fn (array $item): bool => ($item['text'] ?? '') !== '')
+                    ->map(fn (array $item): array => ['title' => Setting::interpolate((string) ($item['title'] ?? '')), 'text' => Setting::interpolate($item['text']), 'url' => ($item['url'] ?? '') !== '' ? Setting::link($item['url']) : ''])
+                    ->values()->all() : [],
+                'interval' => (int) Setting::get('social_proof_interval'),
+            ],
             'popups' => Popup::forStorefront(Route::currentRouteName()),
             'confetti' => (bool) Setting::get('confetti_enabled'),
             'recentlyViewed' => (bool) Setting::get('recently_viewed_enabled'),

@@ -226,9 +226,9 @@
   function totals() {
     const sub = store.sub(), zone = zoneFor(cityField()?.value);
     const free = zone ? zone.free_threshold : FREE_SHIP, fee = zone ? zone.fee : SHIP_FEE;
-    if (preview && Math.abs(preview.subtotal - sub) < .005) return { sub, discount: preview.discount, ship: preview.shipping, grand: preview.total, free, fee, coupon: preview.coupon, zone };
+    if (preview && Math.abs(preview.subtotal - sub) < .005) return { sub, discount: preview.discount, ship: preview.shipping, grand: preview.total, free, fee, coupon: preview.coupon, offers: preview.offers || [], zone };
     const ship = sub === 0 || (free > 0 && sub >= free) ? 0 : fee;
-    return { sub, discount: 0, ship, grand: sub + ship, free, fee, coupon: null, zone };
+    return { sub, discount: 0, ship, grand: sub + ship, free, fee, coupon: null, offers: [], zone };
   }
 
   function renderTotals() {
@@ -239,8 +239,11 @@
     $('[data-grand]').textContent = money(t.grand);
     const row = $('[data-discount-row]');
     if (row) {
-      row.hidden = !t.coupon;
-      if (t.coupon) { $('[data-discount-label]').textContent = `${t.coupon.auto ? 'Promotion' : 'Code'} ${t.coupon.code}`; $('[data-discount]').textContent = t.discount ? '−' + money(t.discount) : t.coupon.benefit; }
+      row.hidden = !t.coupon && !t.offers.length;
+      if (!row.hidden) {
+        const parts = [...(t.coupon ? [`${t.coupon.auto ? 'Promotion' : 'Code'} ${t.coupon.code}`] : []), ...t.offers.map(o => `Offre ${o.title}`)];
+        $('[data-discount-label]').textContent = parts.join(' + '); $('[data-discount]').textContent = t.discount ? '−' + money(t.discount) : t.coupon.benefit;
+      }
     }
     const left = t.free - t.sub;
     $('#shipBar').style.width = (t.free ? Math.min(100, t.sub / t.free * 100) : 0) + '%';

@@ -133,3 +133,6 @@ body.mini-open{overflow:hidden}
 .d-sub-list { display: none; list-style: none; margin: 0 0 6px 12px; padding: 0 0 0 10px; border-left: 2px solid var(--line); }
 .d-sub.open .d-sub-list { display: block; }
 .d-sub-list a { font-size: 14px; opacity: .9; }
+
+.sale .sale-ic{flex:none;width:34px;height:34px;border-radius:50%;background:var(--g);color:#fff;display:grid;place-items:center;font-weight:800}
+.sale b{display:block;font-size:13px}

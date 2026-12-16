@@ -3,7 +3,11 @@
 @section('content')
 @php
     use App\Support\Catalog;
-    $slides = (array) $shop->hero_slides;
+    $slides = collect((array) $shop->hero_slides)
+        ->filter(fn ($slide) => ($slide['enabled'] ?? true)
+            && (empty($slide['starts_at']) || \Illuminate\Support\Carbon::parse($slide['starts_at'])->isPast())
+            && (empty($slide['ends_at']) || \Illuminate\Support\Carbon::parse($slide['ends_at'])->isFuture()))
+        ->values()->all();
     $perks = (array) $shop->hero_perks;
     $banners = (array) $shop->home_banners;
     $flashEnd = $shop->flash_ends_at ? \Illuminate\Support\Carbon::parse($shop->flash_ends_at) : null;

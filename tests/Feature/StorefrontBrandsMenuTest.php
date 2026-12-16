@@ -44,8 +44,10 @@ class StorefrontBrandsMenuTest extends TestCase
         $this->get('/')->assertDontSee('Ils nous font confiance');
     }
 
-    public function test_menu_starts_with_all_products_and_can_be_changed_or_removed(): void
+    public function test_menu_can_start_with_all_products_and_be_changed_or_removed(): void
     {
+        $this->get('/shop')->assertOk();
+        Setting::putMany(['all_products_link_enabled' => true]);
         $this->get('/shop')->assertOk()->assertSee('Tous les produits');
 
         Setting::putMany(['all_products_link_label' => 'Tout le catalogue']);

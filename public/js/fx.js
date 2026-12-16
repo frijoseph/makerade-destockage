@@ -140,3 +140,15 @@
     setTimeout(() => { sp.classList.add('hide'); document.documentElement.classList.remove('splash-on'); try { sessionStorage.setItem('mk_splash', '1'); } catch (e) {} }, reduce ? 200 : 1900);
   }
 })();
+
+/* Seconde photo des cartes produit : au toucher (mobile), et en alternance quand la carte est visible sur écran tactile */
+(() => {
+  const cards = () => document.querySelectorAll('.pimg');
+  document.addEventListener('touchstart', e => { const box = e.target.closest('.pimg'); if (box && box.querySelector('.pimg-alt')) box.classList.toggle('alt-on'); }, { passive: true });
+  if (!matchMedia('(hover:none)').matches || !('IntersectionObserver' in window) || matchMedia('(prefers-reduced-motion:reduce)').matches) return;
+  const seen = new Set();
+  const io = new IntersectionObserver(list => list.forEach(en => en.isIntersecting ? seen.add(en.target) : seen.delete(en.target)), { threshold: .6 });
+  const watch = () => cards().forEach(b => { if (b.querySelector('.pimg-alt') && !b.dataset.alt) { b.dataset.alt = 1; io.observe(b); } });
+  watch(); addEventListener('load', watch);
+  setInterval(() => seen.forEach(b => b.classList.toggle('alt-on')), 2600);
+})();

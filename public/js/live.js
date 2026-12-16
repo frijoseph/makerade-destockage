@@ -15,18 +15,20 @@
   $$('[data-countdown]').forEach(box => {
     const end = Date.parse(box.dataset.countdown);
     if (!end) return;
-    const h = $('[data-h]', box), m = $('[data-m]', box), s = $('[data-s]', box);
+    const dd = $('[data-d]', box), dl = $('[data-dl]', box), h = $('[data-h]', box), m = $('[data-m]', box), s = $('[data-s]', box);
     const set = (el, v) => { const t = String(v).padStart(2, '0'); if (el.textContent !== t) { el.textContent = t; el.classList.remove('flip'); void el.offsetWidth; el.classList.add('flip'); } };
     const tick = () => {
       const d = Math.max(0, Math.floor((end - Date.now()) / 1000));
-      set(h, Math.floor(d / 3600)); set(m, Math.floor(d % 3600 / 60)); set(s, d % 60);
-      if (!d) { clearInterval(timer); (box.closest('.fl-time') || box).remove(); }
+      const days = Math.floor(d / 86400);
+      if (dd) { set(dd, days); if (dl) dl.textContent = days > 1 ? 'jours' : 'jour'; }
+      set(h, dd ? Math.floor(d % 86400 / 3600) : Math.floor(d / 3600)); set(m, Math.floor(d % 3600 / 60)); set(s, d % 60);
+      if (!d) { clearInterval(timer); (box.closest('.fl-time, .ev-time') || box).remove(); }
     };
     const timer = setInterval(tick, 1000); tick();
   });
 
   /* ---------- images : fondu après chargement ---------- */
-  $$('.pimg img.art.photo, .fcat-c img').forEach(img => {
+  $$('.pimg img.art.photo:not(.pimg-alt), .fcat-c img').forEach(img => {
     const box = img.parentElement, done = () => { img.classList.add('loaded'); box.classList.remove('skel'); };
     if (img.complete && img.naturalWidth) done(); else { box.classList.add('skel'); img.addEventListener('load', done, { once: true }); img.addEventListener('error', done, { once: true }); }
   });
@@ -94,29 +96,41 @@
   }, true);
   setTimeout(() => { syncCards(); renderMini(); }, 60);
 
-  /* ---------- achats récents RÉELS (ville + produit, jamais le nom du client) ---------- */
+  /* ---------- notifications : achats récents RÉELS (ville + produit, jamais le nom du client) en alternance avec les messages de confiance ---------- */
   const sales = (SHOP.recentSales || []).filter(s => CAT[s.slug]);
-  if (sales.length && ['home', 'shop', 'deals', 'arrivals', 'product'].includes(page)) {
+  const proof = (SHOP.socialProof && SHOP.socialProof.messages) || [];
+  const queue = [];
+  for (let i = 0; i < Math.max(sales.length, proof.length); i++) { if (sales[i]) queue.push({ sale: sales[i] }); if (proof[i % (proof.length || 1)] && (sales.length === 0 || i < sales.length)) queue.push({ msg: proof[i % proof.length] }); }
+  if (!queue.length) proof.forEach(m => queue.push({ msg: m }));
+  if (queue.length && ['home', 'shop', 'deals', 'arrivals', 'product', 'event', 'cart'].includes(page)) {
     const ago = min => min < 60 ? `il y a ${Math.max(1, min)} min` : min < 1440 ? `il y a ${Math.round(min / 60)} h` : `il y a ${Math.round(min / 1440)} j`;
+    const gap = Math.max(6, (SHOP.socialProof && SHOP.socialProof.interval) || 18) * 1000;
     let next = 0;
     const show = () => {
       if (document.hidden) return schedule();
-      const sale = sales[next++ % sales.length], p = CAT[sale.slug], old = $('.sale'); if (old) old.remove();
+      const entry = queue[next++ % queue.length], old = $('.sale'); if (old) old.remove();
       const box = document.createElement('div'); box.className = 'sale';
-      if (p.image) { const img = document.createElement('img'); img.src = p.image; img.alt = ''; box.appendChild(img); }
-      const txt = document.createElement('div'), link = document.createElement('a'), meta = document.createElement('small');
-      link.href = `${B}/product/${p.slug}/`; link.textContent = p.name;
-      meta.textContent = ago(sale.minutes);
-      txt.append(`Commandé à ${sale.city}`, document.createElement('br'), link, meta);
+      const txt = document.createElement('div'), meta = document.createElement('small');
+      if (entry.sale) {
+        const p = CAT[entry.sale.slug], link = document.createElement('a');
+        if (p.image) { const img = document.createElement('img'); img.src = p.image; img.alt = ''; box.appendChild(img); }
+        link.href = `${B}/product/${p.slug}/`; link.textContent = p.name; meta.textContent = ago(entry.sale.minutes);
+        txt.append(`Commandé à ${entry.sale.city}`, document.createElement('br'), link, meta);
+      } else {
+        const m = entry.msg, strong = document.createElement('b'); strong.textContent = m.title || '';
+        const ic = document.createElement('span'); ic.className = 'sale-ic'; ic.textContent = '✓'; box.appendChild(ic);
+        if (m.title) txt.append(strong, document.createElement('br'));
+        if (m.url) { const a = document.createElement('a'); a.href = m.url; a.textContent = m.text; txt.append(a); } else txt.append(m.text);
+      }
       const close = document.createElement('button'); close.setAttribute('aria-label', 'Fermer'); close.textContent = '✕';
       box.append(txt, close);
       document.body.appendChild(box);
       requestAnimationFrame(() => requestAnimationFrame(() => box.classList.add('show')));
       const hide = () => { box.classList.remove('show'); setTimeout(() => box.remove(), 700); };
-      close.addEventListener('click', hide); setTimeout(hide, 5500); schedule();
+      close.addEventListener('click', hide); setTimeout(hide, 6000); schedule();
     };
-    const schedule = () => setTimeout(show, rnd(14000, 24000));
-    setTimeout(show, 9000);
+    const schedule = () => setTimeout(show, gap + rnd(0, 4000));
+    setTimeout(show, 7000);
   }
 
   /* ---------- placeholder de recherche « machine à écrire » (produits réels du catalogue) ---------- */

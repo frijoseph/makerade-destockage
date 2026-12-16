@@ -39,6 +39,7 @@
         ]],
         ['label' => 'Marketing', 'links' => [
             ['admin.coupons.index', 'admin.coupons.*', 'percent', 'Codes promo', null],
+            ['admin.events.index', 'admin.events.*', 'sparkles', 'Pages offres', null],
             ['admin.popups.index', 'admin.popups.*', 'gift', 'Popups & roue', null],
             ['admin.messages.index', 'admin.messages.*|admin.subscribers.*', 'mail', 'Messages', $unreadMessages ?: null],
             ['admin.assistant.index', 'admin.assistant.*', 'sparkles', 'Assistant IA', null],

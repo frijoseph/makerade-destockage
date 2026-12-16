@@ -30,7 +30,7 @@
     if (ss.get('mk_ann_closed') === sig) ann.remove();
     else {
       const items = $$('.ann-item', ann); let cur = 0;
-      if (items.length > 1 && !reduce) setInterval(() => { items[cur].classList.remove('is-active'); cur = (cur + 1) % items.length; items[cur].classList.add('is-active'); }, 4500);
+      if (items.length > 1 && !reduce) setInterval(() => { items[cur].classList.remove('is-active'); cur = (cur + 1) % items.length; items[cur].classList.add('is-active'); }, Math.max(2, +ann.dataset.speed || 4) * 1000);
       $('[data-ann-close]', ann).addEventListener('click', () => { ss.set('mk_ann_closed', sig); ann.classList.add('out'); setTimeout(() => ann.remove(), 300); });
     }
   }

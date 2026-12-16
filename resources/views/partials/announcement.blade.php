@@ -3,7 +3,7 @@
     $announcementEnd = $shop->announcement_ends_at ? \Illuminate\Support\Carbon::parse($shop->announcement_ends_at) : null;
 @endphp
 @if ($announcements)
-<div class="annbar" id="annbar" style="--ann-bg: {{ $shop->announcement_bg }}; --ann-fg: {{ $shop->announcement_color }}" role="region" aria-label="Annonces">
+<div class="annbar ann-fx-{{ $shop->announcement_effect }}" id="annbar" data-speed="{{ (int) $shop->announcement_speed }}" style="--ann-bg: {{ $shop->announcement_bg }}; --ann-fg: {{ $shop->announcement_color }}" role="region" aria-label="Annonces">
     <div class="annbar-in container">
         <div class="annbar-track" data-ann>
             @foreach ($announcements as $i => $item)

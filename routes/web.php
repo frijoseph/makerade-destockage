@@ -5,6 +5,7 @@ use App\Http\Controllers\Admin;
 use App\Http\Controllers\AssistantController;
 use App\Http\Controllers\Auth;
 use App\Http\Controllers\CheckoutController;
+use App\Http\Controllers\EventController;
 use App\Http\Controllers\ContactController;
 use App\Http\Controllers\PromoController;
 use App\Http\Controllers\PushController;
@@ -65,6 +66,7 @@ Route::get('/push/key', [PushController::class, 'key'])->name('push.key');
 Route::post('/push/unsubscribe', [PushController::class, 'unsubscribe'])->middleware('throttle:20,1')->name('push.unsubscribe');
 Route::post('/push/commande/{order:number}', [PushController::class, 'subscribeCustomer'])->middleware(['signed', 'throttle:10,1'])->name('push.customer');
 Route::get('/page/{slug}', [ShopController::class, 'info'])->name('info');
+Route::get('/offres/{event:slug}', [EventController::class, 'show'])->name('event');
 
 Route::post('/assistant/message', [AssistantController::class, 'message'])->middleware('throttle:assistant')->name('assistant.message');
 Route::post('/checkout', [CheckoutController::class, 'store'])->middleware('throttle:10,1')->name('checkout.store');
@@ -141,6 +143,8 @@ Route::prefix('admin')->name('admin.')->group(function () {
 
         Route::resource('pages', Admin\PageController::class)->except('show');
         Route::resource('popups', Admin\PopupController::class)->except('show');
+        Route::resource('events', Admin\EventPageController::class)->except('show');
+        Route::patch('/events/{event}/toggle', [Admin\EventPageController::class, 'toggle'])->name('events.toggle');
         Route::get('/coupons', [Admin\CouponController::class, 'index'])->name('coupons.index');
         Route::post('/coupons', [Admin\CouponController::class, 'store'])->name('coupons.store');
         Route::put('/coupons/{coupon}', [Admin\CouponController::class, 'update'])->name('coupons.update');

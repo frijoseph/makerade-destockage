@@ -34,6 +34,19 @@ class CartResolver
     }
 
     /**
+     * Discount of the live event offers for a browser cart.
+     *
+     * @param  array<string, int|string>  $items
+     * @return array{amount: float, applied: list<array{title: string, times: int, saving: float}>}
+     */
+    public static function offerDiscount(array $items): array
+    {
+        $lines = static::lines($items);
+
+        return $lines === null ? ['amount' => 0.0, 'applied' => []] : EventOffers::discountFor(OrderPlacement::resolveLines($lines));
+    }
+
+    /**
      * Server-side subtotal of a cart (used by the promotion preview).
      *
      * @param  array<string, int|string>  $items

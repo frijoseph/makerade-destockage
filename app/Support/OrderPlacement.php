@@ -78,7 +78,8 @@ class OrderPlacement
             $coupon = $promotion['coupon'] ? static::consumeCoupon($promotion['coupon'], $subtotal, $buyer->phone) : null;
 
             $shippingFee = $promotion['free_shipping'] ? 0.0 : static::shippingFeeFor($subtotal, $city);
-            $discount = min(max($discount, 0) + ($coupon ? $promotion['discount'] : 0.0), $subtotal);
+            $offers = $channel === OrderChannel::Web ? EventOffers::discountFor($resolved) : ['amount' => 0.0];
+            $discount = min(max($discount, 0) + ($coupon ? $promotion['discount'] : 0.0) + $offers['amount'], $subtotal);
 
             $order = Order::query()->create([
                 'number' => Order::nextNumber(),

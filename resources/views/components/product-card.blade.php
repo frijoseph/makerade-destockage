@@ -11,6 +11,7 @@
     <a href="{{ route('product', $p['slug']) }}" class="pimg">
         @if ($p['off'] > 0)<span class="off">-{{ $p['off'] }} %</span>@endif
         <x-product-art :kind="$p['kind']" :c1="$p['c1']" :c2="$p['c2']" :label="$p['name']" :image="$p['image'] ?? null" />
+        @if (! empty($p['images'][1]))<img class="art photo pimg-alt" src="{{ $p['images'][1] }}" alt="" width="400" height="400" loading="lazy" decoding="async" aria-hidden="true">@endif
     </a>
     <div class="pbody">
         <h3><a href="{{ route('product', $p['slug']) }}">{{ $p['name'] }}</a></h3>
