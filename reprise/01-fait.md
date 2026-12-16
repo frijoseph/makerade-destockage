@@ -317,3 +317,6 @@ Inspiration : analyse de jumia.ci (web et mobile), mécaniques seulement (pas de
 
 ## Devise FCFA par défaut (commit `ca948e8`, déployé le 2026-12-15)
 - La production affichait « $25,000.00 » : aucun réglage monétaire enregistré, donc défauts en dollars. Défauts devenus FCFA après le montant, 0 décimale, code XOF (modifiables dans Réglages).
+
+## Accueil : visuels réels (commit `b4e4508`, déployé le 2026-12-16)
+- 3 slides et 5 bannières recomposées avec les photos produits (public/img/home/, cartes blanches sur fond doux) ; textes et liens adaptés (lessives, maison, soins). Les valeurs par défaut changent ; des slides déjà enregistrées dans l'admin restent prioritaires.
