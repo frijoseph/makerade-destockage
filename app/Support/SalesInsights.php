@@ -62,7 +62,7 @@ class SalesInsights
      */
     private function bestDay(): ?array
     {
-        $days = $this->report->timeline('day');
+        $days = $this->report->timeline('day')->where('orders', '>', 0);
 
         if ($days->count() < 2) {
             return null;

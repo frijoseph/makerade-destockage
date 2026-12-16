@@ -312,7 +312,7 @@ class SalesReport
             ->withSum('items as units', 'quantity')
             ->get(['id', 'total', 'placed_at']);
 
-        return $orders
+        $sales = $orders
             ->groupBy(fn (Order $order): string => match ($group) {
                 'week' => $order->placed_at->copy()->startOfWeek()->toDateString(),
                 'month' => $order->placed_at->format('Y-m'),
@@ -323,19 +323,52 @@ class SalesReport
 
                 return [
                     'key' => $key,
-                    'label' => match ($group) {
-                        'week' => 'Sem. du '.CarbonImmutable::parse($key)->translatedFormat('j M'),
-                        'month' => CarbonImmutable::parse($key.'-01')->translatedFormat('F Y'),
-                        default => CarbonImmutable::parse($key)->translatedFormat('D j M'),
-                    },
+                    'label' => $this->periodLabel($group, $key),
                     'orders' => $rows->count(),
                     'revenue' => $revenue,
                     'average' => $rows->count() > 0 ? $revenue / $rows->count() : 0.0,
                     'units' => (int) $rows->sum('units'),
                 ];
             })
-            ->sortKeys()
-            ->values();
+            ->all();
+
+        return collect($this->periodKeys($group))->map(fn (string $key): array => $sales[$key] ?? [
+            'key' => $key,
+            'label' => $this->periodLabel($group, $key),
+            'orders' => 0,
+            'revenue' => 0.0,
+            'average' => 0.0,
+            'units' => 0,
+        ])->values();
+    }
+
+    /**
+     * Every day, week (Monday) or month of the period, so empty ones appear as zero.
+     *
+     * @return list<string>
+     */
+    private function periodKeys(string $group): array
+    {
+        $keys = [];
+
+        foreach (CarbonPeriod::create($this->from->startOfDay(), '1 day', $this->to->startOfDay()) as $day) {
+            $keys[match ($group) {
+                'week' => $day->copy()->startOfWeek()->toDateString(),
+                'month' => $day->format('Y-m'),
+                default => $day->toDateString(),
+            }] = true;
+        }
+
+        return array_map('strval', array_keys($keys));
+    }
+
+    private function periodLabel(string $group, string $key): string
+    {
+        return match ($group) {
+            'week' => 'Sem. du '.CarbonImmutable::parse($key)->translatedFormat('j M'),
+            'month' => CarbonImmutable::parse($key.'-01')->translatedFormat('F Y'),
+            default => CarbonImmutable::parse($key)->translatedFormat('D j M'),
+        };
     }
 
     /**

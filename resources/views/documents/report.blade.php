@@ -2,6 +2,14 @@
     $company = trim((string) $shop->print_company_name) !== '' ? $shop->print_company_name : $shop->shop_name;
     $logo = $shop->print_logo_enabled ? $shop->image('logo') : null;
     $money = fn ($amount) => $shop->money($amount);
+    $chart = $timeline->values();
+    $chartMax = max(1, (float) $chart->max('revenue'));
+    $chartStep = pow(10, floor(log10($chartMax))) / 2;
+    $chartTop = max($chartStep, $chartStep * ceil($chartMax / $chartStep));
+    $chartCount = max(1, $chart->count());
+    $chartSlot = 640 / $chartCount;
+    $chartBar = min(46, $chartSlot * 0.68);
+    $chartEvery = max(1, (int) ceil($chartCount / 12));
     $groupLabel = ['day' => 'par jour', 'week' => 'par semaine', 'month' => 'par mois'][$group];
     $shareTables = [
         'Ventes par catégorie' => $byCategory,
@@ -95,6 +103,31 @@
             </div>
         @endforeach
     </div>
+
+    <h2>Graphique des ventes ({{ $groupLabel }})</h2>
+    @if ($chart->isEmpty())
+        <p class="none">Aucune vente sur la période.</p>
+    @else
+        <svg viewBox="0 0 700 230" width="100%" role="img" aria-label="Chiffre d’affaires {{ $groupLabel }}" style="display:block">
+            @for ($tick = 0; $tick <= 4; $tick++)
+                @php $tickValue = $chartTop / 4 * $tick; $tickY = 190 - ($tickValue / $chartTop) * 170; @endphp
+                <line x1="54" x2="696" y1="{{ round($tickY, 1) }}" y2="{{ round($tickY, 1) }}" stroke="#e3e8e5" stroke-width="1" />
+                <text x="48" y="{{ round($tickY + 3, 1) }}" text-anchor="end" font-size="9" fill="#5f6a64">{{ $tickValue >= 1000000 ? number_format($tickValue / 1000000, 1, ',', '').' M' : ($tickValue >= 1000 ? number_format($tickValue / 1000, 0, ',', ' ').' k' : number_format($tickValue, 0, ',', ' ')) }}</text>
+            @endfor
+            @foreach ($chart as $i => $row)
+                @php
+                    $barHeight = $row['revenue'] / $chartTop * 170;
+                    $barX = 56 + $i * $chartSlot + ($chartSlot - $chartBar) / 2;
+                @endphp
+                <rect x="{{ round($barX, 1) }}" y="{{ round(190 - $barHeight, 1) }}" width="{{ round($chartBar, 1) }}" height="{{ round(max($barHeight, 0.8), 1) }}" rx="2" fill="var(--ac)"><title>{{ $row['label'] }} : {{ $money($row['revenue']) }}</title></rect>
+                @if ($i % $chartEvery === 0)
+                    <text x="{{ round($barX + $chartBar / 2, 1) }}" y="206" text-anchor="middle" font-size="8.5" fill="#5f6a64">{{ $row['label'] }}</text>
+                @endif
+            @endforeach
+            <line x1="54" x2="696" y1="190" y2="190" stroke="#9aa5a0" stroke-width="1" />
+            <text x="54" y="224" font-size="9" fill="#5f6a64">Chiffre d’affaires ({{ $shop->currency_symbol }}) · {{ $chart->count() }} période(s)</text>
+        </svg>
+    @endif
 
     @if ($insights->isNotEmpty())
         <h2>Analyse</h2>
