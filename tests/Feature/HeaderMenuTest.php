@@ -64,6 +64,6 @@ class HeaderMenuTest extends TestCase
         $this->assertSame('#', $maison['children'][2]['url'], 'script links are neutralised');
         $this->assertSame([], collect($menu)->firstWhere('label', 'Blog')['children']);
 
-        $this->get('/')->assertOk()->assertSee('Salle de bain')->assertSee('d-sub-list', false);
+        $this->get('/')->assertOk()->assertSee('Salle de bain')->assertSee('sub-toggle', false);
     }
 }

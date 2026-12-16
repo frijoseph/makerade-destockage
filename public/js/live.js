@@ -157,3 +157,21 @@
   grid.querySelectorAll('.grid-item').forEach(g => { const ok = g.textContent.toLowerCase().includes(t); g.hidden = !ok; if (ok) n++; });
   const c = document.querySelector('.count b'); if (c) c.textContent = n;
 })();
+
+/* Page événement : le slider des offres défile tout seul (pause au toucher / survol) */
+(function () {
+  var s = document.querySelector('[data-ev-slider]');
+  if (!s || window.matchMedia('(prefers-reduced-motion: reduce)').matches) { return; }
+  var paused = false, i = 0;
+  ['pointerdown', 'mouseenter', 'focusin'].forEach(function (e) { s.addEventListener(e, function () { paused = true; }); });
+  ['mouseleave', 'focusout'].forEach(function (e) { s.addEventListener(e, function () { paused = false; }); });
+  s.addEventListener('pointerup', function () { setTimeout(function () { paused = false; }, 4000); });
+  setInterval(function () {
+    var slides = s.children;
+    if (paused || slides.length < 2 || s.scrollWidth <= s.clientWidth + 4) { return; }
+    i = (i + 1) % slides.length;
+    var atEnd = s.scrollLeft + s.clientWidth >= s.scrollWidth - 4;
+    s.scrollTo({ left: atEnd ? 0 : slides[i].offsetLeft - slides[0].offsetLeft, behavior: 'smooth' });
+    if (atEnd) { i = 0; }
+  }, 3200);
+})();

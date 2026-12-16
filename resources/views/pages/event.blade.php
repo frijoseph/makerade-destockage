@@ -9,6 +9,10 @@
 @endphp
 <section class="ev-hero ev-fx-{{ $event->effect }} ev-pat-{{ $event->pattern }}" style="{{ $style }}">
     <div class="ev-sparks" aria-hidden="true">@for ($i = 0; $i < 9; $i++)<span style="--i: {{ $i }}"></span>@endfor</div>
+    @php $maxPercent = collect($offers)->max('percent'); @endphp
+    @if ($maxPercent)
+        <div class="ev-burst" aria-hidden="true"><span><small>{{ $shop->text('badge_discount_prefix') }}</small><b>-{{ $maxPercent }}%</b><small>{{ $shop->text('badge_discount_suffix') }}</small></span></div>
+    @endif
     <div class="container ev-hero-in">
         @if ($event->badge)<span class="ev-badge">{{ $event->badge }}</span>@endif
         <h1>{{ $event->title }}</h1>
@@ -26,13 +30,24 @@
     </div>
 </section>
 
+@if (count($offers))
+<div class="ev-ticker" style="{{ $style }}" aria-hidden="true"><div class="ev-ticker-track">@for ($loop2 = 0; $loop2 < 2; $loop2++)<div>@foreach ($offers as $offer)<span><i>★</i>{{ $offer['title'] }} <b>{{ $shop->money($offer['price']) }}</b></span>@endforeach</div>@endfor</div></div>
+
+<section class="ev-slider-wrap" style="{{ $style }}" aria-label="{{ $event->title }}"><div class="container"><div class="ev-slider" data-ev-slider>
+    @foreach ($offers as $offer)
+        @php $thumb = $offer['image'] ?: collect($offer['items'])->pluck('image')->filter()->first(); @endphp
+        <a class="ev-slide" href="#offre-{{ $offer['id'] }}">@if ($thumb)<img src="{{ $thumb }}" alt="" loading="lazy" decoding="async">@endif<span><b>{{ $offer['title'] }}</b><em>{{ $shop->money($offer['price']) }}</em>@if ($offer['old_price'])<s>{{ $shop->money($offer['old_price']) }}</s>@endif</span></a>
+    @endforeach
+</div></div></section>
+@endif
+
 <section class="ev-page ev-pat-{{ $event->pattern }}" style="{{ $style }}"><div class="container section tight">
     @if ($event->intro)<p class="ev-intro">{{ $event->intro }}</p>@endif
 
     @if ($offers)
         <div class="ev-grid">
             @foreach ($offers as $offer)
-                <article class="ev-card reveal" data-offer style="--d: {{ $loop->index * 90 }}ms">
+                <article class="ev-card reveal" id="offre-{{ $offer['id'] }}" data-offer style="--d: {{ $loop->index * 90 }}ms">
                     @if ($offer['badge'] || $offer['percent'])
                         <span class="ev-tag ev-fx-{{ $event->effect }}">{{ $offer['badge'] ?: '-'.$offer['percent'].' %' }}</span>
                     @endif

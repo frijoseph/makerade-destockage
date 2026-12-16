@@ -6,7 +6,12 @@
 <header class="header" id="header">
     <div class="container header-main">
         <button class="icon-btn burger" id="burger" aria-label="Ouvrir le menu"><x-icon name="menu" :size="24" /></button>
-        @include('partials.logo')
+        <div class="brandwrap">
+            @include('partials.logo')
+            @foreach ($shop->eventLinks() as $ev)
+                <a href="{{ $ev['url'] }}" class="ev-top ev-fx-{{ $ev['effect'] }}" style="--ev-rb: {{ $ev['ribbon'] }}; --ev-ac: {{ $ev['accent'] }}"><span class="ev-star">★</span>{{ $ev['label'] }}<span class="ev-hand" aria-hidden="true">👆</span></a>
+            @endforeach
+        </div>
 
         <form class="search" action="{{ route('shop') }}" method="get" role="search" id="searchForm">
             <input type="search" name="q" id="searchInput" value="{{ request()->routeIs('shop') ? request()->string('q') : '' }}" placeholder="{{ $shop->text('search_placeholder') }}" autocomplete="off" aria-label="Rechercher des produits">
@@ -29,7 +34,7 @@
                 <button class="catbtn" id="catbtn" aria-expanded="false"><x-icon name="menu" :size="18" :stroke="2.2" /> Parcourir par catégorie <x-icon name="chev-down" :size="14" class="caret" /></button>
                 <div class="catdrop">
                     @foreach ($shop->eventLinks() as $ev)
-                        <a href="{{ $ev['url'] }}" class="ev-cat ev-fx-{{ $ev['effect'] }}" style="--ev-bg: {{ $ev['bg'] }}; --ev-ac: {{ $ev['accent'] }}; --ev-rb: {{ $ev['ribbon'] }}"><span class="dot ev-dot"></span>{{ $ev['label'] }}@if ($ev['badge'])<i>{{ $ev['badge'] }}</i>@endif<x-icon name="chev-right" :size="15" /></a>
+                        <a href="{{ $ev['url'] }}" class="ev-cat ev-fx-{{ $ev['effect'] }}" style="--ev-bg: {{ $ev['bg'] }}; --ev-ac: {{ $ev['accent'] }}; --ev-rb: {{ $ev['ribbon'] }}"><span class="ev-star">★</span>{{ $ev['label'] }}@if ($ev['badge'])<i>{{ $ev['badge'] }}</i>@endif<x-icon name="chev-right" :size="15" /></a>
                     @endforeach
                     @foreach ($cats as $c)
                         <a href="{{ route('shop', ['cat' => $c['slug']]) }}">@if ($c['image'])<img class="dot" src="{{ $c['image'] }}" alt="" loading="lazy">@else<span class="dot" style="background: {{ $c['bg'] }}"></span>@endif{{ $c['name'] }}<x-icon name="chev-right" :size="14" /></a>
@@ -54,9 +59,9 @@
                 @endforeach
             </ul>
             @foreach ($shop->eventLinks() as $ev)
-                <a href="{{ $ev['url'] }}" class="ev-link ev-fx-{{ $ev['effect'] }}" style="--ev-bg: {{ $ev['bg'] }}; --ev-fg: {{ $ev['fg'] }}; --ev-ac: {{ $ev['accent'] }}">{{ $ev['label'] }}@if ($ev['badge'])<i>{{ $ev['badge'] }}</i>@endif</a>
+                <a href="{{ $ev['url'] }}" class="ev-link ev-fx-{{ $ev['effect'] }}" style="--ev-bg: {{ $ev['bg'] }}; --ev-fg: {{ $ev['fg'] }}; --ev-ac: {{ $ev['accent'] }}; --ev-rb: {{ $ev['ribbon'] }}"><span class="ev-star">★</span>{{ $ev['label'] }}@if ($ev['badge'])<i>{{ $ev['badge'] }}</i>@endif<span class="ev-hand" aria-hidden="true">👆</span></a>
             @endforeach
-            @if ($shop->special_link_label)
+            @if ($shop->special_link_enabled && $shop->special_link_label)
                 <a href="{{ $shop->link($shop->special_link_url) }}" class="special"><x-icon name="leaf" :size="22" :stroke="1.6" /> {{ $shop->special_link_label }}</a>
             @endif
         </div>
@@ -67,30 +72,10 @@
 <div class="scrim" id="scrim"></div>
 <aside class="drawer" id="drawer" aria-label="Menu">
     <div class="drawer-head">@include('partials.logo')<button class="icon-btn" id="drawerClose" aria-label="Fermer"><x-icon name="x" :size="22" /></button></div>
-    <ul>
-        <li><a href="{{ route('home') }}">Accueil<x-icon name="chev-right" :size="16" /></a></li>
-        @foreach ($shop->eventLinks() as $ev)
-            <li class="ev-drawer"><a href="{{ $ev['url'] }}" style="color: {{ $ev['bg'] }}">{{ $ev['label'] }}@if ($ev['badge'])<small class="ev-dbadge" style="background: {{ $ev['accent'] }}">{{ $ev['badge'] }}</small>@endif<x-icon name="chev-right" :size="16" /></a></li>
-        @endforeach
-        @foreach ($nav as $link)
-            @if ($link['children'])
-                <li class="d-sub">
-                    <div class="d-sub-row"><a href="{{ $link['url'] }}">{{ $link['label'] }}</a><button type="button" class="d-sub-toggle" aria-expanded="false" aria-label="Sous-menu {{ $link['label'] }}"><x-icon name="chev-down" :size="16" /></button></div>
-                    <ul class="d-sub-list">
-                        @foreach ($link['children'] as $child)
-                            <li><a href="{{ $child['url'] }}">{{ $child['label'] }}</a></li>
-                        @endforeach
-                    </ul>
-                </li>
-            @else
-                <li><a href="{{ $link['url'] }}">{{ $link['label'] }}<x-icon name="chev-right" :size="16" /></a></li>
-            @endif
-        @endforeach
-    </ul>
     <h4>Catégories</h4>
     <ul class="drawer-cats">
         @foreach ($shop->eventLinks() as $ev)
-            <li class="ev-drawer"><a href="{{ $ev['url'] }}" style="color: {{ $ev['ribbon'] }}">★ {{ $ev['label'] }}</a></li>
+            <li class="ev-drawer"><a href="{{ $ev['url'] }}" class="ev-fx-{{ $ev['effect'] }}" style="color: {{ $ev['ribbon'] }}">★ {{ $ev['label'] }}@if ($ev['badge'])<small class="ev-dbadge" style="background: {{ $ev['accent'] }}">{{ $ev['badge'] }}</small>@endif</a></li>
         @endforeach
         @foreach ($cats as $c)
             <li><a href="{{ route('shop', ['cat' => $c['slug']]) }}">{{ $c['name'] }}</a></li>

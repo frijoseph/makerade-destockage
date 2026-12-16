@@ -378,3 +378,8 @@ Inspiration : analyse de jumia.ci (web et mobile), mécaniques seulement (pas de
 
 ## Photos secondaires produits (2026-12-16)
 - php artisan products:gallery crée 2 photos secondaires par produit (fonds pêche et menthe, à partir de la photo principale ; --force pour regénérer). Elles servent à l'effet de survol/toucher et à la galerie des fiches. Pour de vraies photos (autre angle), les téléverser dans la fiche produit.
+
+
+## Menu événement et page événement animée (2026-12-16)
+- Bouton événement en étoile bordeaux clignotante (PC, pastille en haut du mobile, ligne dans Parcourir par catégorie) avec petit doigt. Tiroir mobile réduit aux catégories. Lien Offres spéciales masqué par défaut (réglage special_link_enabled).
+- Page événement : 2 colonnes mobile / 6 PC, badge étoile, bandeau défilant, slider auto, cartes qui glissent.
