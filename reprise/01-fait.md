@@ -329,3 +329,8 @@ Inspiration : analyse de jumia.ci (web et mobile), mécaniques seulement (pas de
 - Bannière « Propre, net et frais » refaite avec les vraies marques (fichier `ban-fraicheur-2.jpg`, renommé pour contourner le cache Cloudflare).
 - Séparateur de milliers par défaut = espace (la production affichait « 25,000 FCFA »).
 - Tremblement de la page au défilement léger : l'en-tête rétréci (`.stuck`) repassait sous le seuil de 20 px en boucle. Hystérésis (réduit après 90 px, rétabli sous 8 px) + `overflow-anchor:none` sur l'en-tête et la barre d'annonces.
+
+## Admin : rapports et ventes du jour (commit `6069c7f`, déployé le 2026-12-16)
+- Page Rapports (menu Ventes) : périodes rapides + dates libres, regroupement jour/semaine/mois, KPI comparés, ventilations (catégorie, marque, paiement, canal, ville), rythme (jours/heures), suivi des commandes, meilleurs produits, export CSV. Analyse intelligente (SalesInsights) avec seuils réglables (Boutique : attente 24 h, couverture stock 14 j, annulations 15 %).
+- Tableau de bord : carte « Ventes du jour » (vs hier) + sélecteur de période étendu.
+- Commandes : onglet « En attente » en premier et par défaut (`status=all` pour tout voir, en attente d'abord), filtre Du/Au.
