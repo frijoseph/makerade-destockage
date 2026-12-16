@@ -337,3 +337,6 @@ Inspiration : analyse de jumia.ci (web et mobile), mécaniques seulement (pas de
 
 ## Admin : export PDF du rapport (commit `9b89254`, déployé le 2026-12-16)
 - Bouton « Exporter PDF » sur Rapports : page A4 imprimable (documents/report) qui ouvre l'impression du navigateur (« Enregistrer au format PDF »). Aucune bibliothèque ajoutée.
+
+## Rapport PDF : graphique (commit `fe569cc`, déployé le 2026-12-16)
+- Histogramme SVG du chiffre d'affaires (jour/semaine/mois) dans le PDF. Les périodes sans vente apparaissent à 0 dans le graphique et les tableaux (SalesReport::timeline).
