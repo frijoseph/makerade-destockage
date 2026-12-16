@@ -111,6 +111,17 @@ class AdminReportsTest extends TestCase
         $this->assertStringContainsString('8000', $csv);
     }
 
+    public function test_report_can_be_printed_as_pdf_document(): void
+    {
+        Order::factory()->create(['status' => OrderStatus::Confirmed, 'total' => 8000, 'placed_at' => now()->subDay()]);
+
+        $this->get(route('admin.reports.pdf', ['period' => '7d', 'auto' => 1]))
+            ->assertOk()
+            ->assertSee('Rapport des ventes')
+            ->assertSee('window.print()', false)
+            ->assertSee('Meilleurs produits');
+    }
+
     public function test_reports_require_admin_access(): void
     {
         auth()->logout();

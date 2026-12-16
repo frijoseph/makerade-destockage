@@ -13,11 +13,27 @@ class ReportController extends Controller
 {
     public function index(Request $request): View
     {
+        return view('admin.reports.index', $this->data($request));
+    }
+
+    /**
+     * Print-ready A4 version of the report; the browser's print dialog saves it as a PDF.
+     */
+    public function pdf(Request $request): View
+    {
+        return view('documents.report', $this->data($request) + ['back' => route('admin.reports.index', $request->except('auto'))]);
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    private function data(Request $request): array
+    {
         $report = $this->report($request);
         $group = $this->group($request, $report);
         $totals = $report->totals();
 
-        return view('admin.reports.index', [
+        return [
             'report' => $report,
             'group' => $group,
             'totals' => $totals,
@@ -35,7 +51,7 @@ class ReportController extends Controller
             'rhythm' => $report->rhythm(),
             'newCustomers' => $report->newCustomers(),
             'insights' => (new SalesInsights($report))->all(),
-        ]);
+        ];
     }
 
     public function export(Request $request): StreamedResponse

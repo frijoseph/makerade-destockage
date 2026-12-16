@@ -106,6 +106,7 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::put('/profile/password', [Admin\ProfileController::class, 'password'])->middleware('throttle:6,1')->name('profile.password');
 
         Route::get('/reports', [Admin\ReportController::class, 'index'])->name('reports.index');
+        Route::get('/reports/pdf', [Admin\ReportController::class, 'pdf'])->name('reports.pdf');
         Route::get('/reports/export', [Admin\ReportController::class, 'export'])->name('reports.export');
 
         Route::get('/orders', [Admin\OrderController::class, 'index'])->name('orders.index');
