@@ -340,3 +340,6 @@ Inspiration : analyse de jumia.ci (web et mobile), mécaniques seulement (pas de
 
 ## Rapport PDF : graphique (commit `fe569cc`, déployé le 2026-12-16)
 - Histogramme SVG du chiffre d'affaires (jour/semaine/mois) dans le PDF. Les périodes sans vente apparaissent à 0 dans le graphique et les tableaux (SalesReport::timeline).
+
+## Rapport : export Excel (commit `45408ee`, déployé le 2026-12-16)
+- Bouton « Exporter Excel » : classeur .xlsx (Résumé, Ventes par jour/semaine/mois, Catégories, Marques, Paiements, Canaux, Villes, Produits, Analyse), montants numériques ; réutilise XlsxWriter (ReportSpreadsheet).

@@ -2,6 +2,7 @@
 
 | Commit | Date | Message |
 | --- | --- | --- |
+| `45408ee` | 2026-12-16 | Admin : export Excel du rapport (9 feuilles, montants numériques) |
 | `fe569cc` | 2026-12-16 | Rapport PDF : graphique des ventes, périodes sans vente affichées à zéro |
 | `9b89254` | 2026-12-16 | Admin : export PDF du rapport (version A4 imprimable) |
 | `6069c7f` | 2026-12-16 | Admin : rapports par date et période, analyse intelligente, ventes du jour, commandes en attente par défaut |
