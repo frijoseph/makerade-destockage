@@ -7,7 +7,10 @@ use App\Models\Customer;
 use App\Models\Order;
 use App\Models\OrderItem;
 use App\Models\Product;
+use App\OrderChannel;
 use App\OrderStatus;
+use App\PaymentMethod;
+use App\PaymentStatus;
 use Carbon\CarbonImmutable;
 use Carbon\CarbonPeriod;
 use Illuminate\Support\Collection;
@@ -23,10 +26,15 @@ class SalesReport
      * @var array<string, string>
      */
     public const PERIODS = [
+        'today' => 'Aujourd’hui',
+        'yesterday' => 'Hier',
         '7d' => '7 derniers jours',
         '30d' => '30 derniers jours',
         'month' => 'Ce mois-ci',
+        'last_month' => 'Mois dernier',
         '90d' => '90 derniers jours',
+        'year' => 'Cette année',
+        'custom' => 'Dates personnalisées',
     ];
 
     public readonly CarbonImmutable $from;
@@ -37,31 +45,89 @@ class SalesReport
 
     public readonly CarbonImmutable $previousTo;
 
-    public function __construct(public readonly string $period = '30d')
+    public function __construct(public readonly string $period = '30d', ?CarbonImmutable $customFrom = null, ?CarbonImmutable $customTo = null)
     {
         $today = CarbonImmutable::now()->endOfDay();
 
-        $this->to = $today;
-        $this->from = match ($period) {
-            '7d' => $today->subDays(6)->startOfDay(),
-            'month' => $today->startOfMonth(),
-            '90d' => $today->subDays(89)->startOfDay(),
-            default => $today->subDays(29)->startOfDay(),
+        [$from, $to] = match ($period) {
+            'today' => [$today->startOfDay(), $today],
+            'yesterday' => [$today->subDay()->startOfDay(), $today->subDay()],
+            '7d' => [$today->subDays(6)->startOfDay(), $today],
+            'month' => [$today->startOfMonth(), $today],
+            'last_month' => [$today->subMonthNoOverflow()->startOfMonth(), $today->subMonthNoOverflow()->endOfMonth()],
+            '90d' => [$today->subDays(89)->startOfDay(), $today],
+            'year' => [$today->startOfYear(), $today],
+            'custom' => self::customRange($customFrom, $customTo, $today),
+            default => [$today->subDays(29)->startOfDay(), $today],
         };
+
+        $this->from = $from;
+        $this->to = $to;
 
         $days = (int) $this->from->diffInDays($this->to) + 1;
         $this->previousTo = $this->from->subSecond();
         $this->previousFrom = $this->from->subDays($days);
     }
 
-    public static function fromRequest(?string $period): self
+    /**
+     * Builds a report from the request's period, or from its `from` / `to` dates (Y-m-d) when one is given.
+     */
+    public static function fromRequest(?string $period, ?string $from = null, ?string $to = null): self
     {
-        return new self(array_key_exists((string) $period, self::PERIODS) ? (string) $period : '30d');
+        $start = self::parseDate($from);
+        $end = self::parseDate($to);
+
+        if ($start !== null || $end !== null) {
+            return new self('custom', $start, $end);
+        }
+
+        return new self(array_key_exists((string) $period, self::PERIODS) && $period !== 'custom' ? (string) $period : '30d');
     }
 
     public function label(): string
     {
+        if ($this->period === 'custom') {
+            return 'Du '.$this->from->translatedFormat('j M Y').' au '.$this->to->translatedFormat('j M Y');
+        }
+
         return self::PERIODS[$this->period];
+    }
+
+    public function days(): int
+    {
+        return (int) $this->from->startOfDay()->diffInDays($this->to->startOfDay()) + 1;
+    }
+
+    /**
+     * @return array{0: CarbonImmutable, 1: CarbonImmutable}
+     */
+    private static function customRange(?CarbonImmutable $from, ?CarbonImmutable $to, CarbonImmutable $today): array
+    {
+        $to = $to?->endOfDay() ?? $today;
+        $from = $from?->startOfDay() ?? $to->subDays(29)->startOfDay();
+
+        if ($from->greaterThan($to)) {
+            [$from, $to] = [$to->startOfDay(), $from->endOfDay()];
+        }
+
+        if ($to->greaterThan($today)) {
+            $to = $today;
+        }
+
+        return [$from->greaterThan($to) ? $to->startOfDay() : $from, $to];
+    }
+
+    private static function parseDate(?string $value): ?CarbonImmutable
+    {
+        if ($value === null || ! preg_match('/^\d{4}-\d{2}-\d{2}$/', $value)) {
+            return null;
+        }
+
+        try {
+            return CarbonImmutable::createFromFormat('!Y-m-d', $value) ?: null;
+        } catch (\Throwable) {
+            return null;
+        }
     }
 
     /**
@@ -230,6 +296,173 @@ class SalesReport
             'low' => $low,
             'out' => $out,
             'healthy_rate' => $active > 0 ? (int) round(($active - $low - $out) / $active * 100) : 100,
+        ];
+    }
+
+    /**
+     * Sales grouped by day, ISO week or month (granularity chosen by the admin).
+     *
+     * @return Collection<int, array{key: string, label: string, orders: int, revenue: float, average: float, units: int}>
+     */
+    public function timeline(string $group = 'day'): Collection
+    {
+        $group = in_array($group, ['day', 'week', 'month'], true) ? $group : 'day';
+
+        $orders = Order::query()->billable()->whereBetween('placed_at', [$this->from, $this->to])
+            ->withSum('items as units', 'quantity')
+            ->get(['id', 'total', 'placed_at']);
+
+        return $orders
+            ->groupBy(fn (Order $order): string => match ($group) {
+                'week' => $order->placed_at->copy()->startOfWeek()->toDateString(),
+                'month' => $order->placed_at->format('Y-m'),
+                default => $order->placed_at->toDateString(),
+            })
+            ->map(function (Collection $rows, string $key) use ($group): array {
+                $revenue = (float) $rows->sum('total');
+
+                return [
+                    'key' => $key,
+                    'label' => match ($group) {
+                        'week' => 'Sem. du '.CarbonImmutable::parse($key)->translatedFormat('j M'),
+                        'month' => CarbonImmutable::parse($key.'-01')->translatedFormat('F Y'),
+                        default => CarbonImmutable::parse($key)->translatedFormat('D j M'),
+                    },
+                    'orders' => $rows->count(),
+                    'revenue' => $revenue,
+                    'average' => $rows->count() > 0 ? $revenue / $rows->count() : 0.0,
+                    'units' => (int) $rows->sum('units'),
+                ];
+            })
+            ->sortKeys()
+            ->values();
+    }
+
+    /**
+     * Revenue split by payment method, channel or delivery city.
+     *
+     * @param  'payment_method'|'channel'|'shipping_city'  $column
+     * @return Collection<int, array{name: string, orders: int, value: float, share: float}>
+     */
+    public function breakdown(string $column, int $limit = 8): Collection
+    {
+        abort_unless(in_array($column, ['payment_method', 'channel', 'shipping_city'], true), 500);
+
+        $rows = Order::query()->billable()->whereBetween('placed_at', [$this->from, $this->to])
+            ->groupBy($column)
+            ->selectRaw($column.' as name, COUNT(*) as orders, SUM(total) as value')
+            ->orderByDesc('value')
+            ->get()
+            ->map(function ($row) use ($column): array {
+                $raw = $row->getRawOriginal('name');
+
+                return [
+                    'name' => match ($column) {
+                        'payment_method' => PaymentMethod::tryFrom((string) $raw)?->label() ?? (string) $raw,
+                        'channel' => OrderChannel::tryFrom((string) $raw)?->label() ?? (string) $raw,
+                        default => trim((string) $raw) !== '' ? (string) $raw : 'Non renseignée',
+                    },
+                    'orders' => (int) $row->orders,
+                    'value' => (float) $row->value,
+                ];
+            });
+
+        $total = max((float) $rows->sum('value'), 0.01);
+
+        return $rows->take($limit)->map(fn (array $row): array => $row + ['share' => round($row['value'] / $total * 100, 1)])->values();
+    }
+
+    /**
+     * Revenue by brand over the period.
+     *
+     * @return Collection<int, array{name: string, units: int, value: float, share: float}>
+     */
+    public function revenueByBrand(int $limit = 8): Collection
+    {
+        $rows = OrderItem::query()
+            ->join('orders', 'orders.id', '=', 'order_items.order_id')
+            ->join('products', 'products.id', '=', 'order_items.product_id')
+            ->leftJoin('brands', 'brands.id', '=', 'products.brand_id')
+            ->whereIn('orders.status', $this->billableValues())
+            ->whereBetween('orders.placed_at', [$this->from, $this->to])
+            ->groupBy('brands.id', 'brands.name')
+            ->selectRaw('brands.name as name, SUM(order_items.quantity) as units, SUM(order_items.line_total) as value')
+            ->orderByDesc('value')
+            ->get()
+            ->map(fn ($row): array => ['name' => $row->name ?? 'Sans marque', 'units' => (int) $row->units, 'value' => (float) $row->value]);
+
+        $total = max((float) $rows->sum('value'), 0.01);
+
+        return $rows->take($limit)->map(fn (array $row): array => $row + ['share' => round($row['value'] / $total * 100, 1)])->values();
+    }
+
+    /**
+     * Orders (not cancelled) by hour of the day and by weekday, to see when customers buy.
+     *
+     * @return array{hours: array<int, int>, weekdays: array<int, int>}
+     */
+    public function rhythm(): array
+    {
+        $hours = array_fill(0, 24, 0);
+        $weekdays = array_fill(1, 7, 0);
+
+        Order::query()->where('status', '!=', OrderStatus::Cancelled->value)->whereBetween('placed_at', [$this->from, $this->to])
+            ->get(['placed_at'])
+            ->each(function (Order $order) use (&$hours, &$weekdays): void {
+                $hours[(int) $order->placed_at->format('G')]++;
+                $weekdays[$order->placed_at->dayOfWeekIso]++;
+            });
+
+        return ['hours' => $hours, 'weekdays' => $weekdays];
+    }
+
+    /**
+     * Order handling health over the period: waiting, unpaid, cancelled.
+     *
+     * @return array{received: int, pending: int, pending_amount: float, cancelled: int, cancel_rate: float, unpaid_delivered: int, collected: float}
+     */
+    public function operations(): array
+    {
+        $orders = Order::query()->whereBetween('placed_at', [$this->from, $this->to])->get(['status', 'payment_status', 'total']);
+        $pending = $orders->where('status', OrderStatus::Pending);
+        $cancelled = $orders->where('status', OrderStatus::Cancelled);
+
+        return [
+            'received' => $orders->count(),
+            'pending' => $pending->count(),
+            'pending_amount' => (float) $pending->sum('total'),
+            'cancelled' => $cancelled->count(),
+            'cancel_rate' => $orders->count() > 0 ? round($cancelled->count() / $orders->count() * 100, 1) : 0.0,
+            'unpaid_delivered' => $orders->where('status', OrderStatus::Delivered)->where('payment_status', PaymentStatus::Unpaid)->count(),
+            'collected' => (float) $orders->where('payment_status', PaymentStatus::Paid)->sum('total'),
+        ];
+    }
+
+    /**
+     * Snapshot of today's sales for the dashboard: revenue, orders received, waiting orders, compared with yesterday.
+     *
+     * @return array{revenue: float, revenue_change: float|null, orders: int, orders_change: float|null, received: int, pending: int, pending_amount: float, units: int, last_order: CarbonImmutable|null}
+     */
+    public static function today(): array
+    {
+        $today = new self('today');
+        $yesterday = new self('yesterday');
+        $current = $today->aggregate($today->from, $today->to);
+        $previous = $today->aggregate($yesterday->from, $yesterday->to);
+        $waiting = Order::query()->where('status', OrderStatus::Pending->value);
+        $received = Order::query()->whereBetween('placed_at', [$today->from, $today->to])->count();
+        $last = Order::query()->where('status', '!=', OrderStatus::Cancelled->value)->whereBetween('placed_at', [$today->from, $today->to])->max('placed_at');
+
+        return [
+            'revenue' => $current['revenue'],
+            'revenue_change' => $today->change($current['revenue'], $previous['revenue']),
+            'orders' => $current['orders'],
+            'orders_change' => $today->change($current['orders'], $previous['orders']),
+            'received' => $received,
+            'pending' => (clone $waiting)->count(),
+            'pending_amount' => (float) (clone $waiting)->sum('total'),
+            'units' => $today->unitsSold($today->from, $today->to),
+            'last_order' => $last ? CarbonImmutable::parse($last) : null,
         ];
     }
 

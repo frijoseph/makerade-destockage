@@ -13,10 +13,11 @@ class DashboardController extends Controller
 {
     public function __invoke(Request $request): View
     {
-        $report = SalesReport::fromRequest($request->query('period'));
+        $report = SalesReport::fromRequest($request->query('period'), $request->query('from'), $request->query('to'));
 
         return view('admin.dashboard', [
             'report' => $report,
+            'today' => SalesReport::today(),
             'totals' => $report->totals(),
             'dailyRevenue' => $report->dailyRevenue(),
             'dailyOrders' => $report->dailyOrders(),

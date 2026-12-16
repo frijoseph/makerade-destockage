@@ -28,6 +28,7 @@
         ['label' => 'Ventes', 'links' => [
             ['admin.orders.index', 'admin.orders.*', 'orders', 'Commandes', $pendingOrders ?: null],
             ['admin.customers.index', 'admin.customers.*', 'users', 'Clients', null],
+            ['admin.reports.index', 'admin.reports.*', 'pie', 'Rapports', null],
         ]],
         ['label' => 'Catalogue', 'links' => [
             ['admin.products.index', 'admin.products.*', 'box', 'Produits', null],

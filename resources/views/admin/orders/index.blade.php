@@ -6,31 +6,31 @@
 
 @section('title', 'Commandes')
 @section('heading', 'Commandes')
-@section('subheading', 'Suivez et traitez les commandes du site, de WhatsApp et du téléphone.')
+@section('subheading', 'Les commandes en attente s’affichent d’abord : traitez-les en premier.')
 @section('actions')
     <a href="{{ route('admin.orders.create') }}" class="btn btn-primary"><x-admin.icon name="plus" :size="18" :stroke="2.4" /> <span class="lbl-long">Saisir une commande</span><span class="lbl-short">Commande</span></a>
 @endsection
 
 @section('content')
 <section class="stat-grid">
-    <x-admin.stat tone="violet" icon="orders" label="Commandes" :value="$statusCounts->sum()" />
+    <x-admin.stat tone="violet" icon="orders" label="Commandes" :value="$statusCounts->sum()" :href="route('admin.orders.index', ['status' => 'all'])" />
     <x-admin.stat tone="orange" icon="clock" label="En attente" :value="$statusCounts['pending'] ?? 0" hint="à confirmer" :href="route('admin.orders.index', ['status' => 'pending'])" />
     <x-admin.stat tone="blue" icon="truck" label="À expédier" :value="($statusCounts['confirmed'] ?? 0) + ($statusCounts['processing'] ?? 0)" hint="confirmées / en préparation" />
     <x-admin.stat tone="green" icon="check" label="Livrées" :value="$statusCounts['delivered'] ?? 0" />
 </section>
 
 <nav class="tabs" aria-label="Filtrer par statut">
-    <a href="{{ route('admin.orders.index', request()->except(['status', 'page'])) }}" @class(['is-active' => ! request('status')])>Toutes <em>{{ $statusCounts->sum() }}</em></a>
-    @foreach (OrderStatus::cases() as $status)
-        <a href="{{ route('admin.orders.index', ['status' => $status->value] + request()->except(['status', 'page'])) }}" @class(['is-active' => request('status') === $status->value])>
-            {{ $status->label() }} <em>{{ $statusCounts[$status->value] ?? 0 }}</em>
+    @foreach ([OrderStatus::Pending, OrderStatus::Confirmed, OrderStatus::Processing, OrderStatus::Shipped, OrderStatus::Delivered, OrderStatus::Cancelled] as $tab)
+        <a href="{{ route('admin.orders.index', ['status' => $tab->value] + request()->except(['status', 'page'])) }}" @class(['is-active' => $status === $tab->value])>
+            {{ $tab->label() }} <em>{{ $statusCounts[$tab->value] ?? 0 }}</em>
         </a>
     @endforeach
+    <a href="{{ route('admin.orders.index', ['status' => 'all'] + request()->except(['status', 'page'])) }}" @class(['is-active' => $status === 'all'])>Toutes <em>{{ $statusCounts->sum() }}</em></a>
 </nav>
 
 <section class="card">
     <form method="GET" class="toolbar fold-toolbar" data-filters style="margin-bottom: 18px">
-        @if (request('status'))<input type="hidden" name="status" value="{{ request('status') }}">@endif
+        <input type="hidden" name="status" value="{{ $status }}">
         <label class="search grow">
             <x-admin.icon name="search" :size="18" />
             <span class="sr-only">Rechercher</span>
@@ -39,10 +39,12 @@
         <button type="button" class="btn filters-toggle" aria-expanded="false" onclick="const f=this.closest('form');this.setAttribute('aria-expanded',f.classList.toggle('filters-open'))"><x-admin.icon name="filter" :size="16" /> Filtres</button>
         <select name="period" aria-label="Période" data-label="Période">
             <option value="">Toutes les périodes</option>
-            @foreach (['today' => 'Aujourd’hui', '7d' => '7 derniers jours', '30d' => '30 derniers jours', 'month' => 'Ce mois-ci'] as $value => $label)
+            @foreach (collect(\App\Support\SalesReport::PERIODS)->except('custom')->all() as $value => $label)
                 <option value="{{ $value }}" @selected(request('period') === $value)>{{ $label }}</option>
             @endforeach
         </select>
+        <input type="date" name="from" value="{{ request('from') }}" max="{{ now()->format('Y-m-d') }}" aria-label="Du" data-label="Du" title="Du">
+        <input type="date" name="to" value="{{ request('to') }}" max="{{ now()->format('Y-m-d') }}" aria-label="Au" data-label="Au" title="Au">
         <select name="payment" aria-label="Paiement" data-label="Paiement">
             <option value="">Tous les paiements</option>
             @foreach (PaymentStatus::cases() as $payment)
@@ -86,7 +88,7 @@
                     </td>
                 </tr>
             @empty
-                <tr><td colspan="9" class="empty">Aucune commande ne correspond à ces filtres.</td></tr>
+                <tr><td colspan="9" class="empty">{{ $status === 'pending' ? 'Aucune commande en attente : tout est traité 🎉' : 'Aucune commande ne correspond à ces filtres.' }}</td></tr>
             @endforelse
             </tbody>
         </table>

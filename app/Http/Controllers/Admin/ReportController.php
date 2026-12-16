@@ -1,0 +1,80 @@
+<?php
+
+namespace App\Http\Controllers\Admin;
+
+use App\Http\Controllers\Controller;
+use App\Support\SalesInsights;
+use App\Support\SalesReport;
+use Illuminate\Http\Request;
+use Illuminate\View\View;
+use Symfony\Component\HttpFoundation\StreamedResponse;
+
+class ReportController extends Controller
+{
+    public function index(Request $request): View
+    {
+        $report = $this->report($request);
+        $group = $this->group($request, $report);
+        $totals = $report->totals();
+
+        return view('admin.reports.index', [
+            'report' => $report,
+            'group' => $group,
+            'totals' => $totals,
+            'timeline' => $report->timeline($group),
+            'dailyRevenue' => $report->dailyRevenue(),
+            'dailyOrders' => $report->dailyOrders(),
+            'byCategory' => $report->revenueByCategory(),
+            'byBrand' => $report->revenueByBrand(),
+            'byPayment' => $report->breakdown('payment_method'),
+            'byChannel' => $report->breakdown('channel'),
+            'byCity' => $report->breakdown('shipping_city'),
+            'topProducts' => $report->topProducts(10),
+            'statusCounts' => $report->ordersByStatus(),
+            'operations' => $report->operations(),
+            'rhythm' => $report->rhythm(),
+            'newCustomers' => $report->newCustomers(),
+            'insights' => (new SalesInsights($report))->all(),
+        ]);
+    }
+
+    public function export(Request $request): StreamedResponse
+    {
+        $report = $this->report($request);
+        $group = $this->group($request, $report);
+        $rows = $report->timeline($group);
+
+        return response()->streamDownload(function () use ($rows): void {
+            $out = fopen('php://output', 'w');
+            fwrite($out, "\xEF\xBB\xBF");
+            fputcsv($out, ['periode', 'commandes', 'articles', 'chiffre_affaires', 'panier_moyen'], ';');
+            foreach ($rows as $row) {
+                fputcsv($out, [$row['label'], $row['orders'], $row['units'], round($row['revenue'], 2), round($row['average'], 2)], ';');
+            }
+            fclose($out);
+        }, 'rapport-ventes-'.$report->from->format('Y-m-d').'_'.$report->to->format('Y-m-d').'.csv', ['Content-Type' => 'text/csv; charset=UTF-8']);
+    }
+
+    private function report(Request $request): SalesReport
+    {
+        return SalesReport::fromRequest($request->query('period'), $request->query('from'), $request->query('to'));
+    }
+
+    /**
+     * Grouping by day, week or month: the requested one, or a sensible default for the length of the period.
+     */
+    private function group(Request $request, SalesReport $report): string
+    {
+        $group = (string) $request->query('group');
+
+        if (in_array($group, ['day', 'week', 'month'], true)) {
+            return $group;
+        }
+
+        return match (true) {
+            $report->days() > 120 => 'month',
+            $report->days() > 45 => 'week',
+            default => 'day',
+        };
+    }
+}

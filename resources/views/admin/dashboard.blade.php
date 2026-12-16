@@ -17,19 +17,40 @@
 @section('subheading', 'Voici ce qui se passe dans votre boutique aujourd’hui.')
 
 @section('actions')
-    <form method="GET" class="period">
-        <x-admin.icon name="calendar" :size="18" />
-        <label class="sr-only" for="period">Période</label>
-        <select id="period" name="period" data-autosubmit>
-            @foreach (\App\Support\SalesReport::PERIODS as $key => $label)
-                <option value="{{ $key }}" @selected($report->period === $key)>{{ $label }}</option>
-            @endforeach
-        </select>
-        <noscript><button class="btn btn-sm">OK</button></noscript>
-    </form>
+    <x-admin.period-filter :report="$report" />
+    <a href="{{ route('admin.reports.index', request()->query()) }}" class="btn"><x-admin.icon name="pie" :size="16" /> <span class="lbl-long">Rapports détaillés</span><span class="lbl-short">Rapports</span></a>
 @endsection
 
 @section('content')
+<section class="card today-card">
+    <header class="card-head">
+        <h2>Ventes du jour</h2>
+        <span class="chip">{{ now()->translatedFormat('l j F') }}</span>
+    </header>
+    <div class="today-grid">
+        <div>
+            <small>Chiffre d’affaires</small>
+            <b>{{ Money::format($today['revenue']) }}</b>
+            @if ($today['revenue_change'] !== null)<small class="{{ $today['revenue_change'] >= 0 ? 'up' : 'down' }}">{{ $today['revenue_change'] >= 0 ? '+' : '−' }} {{ number_format(abs($today['revenue_change']), 1, ',', ' ') }} % vs hier</small>@else<small>pas de vente hier</small>@endif
+        </div>
+        <div>
+            <small>Commandes confirmées</small>
+            <b>{{ $today['orders'] }}</b>
+            <small>{{ $today['units'] }} article(s) vendu(s)</small>
+        </div>
+        <a href="{{ route('admin.orders.index', ['period' => 'today', 'status' => 'all']) }}">
+            <small>Commandes reçues</small>
+            <b>{{ $today['received'] }}</b>
+            <small>{{ $today['last_order'] ? 'dernière à '.$today['last_order']->format('H:i') : 'aucune pour l’instant' }}</small>
+        </a>
+        <a href="{{ route('admin.orders.index', ['status' => 'pending']) }}">
+            <small>À traiter</small>
+            <b>{{ $today['pending'] }}</b>
+            <small>en attente · {{ Money::format($today['pending_amount']) }}</small>
+        </a>
+    </div>
+</section>
+
 <section class="kpis">
     <x-admin.kpi tone="violet" icon="wallet" label="Chiffre d’affaires" :value="Money::format($totals['revenue'])"
                  :change="$totals['revenue_change']" caption="vs période précédente" :spark="$dailyRevenue->values()->all()" />

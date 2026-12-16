@@ -13,6 +13,7 @@ use App\PaymentStatus;
 use App\Support\Mail\Notifier;
 use App\Support\OrderPlacement;
 use App\Support\Push;
+use App\Support\SalesReport;
 use Carbon\CarbonInterface;
 use DomainException;
 use Illuminate\Http\RedirectResponse;
@@ -24,14 +25,16 @@ class OrderController extends Controller
 {
     public function index(Request $request): View
     {
+        $status = $this->activeStatus($request);
+
         $orders = Order::query()
             ->with('customer')
             ->withSum('items as units', 'quantity')
-            ->when($request->query('status'), fn ($query, $status) => $query->where('status', $status))
+            ->when($status !== 'all', fn ($query) => $query->where('status', $status))
             ->when($request->query('payment'), fn ($query, $payment) => $query->where('payment_status', $payment))
             ->when($request->query('channel'), fn ($query, $channel) => $query->where('channel', $channel))
             ->when($request->query('method'), fn ($query, $method) => $query->where('payment_method', $method))
-            ->when($this->periodStart($request->query('period')), fn ($query, $from) => $query->where('placed_at', '>=', $from))
+            ->when($this->placedBetween($request), fn ($query, array $range) => $query->whereBetween('placed_at', $range))
             ->when($request->query('q'), function ($query, $search): void {
                 $query->where(function ($query) use ($search): void {
                     $query->where('number', 'like', "%{$search}%")
@@ -40,27 +43,55 @@ class OrderController extends Controller
                             ->orWhere('phone', 'like', "%{$search}%"));
                 });
             })
+            ->when($status === 'all', fn ($query) => $query->orderByRaw('CASE WHEN status = ? THEN 0 ELSE 1 END', [OrderStatus::Pending->value]))
             ->latest('placed_at')
             ->paginate(20)
             ->withQueryString();
 
         $statusCounts = Order::query()->selectRaw('status, COUNT(*) as aggregate')->groupBy('status')->pluck('aggregate', 'status');
 
-        return view('admin.orders.index', compact('orders', 'statusCounts'));
+        return view('admin.orders.index', compact('orders', 'statusCounts', 'status'));
     }
 
     /**
-     * Start date of a quick period filter (today, 7d, 30d, month).
+     * Status tab shown: `pending` by default (orders to handle first), `all` to list everything.
      */
-    private function periodStart(?string $period): ?CarbonInterface
+    private function activeStatus(Request $request): string
     {
-        return match ($period) {
-            'today' => now()->startOfDay(),
-            '7d' => now()->subDays(6)->startOfDay(),
-            '30d' => now()->subDays(29)->startOfDay(),
-            'month' => now()->startOfMonth(),
-            default => null,
-        };
+        $status = (string) $request->query('status');
+
+        if ($status === 'all' || OrderStatus::tryFrom($status) !== null) {
+            return $status;
+        }
+
+        return OrderStatus::Pending->value;
+    }
+
+    /**
+     * Date range of the period filter (quick period or from / to dates), or null for no restriction.
+     *
+     * @return array{0: CarbonInterface, 1: CarbonInterface}|null
+     */
+    private function placedBetween(Request $request): ?array
+    {
+        $from = $request->query('from');
+        $to = $request->query('to');
+
+        if ($from || $to) {
+            $report = SalesReport::fromRequest(null, $from ? (string) $from : null, $to ? (string) $to : null);
+
+            return [$report->from, $report->to];
+        }
+
+        $period = (string) $request->query('period');
+
+        if (! array_key_exists($period, SalesReport::PERIODS) || $period === 'custom') {
+            return null;
+        }
+
+        $report = new SalesReport($period);
+
+        return [$report->from, $report->to];
     }
 
     public function create(): View

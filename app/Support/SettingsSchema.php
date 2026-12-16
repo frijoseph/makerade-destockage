@@ -54,6 +54,9 @@ class SettingsSchema
                     'order_prefix' => ['type' => 'text', 'label' => 'Préfixe des numéros de commande', 'help' => 'Ex. MK → MK-2026-00042.', 'default' => 'MK', 'rules' => ['required', 'alpha_num', 'max:6']],
                     'sku_prefix' => ['type' => 'text', 'label' => 'Préfixe des références produit', 'default' => 'MK', 'rules' => ['required', 'alpha_num', 'max:6']],
                     'default_low_stock_threshold' => ['type' => 'number', 'label' => 'Seuil d’alerte stock proposé pour un nouveau produit', 'default' => 10, 'rules' => ['required', 'integer', 'min:0']],
+                    'report_pending_alert_hours' => ['type' => 'number', 'label' => 'Rapports : alerte commande en attente après (heures)', 'help' => 'Une commande « En attente » plus ancienne est signalée dans les analyses.', 'default' => 24, 'rules' => ['required', 'integer', 'min:1', 'max:720']],
+                    'report_cover_days' => ['type' => 'number', 'label' => 'Rapports : alerte rupture si le stock couvre moins de (jours)', 'help' => 'Calculé d’après le rythme des ventes de la période analysée.', 'default' => 14, 'rules' => ['required', 'integer', 'min:1', 'max:365']],
+                    'report_cancel_alert_rate' => ['type' => 'number', 'label' => 'Rapports : alerte si les annulations dépassent (%)', 'default' => 15, 'rules' => ['required', 'integer', 'min:1', 'max:100']],
                 ],
             ],
             'contact' => [
