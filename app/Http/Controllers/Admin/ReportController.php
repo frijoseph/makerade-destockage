@@ -5,8 +5,10 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Support\SalesInsights;
 use App\Support\SalesReport;
+use App\Support\Spreadsheet\ReportSpreadsheet;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
+use Symfony\Component\HttpFoundation\BinaryFileResponse;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class ReportController extends Controller
@@ -69,6 +71,14 @@ class ReportController extends Controller
             }
             fclose($out);
         }, 'rapport-ventes-'.$report->from->format('Y-m-d').'_'.$report->to->format('Y-m-d').'.csv', ['Content-Type' => 'text/csv; charset=UTF-8']);
+    }
+
+    public function excel(Request $request): BinaryFileResponse
+    {
+        $report = $this->report($request);
+        $path = ReportSpreadsheet::build($report, $this->group($request, $report));
+
+        return response()->download($path, 'rapport-ventes-'.$report->from->format('Y-m-d').'_'.$report->to->format('Y-m-d').'.xlsx', ['Content-Type' => 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'])->deleteFileAfterSend();
     }
 
     private function report(Request $request): SalesReport

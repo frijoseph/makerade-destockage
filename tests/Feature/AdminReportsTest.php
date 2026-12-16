@@ -122,6 +122,22 @@ class AdminReportsTest extends TestCase
             ->assertSee('Meilleurs produits');
     }
 
+    public function test_report_can_be_exported_to_excel(): void
+    {
+        Order::factory()->create(['status' => OrderStatus::Confirmed, 'total' => 8000, 'placed_at' => now()->subDay()]);
+
+        $response = $this->get(route('admin.reports.excel', ['period' => '30d', 'group' => 'week']))->assertOk();
+        $file = $response->baseResponse->getFile()->getPathname();
+
+        $zip = new \ZipArchive;
+        $this->assertTrue($zip->open($file) === true);
+        $workbook = $zip->getFromName('xl/workbook.xml');
+        $this->assertStringContainsString('Ventes par semaine', $workbook);
+        $this->assertStringContainsString('Résumé', $workbook);
+        $this->assertStringContainsString('<v>8000</v>', $zip->getFromName('xl/worksheets/sheet1.xml'));
+        $zip->close();
+    }
+
     public function test_reports_require_admin_access(): void
     {
         auth()->logout();

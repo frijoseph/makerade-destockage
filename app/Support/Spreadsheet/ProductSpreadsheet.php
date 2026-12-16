@@ -430,7 +430,7 @@ class ProductSpreadsheet
         ];
     }
 
-    private static function headerColor(): string
+    public static function headerColor(): string
     {
         $color = (string) Setting::get('theme_color');
 

@@ -16,6 +16,7 @@
 @section('actions')
     <x-admin.period-filter :report="$report" :group="$group" :with-group="true" />
     <a href="{{ route('admin.reports.pdf', $query + ['auto' => 1]) }}" target="_blank" rel="noopener" class="btn"><x-admin.icon name="printer" :size="16" /> <span class="lbl-long">Exporter PDF</span><span class="lbl-short">PDF</span></a>
+    <a href="{{ route('admin.reports.excel', $query) }}" class="btn"><x-admin.icon name="download" :size="16" /> <span class="lbl-long">Exporter Excel</span><span class="lbl-short">Excel</span></a>
     <a href="{{ route('admin.reports.export', $query) }}" class="btn"><x-admin.icon name="download" :size="16" /> <span class="lbl-long">Exporter CSV</span><span class="lbl-short">CSV</span></a>
 @endsection
 
