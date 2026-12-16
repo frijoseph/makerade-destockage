@@ -321,7 +321,7 @@ class ShopSettings
     /**
      * Announcement bar messages with their links resolved.
      *
-     * @return list<array{icon: string, text: string, url: string}>
+     * @return list<array{icon: string, text: string, url: string, image: string|null}>
      */
     public function announcements(): array
     {
@@ -335,6 +335,7 @@ class ShopSettings
                 'icon' => $item['icon'] ?? 'tag',
                 'text' => Setting::interpolate($item['text']),
                 'url' => ($item['url'] ?? '') !== '' ? Setting::link($item['url']) : '',
+                'image' => Setting::imageUrl($item['image'] ?? null),
             ])->values()->all();
     }
 

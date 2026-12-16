@@ -8,9 +8,9 @@
         <div class="annbar-track" data-ann>
             @foreach ($announcements as $i => $item)
                 @if ($item['url'])
-                    <a href="{{ $item['url'] }}" @class(['ann-item', 'is-active' => $i === 0])><x-icon :name="$item['icon']" :size="16" :stroke="2" /> <span>{{ $item['text'] }}</span></a>
+                    <a href="{{ $item['url'] }}" @class(['ann-item', 'is-active' => $i === 0])>@include('partials.announcement-icon', ['item' => $item]) <span>{{ $item['text'] }}</span></a>
                 @else
-                    <span @class(['ann-item', 'is-active' => $i === 0])><x-icon :name="$item['icon']" :size="16" :stroke="2" /> <span>{{ $item['text'] }}</span></span>
+                    <span @class(['ann-item', 'is-active' => $i === 0])>@include('partials.announcement-icon', ['item' => $item]) <span>{{ $item['text'] }}</span></span>
                 @endif
             @endforeach
         </div>

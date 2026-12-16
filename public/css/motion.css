@@ -387,3 +387,24 @@ html { -webkit-tap-highlight-color: transparent; }
 @media (max-width: 720px) {
   .newsband .news-form input, .news-form .phone-field input { font-size: 16px; }
 }
+
+/* Barre d'annonces animée : icônes qui bougent, reflet qui balaie la barre, GIF facultatif */
+.ann-ic{display:inline-flex}
+.ann-gif{height:22px;width:auto;display:block;flex-shrink:0}
+.annbar{overflow:hidden}
+.annbar::after{content:'';position:absolute;top:0;bottom:0;left:-40%;width:30%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.22),transparent);transform:skewX(-18deg);animation:annShine 5.5s ease-in-out infinite;pointer-events:none}
+.ann-item.is-active .ann-ic-truck svg{animation:annDrive 1.8s ease-in-out infinite}
+.ann-item.is-active .ann-ic-tag svg{animation:annSwing 1.6s ease-in-out infinite;transform-origin:50% 0}
+.ann-item.is-active .ann-ic-shield svg,.ann-item.is-active .ann-ic-shieldcheck svg{animation:annPulse 1.4s ease-in-out infinite}
+.ann-item.is-active .ann-ic:not(.ann-ic-truck):not(.ann-ic-tag):not(.ann-ic-shield):not(.ann-ic-shieldcheck) svg{animation:annPulse 1.8s ease-in-out infinite}
+@keyframes annShine{0%,55%{left:-40%}100%{left:130%}}
+@keyframes annDrive{0%,100%{transform:translateX(-2px)}50%{transform:translateX(3px)}}
+@keyframes annSwing{0%,100%{transform:rotate(-14deg)}50%{transform:rotate(14deg)}}
+@keyframes annPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.22)}}
+@media (prefers-reduced-motion:reduce){.annbar::after,.ann-ic svg{animation:none!important}}
+
+/* Diaporama d'accueil : visuels publicitaires larges, personnages visibles (ordinateur) */
+@media (min-width:1025px){
+  .fhero .fhero-img.alt{width:66%}
+  .fhero .fhero-img.alt>img:first-child{object-fit:cover;object-position:right center}
+}
