@@ -2,6 +2,7 @@
 
 | Commit | Date | Message |
 | --- | --- | --- |
+| `9b89254` | 2026-12-16 | Admin : export PDF du rapport (version A4 imprimable) |
 | `6069c7f` | 2026-12-16 | Admin : rapports par date et période, analyse intelligente, ventes du jour, commandes en attente par défaut |
 | `39f7037` | 2026-12-16 | Accueil : fin du tremblement (hystérésis de l'en-tête rétréci, pas d'ancre de défilement) |
 | `f5ab27e` | 2026-12-16 | Accueil : bannière Fraîcheur avec vraies marques, séparateur de milliers par défaut en espace |

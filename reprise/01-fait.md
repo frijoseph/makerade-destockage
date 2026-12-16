@@ -334,3 +334,6 @@ Inspiration : analyse de jumia.ci (web et mobile), mécaniques seulement (pas de
 - Page Rapports (menu Ventes) : périodes rapides + dates libres, regroupement jour/semaine/mois, KPI comparés, ventilations (catégorie, marque, paiement, canal, ville), rythme (jours/heures), suivi des commandes, meilleurs produits, export CSV. Analyse intelligente (SalesInsights) avec seuils réglables (Boutique : attente 24 h, couverture stock 14 j, annulations 15 %).
 - Tableau de bord : carte « Ventes du jour » (vs hier) + sélecteur de période étendu.
 - Commandes : onglet « En attente » en premier et par défaut (`status=all` pour tout voir, en attente d'abord), filtre Du/Au.
+
+## Admin : export PDF du rapport (commit `9b89254`, déployé le 2026-12-16)
+- Bouton « Exporter PDF » sur Rapports : page A4 imprimable (documents/report) qui ouvre l'impression du navigateur (« Enregistrer au format PDF »). Aucune bibliothèque ajoutée.
