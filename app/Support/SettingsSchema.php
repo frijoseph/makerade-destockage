@@ -93,7 +93,7 @@ class SettingsSchema
                     'currency_position' => ['type' => 'select', 'label' => 'Position du symbole', 'default' => 'after', 'options' => ['before' => 'Avant ($10)', 'after' => 'Après (10 FCFA)']],
                     'currency_decimals' => ['type' => 'select', 'label' => 'Décimales', 'default' => '0', 'options' => ['2' => '2 (10.50)', '0' => '0 (1 050)']],
                     'decimal_separator' => ['type' => 'select', 'label' => 'Séparateur décimal', 'default' => 'dot', 'options' => ['dot' => 'Point (10.50)', 'comma' => 'Virgule (10,50)']],
-                    'thousands_separator' => ['type' => 'select', 'label' => 'Séparateur de milliers', 'default' => 'comma', 'options' => ['comma' => 'Virgule (1,000)', 'space' => 'Espace (1 000)', 'dot' => 'Point (1.000)', 'none' => 'Aucun (1000)']],
+                    'thousands_separator' => ['type' => 'select', 'label' => 'Séparateur de milliers', 'default' => 'space', 'options' => ['comma' => 'Virgule (1,000)', 'space' => 'Espace (1 000)', 'dot' => 'Point (1.000)', 'none' => 'Aucun (1000)']],
                     'payment_methods' => ['type' => 'checkboxes', 'label' => 'Moyens de paiement proposés', 'default' => ['cash_on_delivery', 'orange_money', 'mtn_momo', 'wave', 'moov_money'], 'options' => collect(PaymentMethod::cases())->mapWithKeys(fn (PaymentMethod $method): array => [$method->value => $method->defaultLabel()])->all()],
                     ...self::paymentFields(),
                 ],
@@ -190,7 +190,7 @@ class SettingsSchema
                         ['style' => 'fb-cream', 'title' => 'Soins & bien-être, plus de douceur', 'text' => '', 'button_label' => 'Acheter les soins', 'url' => '/shop?cat=soins', 'image' => 'img/home/ban-soins.jpg', 'badge' => ''],
                         ['style' => 'fb-pink', 'title' => 'Linge propre, parfum de frais', 'text' => '', 'button_label' => 'Acheter les lessives', 'url' => '/shop?cat=lessive', 'image' => 'img/home/ban-lessive.jpg', 'badge' => ''],
                         ['style' => 'fb-gold', 'title' => 'Bons plans du moment', 'text' => 'Nos plus fortes remises', 'button_label' => 'Voir les offres', 'url' => '/best-deals', 'image' => 'img/home/ban-offres.jpg', 'badge' => 'auto:all'],
-                        ['style' => 'fb-light', 'title' => 'Propre, net et frais au quotidien', 'text' => 'Des produits d’hygiène et de propreté importés, fiables et abordables.', 'button_label' => 'En savoir plus', 'url' => '/page/about', 'image' => 'img/home/ban-fraicheur.jpg', 'badge' => ''],
+                        ['style' => 'fb-light', 'title' => 'Propre, net et frais au quotidien', 'text' => 'Des produits d’hygiène et de propreté importés, fiables et abordables.', 'button_label' => 'En savoir plus', 'url' => '/page/about', 'image' => 'img/home/ban-fraicheur-2.jpg', 'badge' => ''],
                     ], 'fields' => [
                         'style' => ['type' => 'select', 'label' => 'Couleur', 'options' => ['fb-peach2' => 'Pêche', 'fb-cream' => 'Crème', 'fb-pink' => 'Rose', 'fb-gold' => 'Doré', 'fb-light' => 'Vert clair']],
                         'title' => ['type' => 'text', 'label' => 'Titre'],
