@@ -320,3 +320,7 @@ Inspiration : analyse de jumia.ci (web et mobile), mécaniques seulement (pas de
 
 ## Accueil : visuels réels (commit `b4e4508`, déployé le 2026-12-16)
 - 3 slides et 5 bannières recomposées avec les photos produits (public/img/home/, cartes blanches sur fond doux) ; textes et liens adaptés (lessives, maison, soins). Les valeurs par défaut changent ; des slides déjà enregistrées dans l'admin restent prioritaires.
+
+## Accueil : humains et vraies marques (commit `dcf2915`, déployé le 2026-12-16)
+- 4 slides (lessives avec lave-linge, maison en famille, soins en couple, offre spéciale fêtes) et 2 bannières avec des personnes et les vraies marques (Skip, Le Chat, Ariel, Gama, Ambi Pur, Sanytol, Le Petit Marseillais) ; rendus ChatGPT à partir des photos produits. Défauts modifiables dans Réglages.
+- Barre d'annonces animée (CSS) + image/GIF optionnel par message.

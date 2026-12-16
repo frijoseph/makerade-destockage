@@ -2,6 +2,7 @@
 
 | Commit | Date | Message |
 | --- | --- | --- |
+| `dcf2915` | 2026-12-16 | Accueil : slides et bannières avec humains et vraies marques, barre d'annonces animée |
 | `b4e4508` | 2026-12-16 | Accueil : slides et bannières avec les vraies photos produits |
 | `ca948e8` | 2026-12-15 | Devise par défaut en FCFA (symbole après, 0 décimale, XOF) |
 | `b93776c` | 2026-12-15 | Livraison : seuil offert (25 000) et frais (1 500) par défaut en FCFA |
