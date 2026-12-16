@@ -357,3 +357,6 @@ Inspiration : analyse de jumia.ci (web et mobile), mécaniques seulement (pas de
 
 ## Comparaison : export PDF (commit `c20296c`, déployé le 2026-12-16)
 - Bouton « Exporter PDF » sur Rapports > Comparer : page A4 imprimable (documents/report-compare.blade.php, route reports.compare.pdf), chiffres clés + catégories, paiements, villes, produits.
+
+## Comparaison : export Excel (commit `f7ecf5d`, déployé le 2026-12-16)
+- Bouton « Exporter Excel » sur Rapports > Comparer : classeur 5 feuilles (Résumé, Catégories, Paiements, Villes, Produits) A / B / écart %, montants numériques (ComparisonSpreadsheet, route reports.compare.excel).

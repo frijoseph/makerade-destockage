@@ -2,6 +2,7 @@
 
 | Commit | Date | Message |
 | --- | --- | --- |
+| `f7ecf5d` | 2026-12-16 | Admin : export Excel de la comparaison de périodes |
 | `c20296c` | 2026-12-16 | Admin : export PDF du rapport de comparaison |
 | `dc6c2cf` | 2026-12-16 | Accueil : lien « Offres spéciales » jamais coupé, petits textes modifiables depuis l'admin |
 | `5c4068f` | 2026-12-16 | Admin : comparaison de deux périodes, ajout de client, saisie de commande depuis les clients |
