@@ -123,9 +123,9 @@
       const d = ctx.getImageData(0, 0, W, H).data; let clear = 0, n = 0;
       for (let i = 3; i < d.length; i += 4 * 97) { n++; if (d[i] < 40) clear++; }
       const ratio = clear / n, p = Math.min(100, Math.round(ratio / .75 * 100));
-      bar.style.width = p + '%'; pct.textContent = p + ' % nettoyé';
+      bar.style.width = p + '%'; pct.textContent = (pct.dataset.progress || '{percent} %').replace('{percent}', p);
       if (ratio > .75) {
-        done = true; bar.style.width = '100%'; pct.textContent = '100 % nettoyé ✨ Bravo !';
+        done = true; bar.style.width = '100%'; pct.textContent = pct.dataset.done || '100 %';
         stage.classList.add('clean'); stage.closest('.cleantest').classList.add('done');
         const box = document.createElement('div'); box.className = 'sparkles'; stage.appendChild(box);
         for (let i = 0; i < 14; i++) { const s = document.createElement('i'); s.className = 'sp'; s.style.cssText = `left:${rnd(5, 92)}%;top:${rnd(5, 90)}%;--s:${rnd(12, 26)}px;--t:${rnd(1.2, 2)}s;--dl:${rnd(0, 1)}s`; box.appendChild(s); }

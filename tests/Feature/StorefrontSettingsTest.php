@@ -26,6 +26,19 @@ class StorefrontSettingsTest extends TestCase
         $this->seed([CatalogSeeder::class, PageSeeder::class]);
     }
 
+    public function test_small_homepage_labels_can_be_edited(): void
+    {
+        $this->get('/')->assertOk()->assertSee('Essayez !')->assertSee('Voir toutes les marques');
+
+        Setting::putMany(['clean_test_pill' => 'À vous de jouer', 'brands_link_label' => 'Toutes nos marques', 'clean_test_progress' => '{percent} % propre']);
+
+        $this->get('/')->assertOk()
+            ->assertSee('À vous de jouer')
+            ->assertSee('Toutes nos marques')
+            ->assertSee('0 % propre')
+            ->assertDontSee('Essayez !');
+    }
+
     public function test_shop_identity_and_contacts_come_from_the_settings(): void
     {
         Setting::putMany([

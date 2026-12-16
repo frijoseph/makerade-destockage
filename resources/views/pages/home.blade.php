@@ -38,7 +38,7 @@
                         @if ($isFeature && $badge['type'] === 'text')
                             <div class="fh-badge"><span>{{ $badge['value'] }}</span><x-icon name="heart" :size="14" :stroke="1.8" /></div>
                         @else
-                            <div class="fh-disc">@if ($badge['type'] === 'discount')<small>JUSQU'À</small><b>{{ $badge['value'] }}</b><span>DE REMISE</span>@else<b>{{ $badge['value'] }}</b>@endif</div>
+                            <div class="fh-disc">@if ($badge['type'] === 'discount')<small>{{ $shop->text('badge_discount_prefix') }}</small><b>{{ $badge['value'] }}</b><span>{{ $shop->text('badge_discount_suffix') }}</span>@else<b>{{ $badge['value'] }}</b>@endif</div>
                         @endif
                     @endif
                     <div class="sparkles" data-sparkles="{{ $isFeature ? 9 : 7 }}" aria-hidden="true"></div>
@@ -94,9 +94,9 @@
     <div class="flash-h reveal">
         <div class="fl-t"><span class="bolt">⚡</span><h2>{{ $shop->text('flash_title') }}</h2></div>
         @if ($flashEnd && $flashEnd->isFuture())
-            <div class="fl-time">Se termine dans <div class="cd" data-countdown="{{ $flashEnd->toIso8601String() }}"><b data-h>00</b><i>:</i><b data-m>00</b><i>:</i><b data-s>00</b></div></div>
+            <div class="fl-time">{{ $shop->text('flash_countdown_label') }} <div class="cd" data-countdown="{{ $flashEnd->toIso8601String() }}"><b data-h>00</b><i>:</i><b data-m>00</b><i>:</i><b data-s>00</b></div></div>
         @endif
-        <a href="{{ route('deals') }}" class="fl-all">Voir tout <x-icon name="arrow-right" :size="15" :stroke="2.2" /></a>
+        <a href="{{ route('deals') }}" class="fl-all">{{ $shop->text('home_see_all_label') }} <x-icon name="arrow-right" :size="15" :stroke="2.2" /></a>
     </div>
     <div class="fl-wrap">
         <div @class(['fgrid', 'flashgrid', 'flashcar' => $shop->flash_carousel]) @if ($shop->flash_carousel) data-scroller @endif>
@@ -129,7 +129,7 @@
     @if ($row === 1 && count($featured))
         {{-- ===== PRODUITS À LA UNE (entre les deux rangées de bannières) ===== --}}
         <section class="container fsec" id="featured">
-            <div class="fsec-h reveal"><h2>{{ $shop->text('featured_title') }}</h2><a href="{{ route('shop') }}" class="ul-link">Voir tous les produits <x-icon name="arrow-right" :size="15" :stroke="2" /></a></div>
+            <div class="fsec-h reveal"><h2>{{ $shop->text('featured_title') }}</h2><a href="{{ route('shop') }}" class="ul-link">{{ $shop->text('featured_link_label') }} <x-icon name="arrow-right" :size="15" :stroke="2" /></a></div>
             <div class="fgrid">@foreach ($featured as $p)<x-product-card :p="$p" />@endforeach</div>
         </section>
     @endif
@@ -144,7 +144,7 @@
                 </div>
                 @if ($image = $shop->imageUrl($banner['image'] ?? null))<img class="fb-img" src="{{ $image }}" alt="" loading="lazy">@endif
                 @if ($badge)
-                    <div class="fb-disc">@if ($badge['type'] === 'discount')<small>JUSQU'À</small><b>{{ $badge['value'] }}</b><span>DE REMISE</span>@else<b>{{ $badge['value'] }}</b>@endif</div>
+                    <div class="fb-disc">@if ($badge['type'] === 'discount')<small>{{ $shop->text('badge_discount_prefix') }}</small><b>{{ $badge['value'] }}</b><span>{{ $shop->text('badge_discount_suffix') }}</span>@else<b>{{ $badge['value'] }}</b>@endif</div>
                 @endif
             </a>
         @endforeach
@@ -152,7 +152,7 @@
 @endforeach
 @if (count($banners) <= 2 && count($featured))
     <section class="container fsec" id="featured">
-        <div class="fsec-h reveal"><h2>{{ $shop->text('featured_title') }}</h2><a href="{{ route('shop') }}" class="ul-link">Voir tous les produits <x-icon name="arrow-right" :size="15" :stroke="2" /></a></div>
+        <div class="fsec-h reveal"><h2>{{ $shop->text('featured_title') }}</h2><a href="{{ route('shop') }}" class="ul-link">{{ $shop->text('featured_link_label') }} <x-icon name="arrow-right" :size="15" :stroke="2" /></a></div>
         <div class="fgrid">@foreach ($featured as $p)<x-product-card :p="$p" />@endforeach</div>
     </section>
 @endif
@@ -160,7 +160,7 @@
 {{-- ===== TOP VENTES PAR CATÉGORIE ===== --}}
 @foreach ($categoryRows as $row)
 <section class="container fsec catrow">
-    <div class="fsec-h reveal"><h2>{{ str_replace('{category}', $row['category']['name'], $shop->rows_title) }}</h2><a href="{{ route('shop', ['cat' => $row['category']['slug']]) }}" class="ul-link">Voir plus <x-icon name="arrow-right" :size="15" :stroke="2" /></a></div>
+    <div class="fsec-h reveal"><h2>{{ str_replace('{category}', $row['category']['name'], $shop->rows_title) }}</h2><a href="{{ route('shop', ['cat' => $row['category']['slug']]) }}" class="ul-link">{{ $shop->text('rows_link_label') }} <x-icon name="arrow-right" :size="15" :stroke="2" /></a></div>
     <div class="fl-wrap"><div class="fgrid catcar" data-scroller>@foreach ($row['products'] as $p)<x-product-card :p="$p" />@endforeach</div></div>
 </section>
 @endforeach
@@ -182,17 +182,17 @@
 <section class="container fsec">
     <div class="cleantest reveal">
         <div class="ct-txt">
-            <span class="pill">Essayez !</span>
+            <span class="pill">{{ $shop->text('clean_test_pill') }}</span>
             <h2>{{ $shop->text('clean_test_title') }}</h2>
             <p>{{ $shop->text('clean_test_text') }}</p>
             <div class="ct-meter"><i id="ctBar"></i></div>
-            <small id="ctPct">0 % nettoyé</small>
-            <a href="{{ $shop->link($shop->clean_test_url) }}" class="fh-btn ct-cta" id="ctCta">Voir les produits <x-icon name="arrow-right" :size="16" :stroke="2.2" /></a>
+            <small id="ctPct" data-progress="{{ $shop->text('clean_test_progress') }}" data-done="{{ $shop->text('clean_test_done') }}">{{ str_replace('{percent}', '0', $shop->text('clean_test_progress')) }}</small>
+            <a href="{{ $shop->link($shop->clean_test_url) }}" class="fh-btn ct-cta" id="ctCta">{{ $shop->text('clean_test_button') }} <x-icon name="arrow-right" :size="16" :stroke="2.2" /></a>
         </div>
         <div class="ct-stage" id="ctStage">
             <img src="{{ $shop->image('clean_test_image') }}" alt="">
             <canvas id="ctCanvas" aria-label="Zone à nettoyer"></canvas>
-            <div class="ct-hint" id="ctHint">Frottez ici ✨</div>
+            <div class="ct-hint" id="ctHint">{{ $shop->text('clean_test_hint') }}</div>
         </div>
     </div>
 </section>
@@ -202,7 +202,7 @@
 @if (count($brands))
 <section class="container fsec">
     @php $brandSpeed = (int) $shop->brands_speed; @endphp
-    <div class="fsec-h reveal"><h2>{{ $shop->text('brands_title') }}</h2>@if ($shop->brands_link_all)<a href="{{ route('brands') }}" class="ul-link">Voir toutes les marques <x-icon name="arrow-right" :size="15" :stroke="2" /></a>@endif</div>
+    <div class="fsec-h reveal"><h2>{{ $shop->text('brands_title') }}</h2>@if ($shop->brands_link_all)<a href="{{ route('brands') }}" class="ul-link">{{ $shop->text('brands_link_label') }} <x-icon name="arrow-right" :size="15" :stroke="2" /></a>@endif</div>
     <div class="marquee @if ($brandSpeed === 0) marquee-static @endif" aria-label="Marques">
         <div class="marquee-in" @if ($brandSpeed > 0) style="animation-duration: {{ $brandSpeed }}s" @endif>
             @foreach ($brandSpeed > 0 ? [1, 2] : [1] as $copy)
@@ -216,7 +216,7 @@
 {{-- ===== RÉCEMMENT CONSULTÉS ===== --}}
 @if ($shop->recently_viewed_enabled)
 <section class="container fsec" id="recentSec" hidden>
-    <div class="fsec-h reveal"><h2>Récemment consultés</h2></div>
+    <div class="fsec-h reveal"><h2>{{ $shop->text('recently_viewed_title') }}</h2></div>
     <div class="recent-grid" id="recentGrid"></div>
 </section>
 @endif
