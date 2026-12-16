@@ -189,7 +189,6 @@ a.ann-item:hover span { text-decoration: underline; }
 /* ---------- mobile : accueil et parcours ---------- */
 @media (max-width: 720px) {
   .container { padding-left: 16px; padding-right: 16px; }
-  .fhero .fh-perks { display: none; }
   .fh-btn { width: 100%; justify-content: center; }
   .flash-h { flex-wrap: wrap; gap: 10px; }
   .fgrid, .pgrid { gap: 12px; }
@@ -205,7 +204,6 @@ a.ann-item:hover span { text-decoration: underline; }
 
 /* ---------- héros : composition mobile (image en bandeau, puis texte, puis points) ---------- */
 @media (max-width: 1024px) {
-  .fhero { flex-direction: column !important; }
   .fhero .fh-badge { left: auto; right: 4%; top: 6%; width: 26%; }
   .fhero .fh-disc { left: auto; right: 5%; top: 8%; }
 }

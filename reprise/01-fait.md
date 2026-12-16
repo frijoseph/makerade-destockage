@@ -383,3 +383,7 @@ Inspiration : analyse de jumia.ci (web et mobile), mécaniques seulement (pas de
 ## Menu événement et page événement animée (2026-12-16)
 - Bouton événement en étoile bordeaux clignotante (PC, pastille en haut du mobile, ligne dans Parcourir par catégorie) avec petit doigt. Tiroir mobile réduit aux catégories. Lien Offres spéciales masqué par défaut (réglage special_link_enabled).
 - Page événement : 2 colonnes mobile / 6 PC, badge étoile, bandeau défilant, slider auto, cartes qui glissent.
+
+
+## Slides accueil mobile = web (2026-12-16)
+- Les slides tablette/mobile reprennent la composition du PC (texte à gauche, image à droite, prix, bouton) ; anciennes règles de superposition retirées de motion.css et promo.css ; nouveau bloc en fin de motion.css.
