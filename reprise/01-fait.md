@@ -364,3 +364,9 @@ Inspiration : analyse de jumia.ci (web et mobile), mécaniques seulement (pas de
 ## Domaine makerade-destockage.com et panier (commit `ead1c57`, déployé le 2026-12-16)
 - Panier : plus d'ouverture automatique après un ajout ; notification avec lien « Voir le panier » qui ouvre le panneau (live.js).
 - Domaine : ajouté au cPanel Hubmox (racine ~/makerade/public) ; A @ -> 152.53.211.182 chez N0C et dans la zone LWS ; transfert chez LWS à demander par l'utilisateur (option « Mettre à jour ma zone DNS », code de l'ancien informaticien). Reste : après transfert, mettre les NS LWS, vérifier la zone, AutoSSL (certificat encore provisoire), puis APP_URL=https://makerade-destockage.com.
+
+
+## Pages offres, notifications, bandeau, slides (commit `b6bbd37`, déployé le 2026-12-16)
+- Pages offres « joker » (admin : Marketing > Pages offres) : nom = lien de menu (header, tiroir, menu des catégories), couleurs/motif/effet/ruban, dates + minuteur en jours/h/min/s, offres (packs à prix fixe, prix barré, pastille, photo de panier facultative ; sans photo, panier CSS automatique). Remise calculée côté serveur depuis le contenu du panier (EventOffers). Route /offres/{slug}.
+- Notifications de confiance toujours affichées (messages paramétrables, intervalle), bandeau du haut animé (effet/vitesse), slides activables et planifiables, menu du header simplifié (réglages), seconde photo produit au survol/toucher.
+- Production : migrations event_pages (+ pattern/ribbon) passées ; seeder EventPageSeeder (database/seeders/assets/events = 6 photos de paniers générées avec ChatGPT) a créé la page de test black-friday-test.

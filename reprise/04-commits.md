@@ -2,6 +2,7 @@
 
 | Commit | Date | Message |
 | --- | --- | --- |
+| `b6bbd37` | 2026-12-16 | Boutique : pages offres événementielles configurables, notifications de confiance, bandeau animé, slides planifiables, menu simplifié, seconde photo au survol |
 | `ead1c57` | 2026-12-16 | Boutique : le panier ne s'ouvre plus automatiquement après un ajout |
 | `f7ecf5d` | 2026-12-16 | Admin : export Excel de la comparaison de périodes |
 | `c20296c` | 2026-12-16 | Admin : export PDF du rapport de comparaison |
