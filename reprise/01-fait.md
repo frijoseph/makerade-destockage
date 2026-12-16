@@ -343,3 +343,6 @@ Inspiration : analyse de jumia.ci (web et mobile), mécaniques seulement (pas de
 
 ## Rapport : export Excel (commit `45408ee`, déployé le 2026-12-16)
 - Bouton « Exporter Excel » : classeur .xlsx (Résumé, Ventes par jour/semaine/mois, Catégories, Marques, Paiements, Canaux, Villes, Produits, Analyse), montants numériques ; réutilise XlsxWriter (ReportSpreadsheet).
+
+## Rapport : envoi automatique par e-mail (commit `dbaad06`, déployé le 2026-12-16)
+- Paramètres > E-mails : interrupteur, fréquence (jour/semaine/mois), jour, heure, destinataires, Excel joint. Commande `reports:send` (planifiée toutes les 5 min dans routes/console.php, via le cron schedule:run existant ; envoi unique par période, `--force` possible). Bouton « Envoyer par e-mail » sur Rapports. Nécessite le SMTP configuré en production (sinon écrit dans le journal).
