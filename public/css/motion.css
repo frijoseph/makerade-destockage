@@ -411,3 +411,4 @@ html { -webkit-tap-highlight-color: transparent; }
   .fhero .fhero-img, .fhero .fhero-img.alt { width: 58%; }
 }
 @media (max-width: 720px) { .fhero .slide .rot { margin-bottom: 12px; } }
+@media (max-width: 720px) { .fhero { height: clamp(250px, 66vw, 290px); } .fhero .slide :is(h1, h2.fh-h) { font-size: clamp(22px, 5.6vw, 28px); margin-bottom: 8px; } .fhero .slide .rot { margin-bottom: 8px; } .fhero .fh-btn { height: 38px; } }

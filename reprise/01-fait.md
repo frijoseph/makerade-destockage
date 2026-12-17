@@ -391,3 +391,7 @@ Inspiration : analyse de jumia.ci (web et mobile), mécaniques seulement (pas de
 
 ## Slides accueil mobile moins hautes (2026-12-17)
 - Mobile : hauteur du héros ~290-340 px, paragraphe masqué, image 58 %, bouton 40 px (fin de motion.css).
+
+
+## Slides mobile encore réduites (2026-12-17)
+- Héros mobile ~250-290 px, titre et bouton plus petits (fin de motion.css).
