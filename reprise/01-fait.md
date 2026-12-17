@@ -399,3 +399,7 @@ Inspiration : analyse de jumia.ci (web et mobile), mécaniques seulement (pas de
 
 ## Slides mobile : même visuel que le PC (2026-12-17)
 - Mobile/tablette : photo du slide ancrée à droite (72 % de la largeur), dégradé à gauche, texte à gauche (fin de motion.css).
+
+
+## Slides mobile : -40 % de hauteur, sans chevauchement (2026-12-17)
+- Héros mobile ~185-205 px, texte 54 % à gauche, photo 46 % à droite (fin de motion.css).

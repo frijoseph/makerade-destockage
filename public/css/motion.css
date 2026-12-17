@@ -432,3 +432,22 @@ html { -webkit-tap-highlight-color: transparent; }
   .fhero .slide .fh-price b { font-size: 15px; }
   .fhero .slide :is(h1, h2.fh-h) { text-shadow: 0 1px 6px rgba(255,255,255,.35); }
 }
+
+/* ===== Mobile : slides 40 % moins hautes, texte à gauche et photo à droite sans chevauchement ===== */
+@media (max-width: 720px) {
+  .fhero { height: clamp(185px, 50vw, 205px); }
+  .fhero .fhero-img, .fhero .fhero-img.alt { width: 46%; }
+  .fhero .fhero-img > img:first-child, .fhero .fhero-img.alt > img:first-child { -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 16%); mask-image: linear-gradient(90deg, transparent 0, #000 16%); }
+  .fhero .fh-txt { max-width: 54%; padding-left: 0; }
+  .fhero .slide :is(h1, h2.fh-h) { font-size: clamp(17px, 4.9vw, 21px); line-height: 1.08; margin: 3px 0 4px; text-shadow: none; }
+  .fhero .slide .rot { height: 1.08em; margin-bottom: 4px; }
+  .fhero .slide .rot-in em { height: 1.08em; line-height: 1.08; }
+  .fhero .slide .fh-tag { font-size: 9.5px; padding: 2px 7px; margin-bottom: 4px; }
+  .fhero .slide .fh-price { margin: 0 0 6px; padding: 2px 9px; }
+  .fhero .slide .fh-price small { font-size: 8.5px; }
+  .fhero .slide .fh-price b { font-size: 12.5px; }
+  .fhero .fh-btn { height: 30px; padding: 0 12px; font-size: 11.5px; gap: 6px; }
+  .fhero .fhero-in { padding-bottom: 0; }
+  .fhero .fh-badge, .fhero .fh-disc { width: 50px; top: 6px; right: 6px; }
+  .fhero .hero-dots { bottom: 5px; }
+}
