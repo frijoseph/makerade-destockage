@@ -2,6 +2,7 @@
 
 | Commit | Date | Message |
 | --- | --- | --- |
+| `4e8655c` | 2026-12-17 | Accueil mobile : slides encore moins hautes |
 | `dc75a53` | 2026-12-17 | Accueil mobile : slides moins hautes |
 | `edc9a92` | 2026-12-16 | Accueil : slides mobile identiques à la version web |
 | `d71deda` | 2026-12-16 | Boutique : menu événement en étoile bordeaux clignotante, page événement animée, tiroir mobile simplifié |
