@@ -218,8 +218,8 @@ body{background:#fdfdfd;color:var(--ink)}
   .burger{display:grid}
   .header-main{grid-template-columns:auto 1fr auto;height:auto;padding-top:10px;gap:10px}
   .search{grid-column:1/-1;grid-row:2;margin:0 0 12px;max-width:none;justify-self:stretch}
-  .act-acc{display:none}
   .act-cart{padding:0}
+  .actions{gap:2px}
   .logo{justify-self:start}
   .fhero{height:auto;flex-direction:column-reverse;align-items:stretch;overflow:visible}
   .fhero-img{position:relative;height:auto;width:100%;aspect-ratio:384/232;right:auto;animation:none;opacity:1}

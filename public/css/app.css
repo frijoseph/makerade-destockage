@@ -458,7 +458,7 @@ body.menu-open{overflow:hidden}
   .header-main{height:auto;padding-top:12px;grid-template-columns:auto 1fr auto}
   .header-main .logo{justify-self:start}
   .header-nav{display:none}
-  .act-track,.act-acc{display:none}
+  .act-track{display:none}
   .cart-lbl{display:none}
   .slide-in{grid-template-columns:1fr;padding-bottom:150px;text-align:left}
   .slide-art{min-height:260px;justify-content:center}

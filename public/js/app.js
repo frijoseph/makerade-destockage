@@ -58,9 +58,9 @@
       }
       store.cart[id] = have + qty; store.sync();
       add.classList.add('added');
-      const old = add.innerHTML; add.dataset.old = add.dataset.old || old;
-      add.innerHTML = '✓ Ajouté';
-      setTimeout(() => { add.classList.remove('added'); add.innerHTML = add.dataset.old; }, 1300);
+      const quick = add.hasAttribute('data-quick');
+      if (!quick) { const old = add.innerHTML; add.dataset.old = add.dataset.old || old; add.innerHTML = '✓ Ajouté'; }
+      setTimeout(() => { add.classList.remove('added'); if (!quick) add.innerHTML = add.dataset.old; }, 1300);
       flyToCart(add);
       if (window.mkAdded) window.mkAdded(id); else toast(`${CATALOG[id]?.name || 'Article'} ajouté au panier.`, ['Voir le panier', B + '/cart']);
       return;
@@ -85,6 +85,9 @@
     requestAnimationFrame(() => { dot.style.transform = `translate(${b.left - a.left - a.width / 2 + 10}px, ${b.top - a.top - a.height / 2 + 10}px) scale(.4)`; dot.style.opacity = '.2'; });
     setTimeout(() => dot.remove(), 850);
   }
+
+  /* ---------- squelette des photos produit ---------- */
+  $$('.pimg').forEach(p => { const im = p.querySelector('img'); if (!im || im.complete) return; p.classList.add('sk'); const done = () => p.classList.remove('sk'); im.addEventListener('load', done, { once: true }); im.addEventListener('error', done, { once: true }); });
 
   /* ---------- header / scroll ---------- */
   const header = $('#header'), prog = $('#progress'), top = $('#toTop');

@@ -249,6 +249,18 @@ class SettingsSchema
                         'rating' => ['type' => 'number', 'label' => 'Note (1 à 5)', 'default' => 5],
                         'text' => ['type' => 'textarea', 'label' => 'Avis'],
                     ]],
+                    'showcase_enabled' => ['type' => 'boolean', 'label' => 'Afficher la vitrine animée (camion, éponge, machine à laver)', 'default' => true],
+                    'showcase_title' => ['type' => 'text', 'label' => 'Titre de la vitrine animée', 'help' => 'Laissez vide pour ne pas afficher de titre.', 'default' => '', 'rules' => ['nullable', 'string', 'max:120']],
+                    'showcase_items' => ['type' => 'list', 'label' => 'Vitrine animée : panneaux', 'default' => [
+                        ['kind' => 'truck', 'title' => 'Livraison rapide', 'text' => 'Commandez aujourd’hui, on s’occupe du reste.', 'url' => '/shop'],
+                        ['kind' => 'sponge', 'title' => 'Propre en un clin d’œil', 'text' => 'Des produits qui font disparaître la saleté.', 'url' => '/shop'],
+                        ['kind' => 'machine', 'title' => 'Lessive qui sent bon', 'text' => 'Du linge frais et des couleurs éclatantes.', 'url' => '/shop'],
+                    ], 'fields' => [
+                        'kind' => ['type' => 'select', 'label' => 'Animation', 'options' => ['truck' => 'Camion de livraison', 'sponge' => 'Éponge qui nettoie', 'machine' => 'Machine à laver']],
+                        'title' => ['type' => 'text', 'label' => 'Titre'],
+                        'text' => ['type' => 'text', 'label' => 'Texte'],
+                        'url' => ['type' => 'text', 'label' => 'Lien (facultatif)'],
+                    ]],
                     'why_title' => ['type' => 'text', 'label' => 'Titre « Pourquoi nous choisir »', 'default' => 'Pourquoi choisir {shop_name} ?'],
                     'why_items' => ['type' => 'list', 'label' => 'Arguments « Pourquoi nous choisir »', 'default' => [
                         ['icon' => 'grid', 'title' => 'Large choix', 'text' => 'Entretien et bien-être au même endroit'],
@@ -535,7 +547,7 @@ Jeux et surprises : des codes promo, une roue de la chance et des offres peuvent
                     'announcement_color' => ['type' => 'color', 'label' => 'Couleur du texte de la barre', 'default' => '#ffffff'],
                     'announcement_ends_at' => ['type' => 'datetime', 'label' => 'Compte à rebours dans la barre (date de fin)', 'help' => 'Vide = pas de compte à rebours.', 'default' => ''],
                     'welcome_coupon_code' => ['type' => 'text', 'label' => 'Code promo offert à l’inscription d’un compte', 'help' => 'Créez le code dans Promotions, puis saisissez-le ici. Vide = aucun cadeau.', 'default' => ''],
-                    'mobile_nav_enabled' => ['type' => 'boolean', 'label' => 'Barre de navigation fixe sur mobile', 'default' => true],
+                    'mobile_nav_enabled' => ['type' => 'boolean', 'label' => 'Barre de navigation fixe en bas sur mobile', 'help' => 'Désactivée par défaut : le compte et le panier restent en haut, dans l’en-tête.', 'default' => false],
                     'sticky_cta_enabled' => ['type' => 'boolean', 'label' => 'Bouton « Ajouter au panier » fixe sur les fiches produit (mobile)', 'default' => true],
                     'whatsapp_float_enabled' => ['type' => 'boolean', 'label' => 'Bouton WhatsApp flottant', 'help' => 'Utilise le numéro WhatsApp de l’onglet Contact.', 'default' => true],
                     'whatsapp_product_enabled' => ['type' => 'boolean', 'label' => 'WhatsApp : question sur un produit (chat et page Contact)', 'help' => 'Le client écrit à la boutique avec le nom, le prix, la photo et le lien du produit.', 'default' => true],

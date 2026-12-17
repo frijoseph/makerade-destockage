@@ -145,3 +145,52 @@
 }
 @media (max-width:720px){.hero-arrow{display:none}.mq-item{width:140px}.cleantest{gap:20px}.stat b{font-size:30px}}
 @media (prefers-reduced-motion:reduce){html:not(.mk-motion) .bubble, html:not(.mk-motion) .sp, html:not(.mk-motion) .rot-in, html:not(.mk-motion) .marquee-in, html:not(.mk-motion) .fh-badge, html:not(.mk-motion) .fh-disc {animation:none!important}html:not(.mk-motion) .wipe .fb-img {clip-path:none}}
+
+/* ===== Vitrine animée (camion, éponge, machine à laver) ===== */
+.showcase h2{margin:0 0 16px}
+.shw-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:16px}
+.shw-pn{display:block;background:#fff;border-radius:20px;overflow:hidden;box-shadow:0 2px 14px rgba(20,40,25,.08);transition:transform .3s,box-shadow .3s;color:inherit}
+a.shw-pn:hover{transform:translateY(-5px);box-shadow:0 16px 30px rgba(20,40,25,.16)}
+.shw-art{display:block;width:100%;height:auto}
+.shw-txt{display:block;padding:14px 18px 18px}
+.shw-txt b{display:block;font-size:17px;margin-bottom:2px}
+.shw-txt small{display:block;font-size:13px;color:#55655f;line-height:1.45}
+.shw-par{animation:shwPar 6s linear infinite}
+.shw-road{stroke-dasharray:16 14;animation:shwRoad .5s linear infinite}
+.shw-truck{animation:shwBob .45s ease-in-out infinite alternate}
+.shw-wheel{transform-box:fill-box;transform-origin:center;animation:shwSpin .6s linear infinite}
+.shw-wind{animation:shwWind 1.2s ease-out infinite}
+.shw-wind:nth-of-type(2){animation-delay:.3s}.shw-wind:nth-of-type(3){animation-delay:.6s}
+.shw-dirt{animation:shwDirt 4s ease-in-out infinite}
+.shw-sponge{animation:shwSponge .65s ease-in-out infinite alternate}
+.shw-spark{transform-box:fill-box;transform-origin:center;opacity:0;animation:shwSpark 4s ease-out infinite}
+.shw-drum{transform-origin:150px 82px;animation:shwSpin 2.6s linear infinite}
+.shw-bub{animation:shwRise 3s ease-in infinite}
+.shw-foam,.shw-float{animation:shwFloat 3.4s ease-in-out infinite}
+@keyframes shwPar{to{transform:translateX(-300px)}}
+@keyframes shwRoad{to{stroke-dashoffset:-30}}
+@keyframes shwBob{to{transform:translateY(-2px)}}
+@keyframes shwSpin{to{transform:rotate(360deg)}}
+@keyframes shwWind{0%{opacity:0;transform:translateX(14px)}30%{opacity:.8}100%{opacity:0;transform:translateX(-18px)}}
+@keyframes shwDirt{0%{opacity:.9}50%{opacity:0}92%{opacity:0}100%{opacity:.9}}
+@keyframes shwSponge{from{transform:translate(95px,58px) rotate(-8deg)}to{transform:translate(165px,74px) rotate(8deg)}}
+@keyframes shwSpark{0%,50%{opacity:0;transform:scale(0)}65%{opacity:1;transform:scale(1.3)}85%{opacity:1;transform:scale(1)}92%,100%{opacity:0;transform:scale(0)}}
+@keyframes shwRise{0%{transform:translateY(0);opacity:0}15%{opacity:.9}100%{transform:translateY(-70px);opacity:0}}
+@keyframes shwFloat{50%{transform:translateY(-8px)}}
+
+/* ===== Ajout rapide « + » sur les cartes produit ===== */
+.pbody{position:relative}
+.qadd{position:absolute;right:12px;top:-24px;width:40px;height:40px;border-radius:50%;background:#1c2b27;color:#fff;display:grid;place-items:center;z-index:3;box-shadow:0 6px 16px rgba(0,0,0,.28);transition:transform .25s,background .25s}
+.qadd:hover{transform:scale(1.12);background:var(--g)}
+.qadd:active{transform:scale(.92)}
+.qadd.added{background:var(--g);animation:shwOk .5s}
+@keyframes shwOk{40%{transform:scale(1.35)}}
+
+/* ===== Squelette de chargement des photos produit ===== */
+.pimg.sk::before{content:"";position:absolute;inset:0;z-index:0;background:linear-gradient(100deg,#e9eeea 30%,#f7faf7 50%,#e9eeea 70%) 0 0/200% 100%;animation:shwSh 1.2s linear infinite}
+@keyframes shwSh{to{background-position:-200% 0}}
+
+/* ===== Reflet qui traverse les slides ===== */
+.fhero::after{content:"";position:absolute;inset:0;pointer-events:none;z-index:2;background:linear-gradient(105deg,transparent 42%,rgba(255,255,255,.2) 50%,transparent 58%) 130% 0/250% 100% no-repeat;animation:shwGlint 6s ease-in-out infinite}
+@keyframes shwGlint{55%,100%{background-position:-60% 0}}
+@media (prefers-reduced-motion:reduce){html:not(.mk-motion) :is(.shw-par,.shw-road,.shw-truck,.shw-wheel,.shw-wind,.shw-dirt,.shw-sponge,.shw-spark,.shw-drum,.shw-bub,.shw-foam,.shw-float,.pimg.sk::before,.fhero::after,.qadd.added){animation:none!important}.shw-spark{opacity:1}}

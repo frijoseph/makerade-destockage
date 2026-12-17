@@ -112,6 +112,8 @@
 </section>
 @endif
 
+@include('partials.showcase')
+
 {{-- ===== BLOC THÉMATIQUE ===== --}}
 @php $seasonTiles = array_values(array_filter((array) $shop->season_tiles, fn ($t) => ! empty($t['label']))); @endphp
 @if ($shop->season_enabled && count($seasonTiles))

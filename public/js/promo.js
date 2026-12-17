@@ -38,7 +38,7 @@
   /* ---------- copier un code ---------- */
   document.addEventListener('click', async e => {
     const el = e.target.closest('[data-copy]'); if (!el) return;
-    if (await UI().copy(el.dataset.copy)) { el.classList.add('copied'); setTimeout(() => el.classList.remove('copied'), 1800); }
+    if (await UI().copy(el.dataset.copy)) { window.MKUI?.confetti?.({ count: 50, duration: 1400 }); el.classList.add('copied'); setTimeout(() => el.classList.remove('copied'), 1800); }
   });
 
   /* ---------- popups ---------- */

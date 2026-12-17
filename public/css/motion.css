@@ -57,7 +57,8 @@ html { -webkit-tap-highlight-color: transparent; }
   .hero-dots { gap: 14px; }
   .pcard h3 a { display: inline-block; padding: 4px 0; }
   .ann-x { width: 44px; height: 44px; right: 2px; }
-  .act-cart { min-width: 44px; min-height: 44px; justify-content: center; }
+  .act-cart, .act-acc { min-width: 44px; min-height: 44px; justify-content: center; }
+  .act-acc .ic, .act-acc svg { width: 28px; height: 28px; }
   .act-cart .ic { width: 30px; height: 30px; }
   .pvar, .price s, .stars small, .perk span, .trust-i span, .fb-dark p, .cart-lbl, .act small, .logo-txt small, .cat-name, .fcat-n, .badge { font-size: max(12px, 1em); }
   .pvar, .price s, .stars small, .perk span, .trust-i span, .fb-dark p, .cart-lbl, .act small, .logo-txt small, .cat-name, .fcat-n { font-size: 12px; }
