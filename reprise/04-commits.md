@@ -2,6 +2,7 @@
 
 | Commit | Date | Message |
 | --- | --- | --- |
+| `036af4c` | 2026-12-17 | Images : version dans l'URL (cache Cloudflare) |
 | `5bf4018` | 2026-12-17 | Accueil mobile : slides 40 % moins hautes, sans chevauchement |
 | `dc61f97` | 2026-12-17 | Accueil mobile : slides avec le même visuel que sur ordinateur |
 | `4e8655c` | 2026-12-17 | Accueil mobile : slides encore moins hautes |
