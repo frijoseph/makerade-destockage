@@ -407,3 +407,11 @@ Inspiration : analyse de jumia.ci (web et mobile), mécaniques seulement (pas de
 
 ## Images à jour sur hubmox (cache Cloudflare) (2026-12-17)
 - Cloudflare servait d'anciennes photos de slides (cache 7 j, URL sans version). Setting::imageUrl et Product::image_url ajoutent ?v=filemtime pour img/.
+
+
+## Domaine makerade-destockage.com en production (2026-12-17)
+- Transfert chez LWS terminé : « Configuration DNS personnalisée = Non », serveurs de noms ns17-20.lwsdns.com ; zone LWS : A @ -> 152.53.211.182, CNAME www -> @, mail/MX/SPF/DKIM/DMARC conservés.
+- cPanel : domaine additionnel (racine ~/makerade/public), certificat Let's Encrypt pour apex + www (mail. exclu).
+- Serveur .env : APP_URL=https://www.makerade-destockage.com (sauvegarde .env.bak-domain), caches Laravel régénérés.
+- Propagation : résolveurs publics OK ; certains FAI gardent l'ancienne IP 199.16.129.224 quelques heures (TTL).
+- Optionnel : redirection apex -> www ; demo:clear avant la mise en service réelle.
