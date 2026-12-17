@@ -420,3 +420,8 @@ Inspiration : analyse de jumia.ci (web et mobile), mécaniques seulement (pas de
 ## Redirection makerade-destockage.com -> www (commit `77be826`, déployé le 2026-12-17)
 - public/.htaccess : RewriteCond sur l'hôte nu + 301 vers https://www.makerade-destockage.com (chemin conservé). Vérifié : apex 301, www 200.
 - Sur le serveur, public/.htaccess contient aussi des blocs générés par cPanel (version PHP) : au déploiement, faire `git stash && git pull --ff-only && git stash pop`.
+
+
+## Bouton événement : éclat rouge moderne (commit `c95b490`, 2026-12-17)
+- Menu desktop : le bouton événement (.ev-link) prend la forme du modèle fourni par le client (éclat irrégulier rouge, contour sombre), redessinée aux proportions du bouton (SVG en fond de ::before, pointes courtes), dégradé rouge, contour 1,3 px, pulsation légère, main 👆 retirée, badge blanc sur rouge (fin de fresh.css).
+- Non vérifié sur mobile (le bouton n'apparaît que sur écran large). Déploiement en attente d'une nouvelle session cPanel.

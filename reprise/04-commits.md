@@ -2,6 +2,7 @@
 
 | Commit | Date | Message |
 | --- | --- | --- |
+| `c95b490` | 2026-12-17 | Menu : bouton événement en éclat rouge fin et moderne |
 | `77be826` | 2026-12-17 | Redirection du domaine nu vers www |
 | `036af4c` | 2026-12-17 | Images : version dans l'URL (cache Cloudflare) |
 | `5bf4018` | 2026-12-17 | Accueil mobile : slides 40 % moins hautes, sans chevauchement |
