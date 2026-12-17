@@ -403,3 +403,7 @@ Inspiration : analyse de jumia.ci (web et mobile), mécaniques seulement (pas de
 
 ## Slides mobile : -40 % de hauteur, sans chevauchement (2026-12-17)
 - Héros mobile ~185-205 px, texte 54 % à gauche, photo 46 % à droite (fin de motion.css).
+
+
+## Images à jour sur hubmox (cache Cloudflare) (2026-12-17)
+- Cloudflare servait d'anciennes photos de slides (cache 7 j, URL sans version). Setting::imageUrl et Product::image_url ajoutent ?v=filemtime pour img/.

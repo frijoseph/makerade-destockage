@@ -84,7 +84,13 @@ class Setting extends Model
             return $path;
         }
 
-        return Str::startsWith($path, 'img/') ? asset($path) : Storage::disk('public')->url($path);
+        if (Str::startsWith($path, 'img/')) {
+            $file = public_path($path);
+
+            return asset($path).(is_file($file) ? '?v='.filemtime($file) : '');
+        }
+
+        return Storage::disk('public')->url($path);
     }
 
     /**

@@ -178,8 +178,10 @@ class Product extends Model
                 return Storage::disk('public')->url($this->image);
             }
 
-            if (is_file(public_path("img/products/{$this->slug}.jpg"))) {
-                return asset("img/products/{$this->slug}.jpg");
+            $file = public_path("img/products/{$this->slug}.jpg");
+
+            if (is_file($file)) {
+                return asset("img/products/{$this->slug}.jpg").'?v='.filemtime($file);
             }
 
             return null;
