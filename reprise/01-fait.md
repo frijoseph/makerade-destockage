@@ -415,3 +415,8 @@ Inspiration : analyse de jumia.ci (web et mobile), mécaniques seulement (pas de
 - Serveur .env : APP_URL=https://www.makerade-destockage.com (sauvegarde .env.bak-domain), caches Laravel régénérés.
 - Propagation : résolveurs publics OK ; certains FAI gardent l'ancienne IP 199.16.129.224 quelques heures (TTL).
 - Optionnel : redirection apex -> www ; demo:clear avant la mise en service réelle.
+
+
+## Redirection makerade-destockage.com -> www (commit `77be826`, déployé le 2026-12-17)
+- public/.htaccess : RewriteCond sur l'hôte nu + 301 vers https://www.makerade-destockage.com (chemin conservé). Vérifié : apex 301, www 200.
+- Sur le serveur, public/.htaccess contient aussi des blocs générés par cPanel (version PHP) : au déploiement, faire `git stash && git pull --ff-only && git stash pop`.
