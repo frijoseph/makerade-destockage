@@ -2,6 +2,7 @@
 
 | Commit | Date | Message |
 | --- | --- | --- |
+| `dc61f97` | 2026-12-17 | Accueil mobile : slides avec le même visuel que sur ordinateur |
 | `4e8655c` | 2026-12-17 | Accueil mobile : slides encore moins hautes |
 | `dc75a53` | 2026-12-17 | Accueil mobile : slides moins hautes |
 | `edc9a92` | 2026-12-16 | Accueil : slides mobile identiques à la version web |
