@@ -399,3 +399,15 @@ html { -webkit-tap-highlight-color: transparent; }
   .fhero .slide .rot-in em { height: 1.08em; line-height: 1.08; }
   .fhero .slide :is(h1, h2.fh-h) { margin-bottom: 14px; }
 }
+
+/* ===== Mobile : slides moins hautes ===== */
+@media (max-width: 720px) {
+  .fhero { height: clamp(290px, 78vw, 340px); }
+  .fhero .slide .fh-p { display: none; }
+  .fhero .fh-txt:has(.fh-tag) .eyebrow { display: none; }
+  .fhero .slide :is(h1, h2.fh-h) { font-size: clamp(24px, 6.2vw, 32px); margin-bottom: 10px; }
+  .fhero .slide .fh-price { margin-bottom: 8px; }
+  .fhero .fh-btn { height: 40px; }
+  .fhero .fhero-img, .fhero .fhero-img.alt { width: 58%; }
+}
+@media (max-width: 720px) { .fhero .slide .rot { margin-bottom: 12px; } }

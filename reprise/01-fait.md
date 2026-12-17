@@ -387,3 +387,7 @@ Inspiration : analyse de jumia.ci (web et mobile), mécaniques seulement (pas de
 
 ## Slides accueil mobile = web (2026-12-16)
 - Les slides tablette/mobile reprennent la composition du PC (texte à gauche, image à droite, prix, bouton) ; anciennes règles de superposition retirées de motion.css et promo.css ; nouveau bloc en fin de motion.css.
+
+
+## Slides accueil mobile moins hautes (2026-12-17)
+- Mobile : hauteur du héros ~290-340 px, paragraphe masqué, image 58 %, bouton 40 px (fin de motion.css).
