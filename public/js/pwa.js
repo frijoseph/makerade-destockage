@@ -14,7 +14,7 @@
   /* ---------- service worker ---------- */
   let swReady = null;
   if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname.endsWith('.test'))) {
-    swReady = navigator.serviceWorker.register('/sw.js?v=3', { scope: '/' }).then(() => navigator.serviceWorker.ready).catch(() => null);
+    swReady = navigator.serviceWorker.register('/sw.js?v=4', { scope: '/' }).then(() => navigator.serviceWorker.ready).catch(() => null);
   }
 
   /* ---------- installation ---------- */

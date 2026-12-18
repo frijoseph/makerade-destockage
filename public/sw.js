@@ -1,5 +1,5 @@
 /* Service worker : accès rapide, page hors connexion et notifications push (commandes). */
-const VERSION = 'mk-v3';
+const VERSION = 'mk-v4';
 const SHELL = 'mk-shell-' + VERSION;
 const ASSETS = 'mk-assets-' + VERSION;
 
@@ -16,34 +16,8 @@ self.addEventListener('activate', event => {
   );
 });
 
-const NEVER = /^\/(admin|checkout|commande|push|assistant|wheel|popups|promo|login|logout|account|compte)/;
-
-self.addEventListener('fetch', event => {
-  const req = event.request, url = new URL(req.url);
-  if (url.origin !== location.origin) return;
-
-  // formulaires, connexion, compte, admin : la requête part telle quelle sur le réseau, sans cache ni bricolage
-  if (req.method !== 'GET' || NEVER.test(url.pathname)) {
-    if (req.mode === 'navigate') event.respondWith(fetch(req));
-    return;
-  }
-
-  if (req.mode === 'navigate') {
-    event.respondWith((async () => {
-      try { return await fetch(req); }
-      catch (e) { return (await caches.match('/offline')) || new Response('Hors connexion', { status: 503, headers: { 'Content-Type': 'text/plain; charset=utf-8' } }); }
-    })());
-    return;
-  }
-
-  if (/^\/(css|js|img|storage|pwa)\//.test(url.pathname)) {
-    event.respondWith(caches.open(ASSETS).then(async cache => {
-      const hit = await cache.match(req);
-      const net = fetch(req).then(res => { if (res.ok) cache.put(req, res.clone()); return res; }).catch(() => hit);
-      return hit || net;
-    }));
-  }
-});
+/* Pas de gestionnaire « fetch » : avec lui, la connexion (admin et compte) revenait sur une page vide dans Chrome.
+   Le navigateur traite donc toutes les requêtes lui-même ; ce service worker ne sert plus qu'aux notifications. */
 
 self.addEventListener('push', event => {
   let d = {};
