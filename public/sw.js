@@ -1,5 +1,5 @@
 /* Service worker : accès rapide, page hors connexion et notifications push (commandes). */
-const VERSION = 'mk-v4';
+const VERSION = 'mk-v5';
 const SHELL = 'mk-shell-' + VERSION;
 const ASSETS = 'mk-assets-' + VERSION;
 

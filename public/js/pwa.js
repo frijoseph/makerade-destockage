@@ -14,7 +14,17 @@
   /* ---------- service worker ---------- */
   let swReady = null;
   if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname.endsWith('.test'))) {
-    swReady = navigator.serviceWorker.register('/sw.js?v=4', { scope: '/' }).then(() => navigator.serviceWorker.ready).catch(() => null);
+    // Périmètre à part (/mk-push/) : le service worker ne contrôle aucune page (une page contrôlée perdait ses messages et sa connexion
+    // dans Chrome) mais reste enregistré pour les notifications. L'ancien enregistrement sur « / » est retiré.
+    swReady = navigator.serviceWorker.getRegistrations()
+      .then(list => Promise.all(list.filter(r => new URL(r.scope).pathname === '/').map(r => r.unregister())))
+      .then(() => navigator.serviceWorker.register('/sw.js?v=5', { scope: '/mk-push/' }))
+      .then(reg => reg.active ? reg : new Promise(resolve => {
+        const worker = reg.installing || reg.waiting;
+        if (!worker) { resolve(reg); return; }
+        worker.addEventListener('statechange', () => { if (worker.state === 'activated') resolve(reg); });
+      }))
+      .catch(() => null);
   }
 
   /* ---------- installation ---------- */
@@ -73,7 +83,7 @@
   const b64 = s => { const p = '='.repeat((4 - s.length % 4) % 4), r = atob((s + p).replace(/-/g, '+').replace(/_/g, '/')); return Uint8Array.from([...r].map(c => c.charCodeAt(0))); };
 
   async function subscription(create) {
-    const reg = await (swReady || navigator.serviceWorker.ready); if (!reg) throw new Error('Service worker indisponible.');
+    const reg = await swReady; if (!reg) throw new Error('Service worker indisponible.');
     let sub = await reg.pushManager.getSubscription();
     if (!sub && create) {
       const { key } = await fetch(C.push.keyUrl, { headers: { Accept: 'application/json' } }).then(r => r.json());

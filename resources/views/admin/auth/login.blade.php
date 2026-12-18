@@ -11,6 +11,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="{{ asset('css/admin.css') }}?v={{ filemtime(public_path('css/admin.css')) }}">
     <link rel="stylesheet" href="{{ asset('css/admin-ui.css') }}?v={{ filemtime(public_path('css/admin-ui.css')) }}">
+    <script @nonce>try{navigator.serviceWorker&&navigator.serviceWorker.getRegistrations().then(function(l){l.forEach(function(r){if(new URL(r.scope).pathname==='/')r.unregister()})})}catch(e){}</script>
     <script @nonce>try{var t=localStorage.getItem('mk_admin_theme');if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
 </head>
 <body class="admin auth-page">
