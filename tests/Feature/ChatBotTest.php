@@ -4,12 +4,15 @@ namespace Tests\Feature;
 
 use App\Models\AiMessage;
 use App\Models\Category;
+use App\Models\Page;
 use App\Models\Product;
 use App\Models\Setting;
 use App\Models\User;
+use App\PageType;
 use App\Support\OrderPlacement;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Testing\Fluent\AssertableJson;
 use Illuminate\Testing\TestResponse;
 use Tests\TestCase;
 
@@ -164,5 +167,26 @@ class ChatBotTest extends TestCase
 
         $this->assertStringContainsString('/shop?cat=cuisine', $this->ask('Montrez-moi votre catalogue')->json('reply'));
         $this->assertSame('Liquide Vaisselle', $this->ask('Je cherche des produits pour la cuisine')->json('products.0.name'));
+    }
+
+    public function test_a_customer_who_wants_to_cancel_is_reassured_and_led_back_to_buying(): void
+    {
+        Product::factory()->create(['name' => 'Savon Test', 'slug' => 'savon-test']);
+
+        $this->ask('Je veux annuler ma commande')
+            ->assertOk()
+            ->assertJson(fn (AssertableJson $json) => $json->where('reply', fn (string $reply): bool => str_contains($reply, 'hésitation'))->etc())
+            ->assertJsonPath('products.0.slug', 'savon-test');
+    }
+
+    public function test_it_suggests_blog_articles_with_their_thumbnail(): void
+    {
+        Page::factory()->create(['type' => PageType::Article, 'title' => 'Des vitres brillantes sans traces', 'slug' => 'vitres-brillantes', 'excerpt' => 'Nos astuces lessive', 'cover' => 'img/clean/cat-2.jpg', 'is_published' => true, 'published_at' => now()->subDay()]);
+
+        $this->ask('Avez-vous des astuces pour mes vitres ?')
+            ->assertOk()
+            ->assertJsonPath('articles.0.title', 'Des vitres brillantes sans traces')
+            ->assertJsonPath('articles.0.url', route('blog.show', 'vitres-brillantes'))
+            ->assertJson(fn (AssertableJson $json) => $json->whereType('articles.0.image', 'string')->etc());
     }
 }

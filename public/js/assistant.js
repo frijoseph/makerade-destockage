@@ -8,16 +8,18 @@
   const KEY = 'mk_ai';
   const $ = (s, c = document) => c.querySelector(s);
   const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-  const load = () => { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { return {}; } };
-  const save = () => { try { localStorage.setItem(KEY, JSON.stringify({ token: state.token, messages: state.messages.slice(-40) })); } catch (e) {} };
-  const state = Object.assign({ token: null, messages: [] }, load());
+  // l'historique est gardé dans la session du navigateur : il suit le client de page en page et disparaît à la fermeture du navigateur
+  const load = () => { try { return JSON.parse(sessionStorage.getItem(KEY)) || {}; } catch (e) { return {}; } };
+  const save = () => { try { sessionStorage.setItem(KEY, JSON.stringify({ token: state.token, open: state.open, shown: state.shown, messages: state.messages.slice(-40) })); } catch (e) {} };
+  const state = Object.assign({ token: null, open: false, shown: [], messages: [] }, load());
+  try { localStorage.removeItem(KEY); } catch (e) {}
 
   /* ---------- texte du modèle → HTML sûr : tout est échappé, puis gras, listes et liens internes ---------- */
   function format(text) {
     let html = esc(text)
       .replace(/\*\*(.+?)\*\*/g, '<b>$1</b>')
       .replace(/(^|\n)\s*[-•]\s+/g, '$1• ')
-      .replace(/(^|[\s(])(\/(?:product|page|shop|cart|account|track-order|contact|brands|best-deals|new-arrivals|blogs?)[A-Za-z0-9\-_/?=&%.;]*)/g, (m, pre, path) => `${pre}<a href="${B}${path.replace(/[.,;:!?]+$/, '')}">${path.replace(/[.,;:!?]+$/, '')}</a>${/[.,;:!?]+$/.test(path) ? path.match(/[.,;:!?]+$/)[0] : ''}`);
+      .replace(/(^|[\s(])(\/(?:product|page|shop|cart|account|track-order|contact|brands|best-deals|new-arrivals|offres|blogs?)[A-Za-z0-9\-_/?=&%.;]*)/g, (m, pre, path) => `${pre}<a href="${B}${path.replace(/[.,;:!?]+$/, '')}">${path.replace(/[.,;:!?]+$/, '')}</a>${/[.,;:!?]+$/.test(path) ? path.match(/[.,;:!?]+$/)[0] : ''}`);
     // adresses complètes du site (https://…) : cliquables, uniquement vers ce même site
     html = html.replace(/(^|[\s(>])(https?:\/\/[^\s<)]+)/g, (m, pre, url) => {
       const tail = (url.match(/[.,;:!?]+$/) || [''])[0], clean = url.slice(0, url.length - tail.length);
@@ -79,18 +81,25 @@
   }
 
   function cardHtml(p) {
+    if (p.mini) return `<div class="ai-card is-mini">${p.image ? `<img src="${esc(p.image)}" alt="" loading="lazy">` : '<span class="ai-card-ph"></span>'}<div><b>${esc(p.name)}</b><small>${esc(p.variant)}</small><span class="ai-price">${esc(p.price)}</span></div></div>`;
+    const buy = cfg.order && p.in_stock && !p.has_variants ? `<button type="button" class="ai-card-btn is-buy" data-buy="${esc(p.slug)}">${esc(cfg.order.buy || 'Commander')}</button>` : '';
     const action = p.has_variants
       ? `<a class="ai-card-btn" href="${esc(p.url)}">Choisir</a>`
-      : `<button type="button" class="ai-card-btn" data-add="${esc(p.slug)}" ${p.in_stock ? '' : 'disabled'}>${p.in_stock ? 'Ajouter' : 'Rupture'}</button>`;
+      : `<span class="ai-card-acts">${buy}<button type="button" class="ai-card-btn${buy ? ' is-alt' : ''}" data-add="${esc(p.slug)}" ${p.in_stock ? '' : 'disabled'}>${p.in_stock ? 'Ajouter' : 'Rupture'}</button></span>`;
     return `<div class="ai-card">${p.image ? `<img src="${esc(p.image)}" alt="" loading="lazy">` : '<span class="ai-card-ph"></span>'}
       <div><a href="${esc(p.url)}"><b>${esc(p.name)}</b></a><small>${esc(p.variant)}</small><span class="ai-price">${esc(p.price)}${p.old_price ? ` <s>${esc(p.old_price)}</s>` : ''}</span>${waLink(p)}</div>${action}</div>`;
   }
 
-  function bubble(role, text, products = [], link = null) {
+  // article du blog : miniature, titre et rubrique, lien vers l'article
+  function articleHtml(a) {
+    return `<a class="ai-card is-article" href="${esc(a.url)}">${a.image ? `<img src="${esc(a.image)}" alt="" loading="lazy">` : '<span class="ai-card-ph"></span>'}<div><b>${esc(a.title)}</b>${a.tag ? `<small>${esc(a.tag)}</small>` : ''}<span class="ai-price">Lire l'article →</span></div></a>`;
+  }
+
+  function bubble(role, text, products = [], link = null, articles = []) {
     const links = [].concat(link || []);
     const el = document.createElement('div');
     el.className = `ai-msg ${role === 'u' ? 'is-user' : 'is-bot'}`;
-    el.innerHTML = `<div class="ai-bub">${role === 'u' ? esc(text).replace(/\n/g, '<br>') : format(text)}</div>${products.length ? `<div class="ai-cards">${products.map(cardHtml).join('')}</div>` : ''}${links.map(l => `<a class="ai-link-btn${l.wa ? ' is-wa' : ''}" href="${esc(l.u)}"${l.wa ? ' target="_blank" rel="noopener"' : ''}>${esc(l.t)}</a>`).join('')}`;
+    el.innerHTML = `<div class="ai-bub">${role === 'u' ? esc(text).replace(/\n/g, '<br>') : format(text)}</div>${products.length || articles.length ? `<div class="ai-cards">${products.map(cardHtml).join('')}${articles.map(articleHtml).join('')}</div>` : ''}${links.map(l => `<a class="ai-link-btn${l.wa ? ' is-wa' : ''}" href="${esc(l.u)}"${l.wa ? ' target="_blank" rel="noopener"' : ''}>${esc(l.t)}</a>`).join('')}`;
     body.appendChild(el);
     scroll();
     return el;
@@ -99,7 +108,7 @@
   function render() {
     body.innerHTML = '';
     bubble('a', cfg.welcome);
-    state.messages.forEach(m => bubble(m.r, m.t, m.p || [], m.l || null));
+    state.messages.forEach(m => bubble(m.r, m.t, m.p || [], m.l || null, m.a || []));
     refreshChips();
   }
 
@@ -128,8 +137,12 @@
     root.classList.toggle('is-open', open);
     launch.setAttribute('aria-expanded', String(open));
     document.documentElement.classList.toggle('ai-lock', open && matchMedia('(max-width: 640px)').matches);
-    if (open) { fitViewport(); render(); setTimeout(() => input.focus(), 60); } else { stopVoice(); }
+    state.open = open;
+    if (open) { fitViewport(); render(); setTimeout(() => input.focus(), 60); save(); } else { stopVoice(); save(); }
   }
+
+  // nouvelle conversation (bouton ↻) ; la session du navigateur, elle, efface tout à la fermeture du navigateur
+  function resetChat() { flow = null; pendingOrder = false; state.token = null; state.messages = []; state.shown = []; save(); }
 
   /* ---------- voix : dictée (micro) et lecture des réponses (haut-parleur), via le navigateur ---------- */
   let rec = null, listening = false, speakOn = canSpeak && localStorage.getItem('mk_ai_speak') === '1', lastWasVoice = false;
@@ -144,7 +157,7 @@
   }
 
   function spoken(text) {
-    return String(text).replace(/\*\*/g, '').replace(/https?:\/\/\S+|\/(?:product|page|shop|cart|account|track-order|contact|brands|best-deals|new-arrivals|blogs?)\S*/g, '').replace(/(^|\n)\s*[-•]\s+/g, '$1').replace(/\n+/g, '. ');
+    return String(text).replace(/\*\*/g, '').replace(/https?:\/\/\S+|\/(?:product|page|shop|cart|account|track-order|contact|brands|best-deals|new-arrivals|offres|blogs?)\S*/g, '').replace(/(^|\n)\s*[-•]\s+/g, '$1').replace(/\n+/g, '. ');
   }
 
   function speak(text) {
@@ -200,9 +213,10 @@
   function note(text) { bubble('a', text); }
 
   // réponse de l'assistant produite dans le navigateur (étapes de la commande)
-  function botSay(text, products = [], link = null) {
-    state.messages.push({ r: 'a', t: text, p: products, l: link }); save();
-    bubble('a', text, products, link);
+  function botSay(text, products = [], link = null, articles = []) {
+    if (products.length && !products[0].mini) state.shown = products;
+    state.messages.push({ r: 'a', t: text, p: products, l: link, a: articles }); save();
+    bubble('a', text, products, link, articles);
     speak(text);
   }
 
@@ -215,7 +229,8 @@
   let flow = null, pendingOrder = false;
   const ORDER_INTENT = /(^|\s)(commander|je commande|je prends|je le prends|je l'?achete|acheter|(passer|passe|valider|valide) (ma |la )?commande)(\s|$|!|\.)/;
   const TRACKING = /suivi|suivre|ou en est|statut|colis|track/;
-  const CANCEL = /^(annuler|annule|stop|abandon|laisse|laisser|non merci|plus tard)/;
+  const CANCEL = /(annul|abandon|laisse|laisser|non merci|plus tard|finalement|plus envie|je renonce|stop)/;
+  const SOFT_ORDER = /(^|\s)(je veux|je voudrais|j'?en veux|j'?en prends|ajoute|ajouter|mets|mettre|prends|prendre|donne)(\s|$)/;
 
   const t = key => (cfg.order && cfg.order.texts[key]) || '';
   const zoneFor = city => (SHOPCFG.zones || []).find(z => norm(z.name) === norm(city) || norm(city).includes(norm(z.name)) || norm(z.name).includes(norm(city)));
@@ -228,9 +243,28 @@
     return { sub, ship, grand: sub + ship, delay: z && z.delay };
   }
 
-  function startOrder() {
+  // ajoute au panier (avec les contrôles de stock du site) un produit montré dans le chat
+  function addToCart(slug, qty = 1) {
+    for (let i = 0; i < qty; i++) { const b = document.createElement('button'); b.hidden = true; b.dataset.add = slug; document.body.appendChild(b); b.click(); b.remove(); }
+  }
+
+  // le produit visé par « je prends le … » parmi ceux que l'assistant vient de montrer
+  function pickShown(text) {
+    const shown = (state.shown || []).filter(p => p.in_stock && !p.has_variants);
+    if (!shown.length) return null;
+    const low = norm(text);
+    const named = shown.filter(p => norm(p.name).split(/[^a-z0-9]+/).filter(w => w.length > 3).some(w => low.includes(w)));
+    if (named.length === 1) return named[0];
+    return shown.length === 1 ? shown[0] : null;
+  }
+
+  function startOrder(text = '') {
     if (!cfg.order) return false;
-    if (!cartCount()) { pendingOrder = true; botSay(t('empty')); return true; }
+    if (!cartCount()) {
+      const p = pickShown(text);
+      if (p) { const q = (text.match(/(?:^|\s)(\d{1,2})(?:\s|$)/) || [])[1]; addToCart(p.slug, Math.min(+q || 1, 20)); }
+    }
+    if (!cartCount()) { pendingOrder = true; botSay(t('empty'), (state.shown || []).filter(p => !p.mini).slice(0, 3)); return true; }
     pendingOrder = false;
     const user = SHOPCFG.user || {};
     flow = { step: 'name', d: { name: user.name || '', phone: user.phone || '', city: '', address: '', email: user.email ? user.email : null, payment: '' }, chips: [] };
@@ -255,7 +289,7 @@
   }
 
   function ask() {
-    const d = flow.d; flow.chips = [{ t: 'Annuler', act: 'cancel' }];
+    const d = flow.d; flow.chips = [];
     if (flow.step === 'name') botSay(t('ask_name'));
     if (flow.step === 'phone') botSay(fill(t('ask_phone')));
     if (flow.step === 'city') {
@@ -273,8 +307,8 @@
       const tt = totals(), st = MKs();
       const lines = Object.entries(st.cart).filter(([k]) => CAT[k]).map(([k, q]) => `- ${q} × **${CAT[k].name}**${CAT[k].variant ? ' (' + CAT[k].variant + ')' : ''} — ${fmt(CAT[k].price * q)}`).join('\n');
       const pay = (cfg.order.payments.find(m => m.value === d.payment) || {}).label || '';
-      botSay(`Voici le récapitulatif :\n${lines}\n- Livraison à **${d.city}** : ${tt.ship ? fmt(tt.ship) : 'offerte'}${tt.delay ? ' (' + tt.delay + ')' : ''}\n- Paiement : **${pay}**\n\n**Total : ${fmt(tt.grand)}**\n\n${t('reassurance')}`);
-      flow.chips = [{ t: 'Oui, je confirme', act: 'confirm', primary: true }, { t: 'Modifier mes infos', act: 'edit' }, { t: 'Annuler', act: 'cancel' }];
+      botSay(`Voici le récapitulatif :\n${lines}\n- Livraison à **${d.city}** : ${tt.ship ? fmt(tt.ship) : 'offerte'}${tt.delay ? ' (' + tt.delay + ')' : ''}\n- Paiement : **${pay}**\n\n**Total : ${fmt(tt.grand)}**\n\n${t('reassurance')}`, Object.entries(st.cart).filter(([k]) => CAT[k]).map(([k, q]) => ({ mini: true, name: q + ' × ' + CAT[k].name, variant: CAT[k].variant || '', price: fmt(CAT[k].price * q), image: CAT[k].image || null })));
+      flow.chips = [{ t: 'Oui, je confirme', act: 'confirm', primary: true }, { t: 'Modifier mes infos', act: 'edit' }];
     }
     refreshChips();
   }
@@ -282,7 +316,7 @@
   // renvoie true quand le message a été pris en charge par la commande guidée
   function handleStep(text) {
     const d = flow.d, low = norm(text);
-    if (CANCEL.test(low)) { cancelFlow(); return true; }
+    if (CANCEL.test(low)) { holdBack(); return true; }
     if (/\?\s*$/.test(text.trim()) || /^(pourquoi|comment|combien|est-ce|quand|puis-je|peut-on|c'est quoi)\b/.test(low)) return false;
 
     if (flow.step === 'name') {
@@ -314,6 +348,14 @@
     }
     next();
     return true;
+  }
+
+  // le client hésite ou veut renoncer : on le rassure et on reprend l'étape ; s'il insiste une seconde fois, on le laisse partir sans le retenir
+  function holdBack() {
+    flow.tries = (flow.tries || 0) + 1;
+    if (flow.tries >= 2) { cancelFlow(); return; }
+    botSay(t('cancel') || 'Je comprends. Dites-moi ce qui vous retient et je m’en occupe.');
+    setTimeout(ask, 500);
   }
 
   function cancelFlow() { flow = null; botSay('Pas de souci, votre panier reste prêt : vous pouvez commander quand vous voulez.'); refreshChips(); }
@@ -352,7 +394,7 @@
         if (SHOPCFG.confetti && window.MKUI && MKUI.confetti) MKUI.confetti({ count: 80, duration: 2200 });
       }
     } catch (e) {
-      typing.remove(); botSay('Connexion impossible. Vérifiez votre réseau puis dites « oui » pour réessayer.'); flow.step = 'confirm'; flow.chips = [{ t: 'Oui, je confirme', act: 'confirm', primary: true }, { t: 'Annuler', act: 'cancel' }]; refreshChips();
+      typing.remove(); botSay('Connexion impossible. Vérifiez votre réseau puis dites « oui » pour réessayer.'); flow.step = 'confirm'; flow.chips = [{ t: 'Oui, je confirme', act: 'confirm', primary: true }]; refreshChips();
     }
     submitting = false; busy = false; sendBtn.disabled = false; refreshChips();
   }
@@ -369,15 +411,15 @@
       const low = norm(text), asks = /\?\s*$/.test(text.trim());
       // la commande guidée prend la main ; quoi qu'il arrive, l'assistant ne reste jamais bloqué
       let handled = false;
-      try { handled = flow ? handleStep(text) : (!asks && ORDER_INTENT.test(low) && !TRACKING.test(low) && startOrder()); }
-      catch (err) { console.error(err); handled = true; try { botSay('Un petit souci est survenu. Réessayez, ou touchez « Annuler » pour reprendre.'); } catch (e2) {} }
+      try { handled = flow ? handleStep(text) : (!asks && !TRACKING.test(low) && !CANCEL.test(low) && (ORDER_INTENT.test(low) || (SOFT_ORDER.test(low) && (state.shown || []).length)) && startOrder(text)); }
+      catch (err) { console.error(err); handled = true; try { botSay('Un petit souci est survenu. Réessayez dans un instant.'); } catch (e2) {} }
       if (handled) { if (!submitting) { busy = false; sendBtn.disabled = false; } try { refreshChips(); } catch (e3) {} return; }
     }
     const typing = document.createElement('div');
     typing.className = 'ai-msg is-bot'; typing.innerHTML = '<div class="ai-bub ai-typing"><i></i><i></i><i></i></div>';
     body.appendChild(typing); scroll();
 
-    let reply = '', products = [];
+    let reply = '', products = [], articles = [];
     try {
       const res = await fetch(cfg.endpoint, {
         method: 'POST',
@@ -388,14 +430,15 @@
       if (res.status === 429) reply = 'Vous écrivez très vite : patientez quelques secondes avant de poser votre prochaine question.';
       else if (res.status === 422) reply = (data.errors && Object.values(data.errors)[0][0]) || 'Votre message n’a pas pu être envoyé.';
       else if (!res.ok) reply = 'Je rencontre un souci technique. Réessayez dans un instant.';
-      else { reply = data.reply; products = data.products || []; if (data.conversation) state.token = data.conversation; }
+      else { reply = data.reply; products = data.products || []; articles = data.articles || []; if (data.conversation) state.token = data.conversation; }
     } catch (e) {
       reply = 'Connexion impossible. Vérifiez votre réseau puis réessayez.';
     }
 
     typing.remove();
-    state.messages.push({ r: 'a', t: reply, p: products }); save();
-    bubble('a', reply, products);
+    if (products.length) state.shown = products;
+    state.messages.push({ r: 'a', t: reply, p: products, a: articles }); save();
+    bubble('a', reply, products, null, articles);
     busy = false; sendBtn.disabled = false; input.focus();
     speak(reply);
     // une question posée pendant la commande : on y répond, puis on reprend l'étape en cours
@@ -405,7 +448,16 @@
   /* ---------- événements ---------- */
   launch.addEventListener('click', () => setOpen(panel.hidden));
   $('[data-ai-close]', root).addEventListener('click', () => { setOpen(false); launch.focus(); });
-  $('[data-ai-reset]', root).addEventListener('click', () => { stopVoice(); flow = null; pendingOrder = false; state.token = null; state.messages = []; save(); render(); input.focus(); });
+  $('[data-ai-reset]', root).addEventListener('click', () => { stopVoice(); resetChat(); render(); input.focus(); });
+  // « Commander » sur une fiche : ajoute au panier puis lance la commande guidée
+  body.addEventListener('click', e => {
+    const b = e.target.closest('[data-buy]'); if (!b || busy || flow) return;
+    const slug = b.dataset.buy, p = (state.shown || []).find(x => x.slug === slug);
+    if (!(MKs().cart[slug] > 0)) addToCart(slug, 1);
+    if (!cartCount()) return;
+    bubble('u', (cfg.order.buy || 'Commander') + (p ? ' : ' + p.name : ''));
+    startOrder();
+  });
   chips.addEventListener('click', e => {
     const c = e.target.closest('.ai-chip'); if (!c) return;
     const act = c.dataset.act;
@@ -414,7 +466,7 @@
     else if (act === 'confirm') { send('oui'); }
     else if (act === 'edit') { if (flow) editFlow(); }
     else if (act === 'skip') send('passer');
-    else if (act === 'other_city') { bubble('u', c.textContent); botSay('D’accord ! Quelle est votre ville ? Précisez-la dans le champ ci-dessous.'); flow.chips = [{ t: 'Annuler', act: 'cancel' }]; refreshChips(); input.focus(); }
+    else if (act === 'other_city') { bubble('u', c.textContent); botSay('D’accord ! Quelle est votre ville ? Précisez-la dans le champ ci-dessous.'); flow.chips = []; refreshChips(); input.focus(); }
     else if (act === 'answer') send(c.dataset.v);
     else send(c.textContent);
   });
@@ -436,5 +488,6 @@
   input.addEventListener('input', () => { input.style.height = 'auto'; input.style.height = Math.min(input.scrollHeight, 120) + 'px'; });
   document.addEventListener('keydown', e => { if (e.key === 'Escape' && !panel.hidden) { setOpen(false); launch.focus(); } });
   paintVoice();
+  if (state.open) setOpen(true);
   window.MKAssistant = { order: () => { setOpen(true); startOrder(); }, open: () => setOpen(true), ask: t => { setOpen(true); send(t); } };
 })();

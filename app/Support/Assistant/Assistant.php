@@ -17,7 +17,7 @@ use RuntimeException;
 class Assistant
 {
     /**
-     * @return array{reply: string, products: list<array<string, mixed>>, conversation: string|null, fallback: bool}
+     * @return array{reply: string, products: list<array<string, mixed>>, articles: list<array<string, mixed>>, conversation: string|null, fallback: bool}
      */
     public static function reply(string $message, ?string $token, ?User $user = null): array
     {
@@ -42,7 +42,7 @@ class Assistant
         $cards = self::cards($reply, $knowledge['products']);
         self::store($conversation, $message, $reply, $cards);
 
-        return ['reply' => $reply, 'products' => $cards, 'conversation' => $conversation?->token, 'fallback' => false];
+        return ['reply' => $reply, 'products' => $cards, 'articles' => self::articleCards($reply, $knowledge['articles']), 'conversation' => $conversation?->token, 'fallback' => false];
     }
 
     /**
@@ -55,7 +55,7 @@ class Assistant
 
     /**
      * @param  list<string>  $userMessages
-     * @return array{reply: string, products: list<array<string, mixed>>, conversation: string|null, fallback: bool}
+     * @return array{reply: string, products: list<array<string, mixed>>, articles: list<array<string, mixed>>, conversation: string|null, fallback: bool}
      */
     private static function viaBot(?AiConversation $conversation, string $message, array $userMessages, ?User $user): array
     {
@@ -63,7 +63,7 @@ class Assistant
         $cards = self::cardsFromProducts($answer['products']);
         self::store($conversation, $message, $answer['reply'], $cards, $answer['unknown']);
 
-        return ['reply' => $answer['reply'], 'products' => $cards, 'conversation' => $conversation?->token, 'fallback' => false];
+        return ['reply' => $answer['reply'], 'products' => $cards, 'articles' => $answer['articles'], 'conversation' => $conversation?->token, 'fallback' => false];
     }
 
     /**
@@ -74,7 +74,7 @@ class Assistant
         $reply = Setting::interpolate((string) Setting::get('ai_fallback_message'));
         self::store($conversation, $message, $reply, [], true);
 
-        return ['reply' => $reply, 'products' => [], 'conversation' => $conversation?->token, 'fallback' => true];
+        return ['reply' => $reply, 'products' => [], 'articles' => [], 'conversation' => $conversation?->token, 'fallback' => true];
     }
 
     private static function conversation(?string $token, ?User $user): ?AiConversation
@@ -142,6 +142,21 @@ class Assistant
         return self::cardsFromProducts(collect($products)
             ->filter(fn (array $product): bool => str_contains($text, Str::ascii(mb_strtolower($product['name']))))
             ->all());
+    }
+
+    /**
+     * The blog articles whose title the reply mentions, as small cards with their thumbnail.
+     *
+     * @param  list<array<string, mixed>>  $articles
+     * @return list<array<string, mixed>>
+     */
+    private static function articleCards(string $reply, array $articles): array
+    {
+        $text = Str::ascii(mb_strtolower($reply));
+
+        return collect($articles)
+            ->filter(fn (array $article): bool => str_contains($text, Str::ascii(mb_strtolower($article['title']))))
+            ->take(3)->map(fn (array $article): array => ['title' => $article['title'], 'tag' => $article['tag'], 'image' => $article['image'], 'url' => $article['url']])->values()->all();
     }
 
     /**

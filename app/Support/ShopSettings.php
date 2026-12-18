@@ -53,13 +53,15 @@ class ShopSettings
             'voice' => Setting::get('ai_voice_enabled') ? ['lang' => (string) Setting::get('ai_voice_lang') ?: 'fr-FR'] : null,
             'order' => Setting::get('ai_order_enabled') ? [
                 'cta' => Setting::interpolate((string) Setting::get('ai_order_cta')),
+                'buy' => Setting::interpolate((string) Setting::get('ai_order_buy')) ?: 'Commander',
                 'whatsappLabel' => Setting::get('whatsapp_order_enabled') && WhatsApp::number() ? Setting::interpolate((string) Setting::get('whatsapp_order_button')) : null,
                 'restrictToZones' => (bool) Setting::get('restrict_to_zones'),
                 'payments' => collect((array) Setting::get('payment_methods'))
                     ->map(fn (string $value): ?array => ($method = PaymentMethod::tryFrom($value)) ? ['value' => $method->value, 'label' => $method->label()] : null)
                     ->filter()->values()->all(),
                 'texts' => collect(['empty', 'ask_name', 'ask_phone', 'ask_city', 'ask_address', 'ask_email', 'ask_payment', 'reassurance', 'done'])
-                    ->mapWithKeys(fn (string $key): array => [$key => Setting::interpolate((string) Setting::get('ai_order_'.$key))])->all(),
+                    ->mapWithKeys(fn (string $key): array => [$key => Setting::interpolate((string) Setting::get('ai_order_'.$key))])->all()
+                    + ['cancel' => Setting::interpolate((string) Setting::get('ai_cancel_reply'))],
             ] : null,
             'handoff' => Setting::get('ai_handoff_enabled') && Setting::get('whatsapp_number')
                 ? ['label' => Setting::interpolate((string) Setting::get('ai_handoff_label')), 'url' => 'https://wa.me/'.Setting::get('whatsapp_number').'?text='.rawurlencode(Setting::interpolate((string) Setting::get('whatsapp_message')))]

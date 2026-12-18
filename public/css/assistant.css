@@ -115,3 +115,13 @@ body.mini-open .ai-root:not(.is-open) { opacity: 0; visibility: hidden; transfor
   .ai-chips { max-height: 26vh; }
   .ai-bub { font-size: 14.5px; }
 }
+
+/* fiches du chat : actions groupées, récapitulatif en miniatures, articles du blog */
+.ai-card-acts { display: grid; gap: 6px; }
+.ai-card-btn.is-alt { background: #fff; color: var(--ai); box-shadow: inset 0 0 0 1.5px var(--ai); }
+.ai-card-btn.is-buy { box-shadow: 0 4px 12px -6px var(--ai); }
+.ai-card.is-mini { grid-template-columns: 44px 1fr; padding: 6px 8px; }
+.ai-card.is-mini img, .ai-card.is-mini .ai-card-ph { width: 44px; height: 44px; }
+.ai-card.is-article { grid-template-columns: 64px 1fr; text-decoration: none; color: inherit; }
+.ai-card.is-article img, .ai-card.is-article .ai-card-ph { width: 64px; height: 52px; }
+.ai-card.is-article:hover { border-color: var(--ai); }

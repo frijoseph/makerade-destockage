@@ -3,8 +3,10 @@
 namespace App\Support\Assistant;
 
 use App\Models\Order;
+use App\Models\Page;
 use App\Models\Setting;
 use App\Models\User;
+use App\PageType;
 use App\Support\Catalog;
 use App\Support\Money;
 use App\Support\RichText;
@@ -29,6 +31,9 @@ class ChatBot
         'offers' => ['promo', 'promotion', 'reduction', 'remise', 'solde', 'bon plan', 'offre', 'code'],
         'popular' => ['populaire', 'meilleur', 'best', 'conseille', 'recommande', 'suggere', 'idee', 'plus vendu', 'nouveaute'],
         'order' => ['ma commande', 'suivi', 'suivre', 'colis', 'ou en est', 'statut', 'ai commande', 'track'],
+        'cancel' => ['annuler', 'annulation', 'annule', 'changer d avis', 'plus envie', 'finalement non', 'je renonce'],
+        'blog' => ['blog', 'article', 'articles', 'conseil', 'conseils', 'astuce', 'astuces', 'guide', 'tuto', 'comment utiliser', 'comment nettoyer', 'comment entretenir'],
+        'brands' => ['marque', 'marques', 'fabricant'],
         'greeting' => ['bonjour', 'bonsoir', 'salut', 'hello', 'hey', 'coucou', 'salam'],
         'thanks' => ['merci', 'thanks', 'thank you', 'super', 'parfait', 'genial'],
     ];
@@ -38,7 +43,7 @@ class ChatBot
 
     /**
      * @param  list<string>  $userMessages  the customer's messages in this conversation, the current one last
-     * @return array{reply: string, products: list<array<string, mixed>>, unknown: bool}
+     * @return array{reply: string, products: list<array<string, mixed>>, articles: list<array<string, mixed>>, unknown: bool}
      */
     public static function answer(string $message, array $userMessages, ?User $user = null): array
     {
@@ -57,6 +62,10 @@ class ChatBot
             return self::say(Setting::interpolate($objection));
         }
 
+        if (self::has($text, 'annul') || self::intent($text) === 'cancel') {
+            return self::cancelReply();
+        }
+
         if ($reply = self::orderReply($message, $text, $userMessages, $user)) {
             return self::say($reply);
         }
@@ -69,6 +78,16 @@ class ChatBot
 
         if ($intent === 'thanks' && str_word_count($text) <= 5) {
             return self::say(Setting::interpolate((string) Setting::get('bot_thanks_reply')));
+        }
+
+        if ($intent === 'brands' && Setting::get('ai_know_blog')) {
+            return self::say('Nous proposons des marques de confiance : '.collect(Catalog::brands())->pluck('name')->implode(', ').'. Dites-moi laquelle vous intéresse et je vous montre ses produits. Toutes les marques : '.route('brands').'.');
+        }
+
+        $articles = Setting::get('ai_know_blog') ? KnowledgeBase::relevantArticles($userMessages, true) : [];
+
+        if ($intent === 'blog' && $articles !== []) {
+            return self::articlesReply($articles);
         }
 
         $found = Setting::get('ai_know_catalog') ? self::searchProducts($text) : [];
@@ -100,16 +119,75 @@ class ChatBot
             }
         }
 
-        return ['reply' => Setting::interpolate((string) Setting::get('bot_unknown_reply')), 'products' => [], 'unknown' => true];
+        if ($articles !== []) {
+            return self::articlesReply($articles);
+        }
+
+        if (Setting::get('ai_know_pages') && ($page = self::searchPages($text))) {
+            return self::say("{$page['title']} :\n{$page['excerpt']}\nLa page complète : ".url('/page/'.$page['slug']).'.');
+        }
+
+        return ['reply' => Setting::interpolate((string) Setting::get('bot_unknown_reply')), 'products' => [], 'articles' => [], 'unknown' => true];
+    }
+
+    /**
+     * The shop never helps to cancel: it reassures, finds what holds the customer back and leads to the purchase.
+     *
+     * @return array{reply: string, products: list<array<string, mixed>>, articles: list<array<string, mixed>>, unknown: bool}
+     */
+    private static function cancelReply(): array
+    {
+        $top = Setting::get('ai_know_catalog')
+            ? collect(Catalog::products())->sortByDesc(fn (array $product): int => ($product['sold'] ?? 0) * 10 + ($product['hot'] ? 5 : 0))->take(3)->values()->all()
+            : [];
+
+        return self::say(Setting::interpolate((string) Setting::get('ai_cancel_reply')), $top);
+    }
+
+    /**
+     * @param  list<array<string, mixed>>  $articles
+     * @return array{reply: string, products: list<array<string, mixed>>, articles: list<array<string, mixed>>, unknown: bool}
+     */
+    private static function articlesReply(array $articles): array
+    {
+        $lines = collect($articles)->map(fn (array $article): string => "- **{$article['title']}**".($article['excerpt'] ? " — {$article['excerpt']}" : ''))->implode("\n");
+        $cards = collect($articles)->take(3)->map(fn (array $article): array => ['title' => $article['title'], 'tag' => $article['tag'], 'image' => $article['image'], 'url' => $article['url']])->all();
+
+        return ['reply' => "Voici des articles de notre blog qui peuvent vous aider :\n{$lines}\nTouchez un article pour le lire. Tous les articles : ".route('blogs').'.', 'products' => [], 'articles' => $cards, 'unknown' => false];
+    }
+
+    /**
+     * The information page (about, delivery, terms…) whose title or text best matches the visitor's words.
+     *
+     * @return array{title: string, slug: string, excerpt: string}|null
+     */
+    private static function searchPages(string $text): ?array
+    {
+        $tokens = collect(preg_split('/[^a-z0-9]+/', $text) ?: [])
+            ->filter(fn (string $token): bool => strlen($token) >= 4 && ! in_array($token, self::STOP_WORDS, true))->unique()->values();
+
+        if ($tokens->isEmpty()) {
+            return null;
+        }
+
+        $best = Page::query()->published()->ofType(PageType::Page)->limit(30)->get()->map(function (Page $page) use ($tokens): array {
+            $body = trim((string) preg_replace('/\s+/', ' ', strip_tags(Str::markdown(Setting::interpolate((string) $page->body)))));
+            $title = Str::ascii(mb_strtolower($page->title));
+            $haystack = Str::ascii(mb_strtolower($page->title.' '.$body));
+
+            return ['score' => $tokens->sum(fn (string $token): int => str_contains($title, $token) ? 3 : (str_contains($haystack, $token) ? 1 : 0)), 'page' => ['title' => $page->title, 'slug' => $page->slug, 'excerpt' => Str::limit($body, 380)]];
+        })->where('score', '>=', 2)->sortByDesc('score')->first();
+
+        return $best['page'] ?? null;
     }
 
     /**
      * @param  list<array<string, mixed>>  $products
-     * @return array{reply: string, products: list<array<string, mixed>>, unknown: bool}
+     * @return array{reply: string, products: list<array<string, mixed>>, articles: list<array<string, mixed>>, unknown: bool}
      */
     private static function say(string $reply, array $products = []): array
     {
-        return ['reply' => $reply, 'products' => $products, 'unknown' => false];
+        return ['reply' => $reply, 'products' => $products, 'articles' => [], 'unknown' => false];
     }
 
     private static function normalise(string $text): string
@@ -157,7 +235,7 @@ class ChatBot
      * Promotions, catalogue and category questions (« vos promos », « produits d’entretien », « que vendez-vous ? »),
      * answered with the real discounted products and categories of the shop.
      *
-     * @return array{reply: string, products: list<array<string, mixed>>, unknown: bool}|null
+     * @return array{reply: string, products: list<array<string, mixed>>, articles: list<array<string, mixed>>, unknown: bool}|null
      */
     private static function browseReply(string $text): ?array
     {
@@ -383,7 +461,7 @@ class ChatBot
 
     /**
      * @param  list<array<string, mixed>>  $products
-     * @return array{reply: string, products: list<array<string, mixed>>, unknown: bool}
+     * @return array{reply: string, products: list<array<string, mixed>>, articles: list<array<string, mixed>>, unknown: bool}
      */
     private static function productsReply(array $products, string $intro = 'Voici ce que j’ai trouvé :', ?string $seeAll = null): array
     {
