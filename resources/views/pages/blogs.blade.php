@@ -2,11 +2,11 @@
 @section('title', 'Blog')
 
 @section('content')
-@php $title = 'Notre blog'; $sub = 'Conseils, guides et idées pour mieux vivre au quotidien.'; @endphp
+@php $title = $shop->text('page_blogs_title'); $sub = $shop->text('page_blogs_intro'); @endphp
 @include('partials.page-head')
 <section class="container section tight">
     @if ($posts->isEmpty())
-        <div class="empty"><x-icon name="leaf" :size="44" :stroke="1.3" /><h3>Aucun article pour l’instant</h3><p>Revenez bientôt pour nos conseils.</p></div>
+        <div class="empty"><x-icon name="leaf" :size="44" :stroke="1.3" /><h3>{{ $shop->text('page_blogs_empty') }}</h3><p>Revenez bientôt pour nos conseils.</p></div>
     @else
         <div class="posts">
             @foreach ($posts as $i => $post)

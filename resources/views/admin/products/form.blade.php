@@ -175,6 +175,8 @@
         <section class="card">
             <header class="card-head"><h2>Visibilité</h2></header>
             <div class="form">
+                <input type="hidden" name="pack_only" value="0">
+                <label class="check"><input type="checkbox" name="pack_only" value="1" @checked(old('pack_only', $product->pack_only))> Réservé aux packs (non vendu seul)</label>
                 <input type="hidden" name="is_active" value="0">
                 <label class="check"><input type="checkbox" name="is_active" value="1" @checked(old('is_active', $product->is_active))> Visible sur la boutique</label>
                 <input type="hidden" name="is_new" value="0">

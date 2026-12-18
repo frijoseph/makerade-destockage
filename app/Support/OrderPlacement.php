@@ -71,7 +71,7 @@ class OrderPlacement
     private static function placeOnce(array $customer, array $lines, OrderChannel $channel, PaymentMethod $paymentMethod, ?string $notes, ?User $placedBy, float $discount, ?string $couponCode, ?User $account): Order
     {
         return DB::transaction(function () use ($customer, $lines, $channel, $paymentMethod, $notes, $placedBy, $discount, $couponCode, $account): Order {
-            $resolved = static::resolveLines($lines);
+            $resolved = static::resolveLines($lines, $channel !== OrderChannel::Web);
 
             $buyer = Customer::query()->firstOrNew(['phone' => Customer::normalizePhone($customer['phone'], $customer['phone_country'] ?? null)]);
 
@@ -163,7 +163,7 @@ class OrderPlacement
      *
      * @throws DomainException when a product or an option is unavailable or an option is missing
      */
-    public static function resolveLines(array $lines): array
+    public static function resolveLines(array $lines, bool $allowPackOnly = false): array
     {
         $parsed = [];
         $packs = [];
@@ -184,6 +184,11 @@ class OrderPlacement
 
         foreach ($parsed as $line) {
             $product = $products[$line['product']] ?? throw new DomainException('Un des produits du panier n’est plus disponible.');
+
+            if ($product->pack_only && ! $allowPackOnly) {
+                throw new DomainException("« {$product->name} » n’est vendu qu’en pack.");
+            }
+
             $activeVariants = $product->variants->where('is_active', true);
             $variant = null;
 

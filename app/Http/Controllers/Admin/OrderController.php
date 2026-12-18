@@ -38,6 +38,7 @@ class OrderController extends Controller
             ->withSum('items as units', 'quantity')
             ->when($status !== 'all', fn ($query) => $query->where('status', $status))
             ->when($request->query('payment'), fn ($query, $payment) => $query->where('payment_status', $payment))
+            ->when($request->query('proof') === 'pending', fn ($query) => $query->whereHas('payments', fn ($payments) => $payments->where('status', PaymentProofStatus::Pending)))
             ->when($request->query('channel'), fn ($query, $channel) => $query->where('channel', $channel))
             ->when($request->query('method'), fn ($query, $method) => $query->where('payment_method', $method))
             ->when($this->placedBetween($request), fn ($query, array $range) => $query->whereBetween('placed_at', $range))

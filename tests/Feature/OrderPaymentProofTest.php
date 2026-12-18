@@ -187,4 +187,16 @@ class OrderPaymentProofTest extends TestCase
         $this->actingAs($manager)->patch(route('admin.payments.review', $third), ['decision' => 'reject']);
         Mail::assertNothingSent();
     }
+
+    public function test_the_dashboard_counts_the_proofs_waiting_for_review(): void
+    {
+        $manager = User::factory()->admin()->create();
+        $order = $this->wavOrder();
+        $this->actingAs($manager)->get(route('admin.dashboard'))->assertOk()->assertDontSee('preuve de paiement à vérifier');
+
+        OrderPayment::factory()->create(['order_id' => $order->id]);
+
+        $this->get(route('admin.dashboard'))->assertOk()->assertSee('1 preuve de paiement à vérifier');
+        $this->get(route('admin.orders.index', ['status' => 'all', 'proof' => 'pending']))->assertOk()->assertSee($order->number);
+    }
 }

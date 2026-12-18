@@ -2,7 +2,7 @@
 @section('title', 'Contact')
 
 @section('content')
-@php $title = 'Contact'; $sub = $shop->text('contact_intro'); @endphp
+@php $title = $shop->text('page_contact_title'); $sub = $shop->text('contact_intro'); @endphp
 @include('partials.page-head')
 <section class="container section tight">
     <div class="contact">

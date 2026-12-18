@@ -2,7 +2,7 @@
 @section('title', 'Marques')
 
 @section('content')
-@php $title = 'Nos marques'; $sub = 'Des marques de confiance, réunies dans une seule boutique.'; @endphp
+@php $title = $shop->text('page_brands_title'); $sub = $shop->text('page_brands_intro'); @endphp
 @include('partials.page-head')
 <section class="container section tight">
     <div class="brand-grid">

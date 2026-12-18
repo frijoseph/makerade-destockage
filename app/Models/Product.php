@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Support\EventOffers;
 use App\Support\RichText;
 use Database\Factories\ProductFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
@@ -17,7 +18,7 @@ use Illuminate\Support\Facades\Storage;
     'category_id', 'brand_id', 'slug', 'sku', 'name', 'variant', 'option_names', 'description',
     'price', 'old_price', 'cost_price', 'stock', 'low_stock_threshold',
     'rating', 'reviews', 'kind', 'c1', 'c2', 'label', 'image',
-    'is_new', 'is_hot', 'is_active',
+    'is_new', 'is_hot', 'is_active', 'pack_only',
 ])]
 class Product extends Model
 {
@@ -66,6 +67,7 @@ class Product extends Model
             'is_new' => 'boolean',
             'is_hot' => 'boolean',
             'is_active' => 'boolean',
+            'pack_only' => 'boolean',
         ];
     }
 
@@ -221,6 +223,12 @@ class Product extends Model
             'sold' => (int) ($this->sold ?? 0),
             'description' => $this->description,
         ];
+
+        if ($this->pack_only) {
+            $catalog['pack_only'] = Setting::get('pack_only_message');
+            $event = EventOffers::liveEvents()->first();
+            $catalog['pack_url'] = $event ? route('event', $event) : route('shop');
+        }
 
         if ($url = $this->image_url) {
             $catalog['image'] = $url;

@@ -60,11 +60,15 @@
             @elseif ($stock !== null && (int) $shop->low_stock_badge > 0 && $stock <= (int) $shop->low_stock_badge)
                 <p class="stock-t">Plus que {{ $stock }} en stock</p>
             @endif
+            @if (! empty($product['pack_only']))
+                <div class="pack-only-note" style="padding:12px 14px;border-radius:12px;background:#fff4e0;border:1px solid #f2a516;color:#7a4a00;font-weight:600">{{ $product['pack_only'] }} <a class="btn btn-primary" style="margin-left:8px" href="{{ $product['pack_url'] ?? route('shop') }}">Voir les packs</a></div>
+            @else
             <div class="buy">
                 <div class="qty" data-qty><button type="button" data-q="-1" aria-label="Moins"><x-icon name="minus" :size="16" /></button><input id="qtyVal" value="1" max="{{ $stock ?? 99 }}" readonly><button type="button" data-q="1" aria-label="Plus"><x-icon name="plus" :size="16" /></button></div>
                 <button class="btn btn-primary btn-lg" id="pdAdd" data-add="{{ $product['slug'] }}" data-qty-from="#qtyVal" @disabled($stock === 0 || $variants)><x-icon name="cart" :size="18" /> {{ $shop->text('button_add_label') }}</button>
                 <button class="btn btn-ghost btn-lg wish-lg" data-wish="{{ $product['slug'] }}"><x-icon name="heart" :size="18" /> Favoris</button>
             </div>
+            @endif
             <ul class="pd-perks">
                 @foreach ((array) $shop->product_perks as $perk)
                     @continue(str_contains($perk['text'] ?? '', '{free_shipping_threshold}') && (float) $shop->free_shipping_threshold <= 0)
@@ -84,7 +88,7 @@
     @endif
 </section>
 
-@if ($shop->sticky_cta_enabled && ($product['stock'] ?? 1) !== 0)
+@if ($shop->sticky_cta_enabled && ($product['stock'] ?? 1) !== 0 && empty($product['pack_only']))
     <div class="sticky-buy" id="stickyBuy">
         <div><b>{{ $product['name'] }}</b><span id="pdPriceSticky">{{ $shop->money($product['price']) }}</span></div>
         <button class="btn btn-primary" id="pdAddSticky" data-add="{{ $product['slug'] }}" @disabled((bool) $variants)><x-icon name="cart" :size="18" /> {{ $shop->text('button_add_short_label') }}</button>

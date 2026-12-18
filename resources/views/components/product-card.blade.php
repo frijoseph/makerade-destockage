@@ -14,7 +14,7 @@
         @if (! empty($p['images'][1]))<img class="art photo pimg-alt" src="{{ $p['images'][1] }}" alt="" width="400" height="400" loading="lazy" decoding="async" aria-hidden="true">@endif
     </a>
     <div class="pbody">
-        @if (empty($p['variants']) && $stock !== 0)<button type="button" class="qadd" data-add="{{ $p['slug'] }}" data-quick aria-label="Ajouter {{ $p['name'] }} au panier"><x-icon name="plus" :size="20" :stroke="2.4" /></button>@endif
+        @if (empty($p['variants']) && $stock !== 0 && empty($p['pack_only']))<button type="button" class="qadd" data-add="{{ $p['slug'] }}" data-quick aria-label="Ajouter {{ $p['name'] }} au panier"><x-icon name="plus" :size="20" :stroke="2.4" /></button>@endif
         <h3><a href="{{ route('product', $p['slug']) }}">{{ $p['name'] }}</a></h3>
         <p class="pvar">{{ $p['variant'] }}</p>
         @if ($showRating)

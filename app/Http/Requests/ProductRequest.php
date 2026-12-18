@@ -36,6 +36,7 @@ class ProductRequest extends FormRequest
             'is_new' => $this->boolean('is_new'),
             'is_hot' => $this->boolean('is_hot'),
             'is_active' => $this->boolean('is_active'),
+            'pack_only' => $this->boolean('pack_only'),
         ]);
     }
 
@@ -94,6 +95,7 @@ class ProductRequest extends FormRequest
             'is_new' => ['boolean'],
             'is_hot' => ['boolean'],
             'is_active' => ['boolean'],
+            'pack_only' => ['boolean'],
         ];
     }
 

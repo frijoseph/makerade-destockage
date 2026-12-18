@@ -2,7 +2,7 @@
 @section('title', 'Suivi de commande')
 
 @section('content')
-@php $title = 'Suivre ma commande'; $sub = 'Saisissez votre numéro de commande ou le téléphone utilisé lors de l’achat pour suivre ou régler vos commandes.'; @endphp
+@php $title = $shop->text('page_track_title'); $sub = $shop->text('page_track_intro'); @endphp
 @include('partials.page-head')
 <section class="container section tight">
     <form class="cform track reveal" id="trackForm" novalidate>

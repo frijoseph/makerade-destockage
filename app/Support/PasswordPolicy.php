@@ -18,11 +18,31 @@ class PasswordPolicy
 
     public static function rule(): Password
     {
-        return Password::min(self::minLength());
+        $rule = Password::min(self::minLength());
+
+        if (Setting::get('password_require_mixed')) {
+            $rule->mixedCase();
+        }
+
+        if (Setting::get('password_require_numbers')) {
+            $rule->numbers();
+        }
+
+        if (Setting::get('password_require_symbols')) {
+            $rule->symbols();
+        }
+
+        return $rule;
     }
 
     public static function hint(): string
     {
-        return self::minLength().' caractères minimum';
+        $parts = [self::minLength().' caractères minimum'];
+
+        Setting::get('password_require_mixed') && $parts[] = 'majuscule et minuscule';
+        Setting::get('password_require_numbers') && $parts[] = 'un chiffre';
+        Setting::get('password_require_symbols') && $parts[] = 'un symbole';
+
+        return implode(', ', $parts);
     }
 }

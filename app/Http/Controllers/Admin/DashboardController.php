@@ -4,7 +4,9 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\Order;
+use App\Models\OrderPayment;
 use App\Models\Product;
+use App\PaymentProofStatus;
 use App\Support\SalesReport;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
@@ -16,6 +18,7 @@ class DashboardController extends Controller
         $report = SalesReport::fromRequest($request->query('period'), $request->query('from'), $request->query('to'));
 
         return view('admin.dashboard', [
+            'proofsToReview' => OrderPayment::query()->where('status', PaymentProofStatus::Pending)->count(),
             'report' => $report,
             'today' => SalesReport::today(),
             'totals' => $report->totals(),

@@ -51,6 +51,13 @@
     </div>
 </section>
 
+@if ($proofsToReview > 0)
+<a class="banner proofs-alert" href="{{ route('admin.orders.index', ['status' => 'all', 'proof' => 'pending']) }}" style="display:flex;align-items:center;gap:12px;margin-bottom:14px;padding:12px 16px;border-radius:14px;background:#fff4e0;border:1px solid #f2a516;color:#7a4a00;text-decoration:none">
+    <span class="banner-ic"><x-admin.icon name="wallet" :size="26" :stroke="2" /></span>
+    <span><b>{{ $proofsToReview }} {{ $proofsToReview > 1 ? 'preuves de paiement à vérifier' : 'preuve de paiement à vérifier' }}</b><br><small>Cliquez pour voir les commandes concernées.</small></span>
+</a>
+@endif
+
 <section class="kpis">
     <x-admin.kpi tone="violet" icon="wallet" label="Chiffre d’affaires" :value="Money::format($totals['revenue'])"
                  :change="$totals['revenue_change']" caption="vs période précédente" :spark="$dailyRevenue->values()->all()" />

@@ -51,6 +51,7 @@
     const add = e.target.closest('[data-add]');
     if (add) {
       const id = add.dataset.add;
+      if (CATALOG[id]?.pack_only) { toast(CATALOG[id].pack_only, ['Voir les packs', CATALOG[id].pack_url || B + '/shop/'], 'error'); return; }
       if (CATALOG[id]?.variants?.length) { location.href = B + '/product/' + id; return; }
       let qty = add.dataset.qtyFrom ? +$(add.dataset.qtyFrom).value || 1 : 1;
       const have = store.cart[id] || 0, stock = CATALOG[id]?.stock;
