@@ -1,5 +1,5 @@
 /* Service worker : accès rapide, page hors connexion et notifications push (commandes). */
-const VERSION = 'mk-v1';
+const VERSION = 'mk-v2';
 const SHELL = 'mk-shell-' + VERSION;
 const ASSETS = 'mk-assets-' + VERSION;
 
@@ -10,7 +10,8 @@ self.addEventListener('install', event => {
 self.addEventListener('activate', event => {
   event.waitUntil(
     caches.keys().then(keys => Promise.all(keys.filter(k => ![SHELL, ASSETS].includes(k)).map(k => caches.delete(k))))
-      .then(() => self.registration.navigationPreload?.enable().catch(() => {}))
+      // no navigation preload: its early request can miss the cookie set by a login redirect and show a stale page
+      .then(() => self.registration.navigationPreload?.disable().catch(() => {}))
       .then(() => self.clients.claim())
   );
 });
@@ -23,7 +24,7 @@ self.addEventListener('fetch', event => {
 
   if (req.mode === 'navigate') {
     event.respondWith((async () => {
-      try { return (await event.preloadResponse) || (await fetch(req)); }
+      try { return await fetch(req); }
       catch (e) { return (await caches.match('/offline')) || new Response('Hors connexion', { status: 503, headers: { 'Content-Type': 'text/plain; charset=utf-8' } }); }
     })());
     return;
