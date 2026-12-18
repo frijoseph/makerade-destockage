@@ -75,4 +75,20 @@ class PackOfferTest extends TestCase
         $this->postJson(route('checkout.store'), $this->checkout(['savon-test' => 1, 'lessive-test' => 1]))->assertCreated();
         $this->assertSame(40.0, (float) Order::query()->firstOrFail()->total);
     }
+
+    public function test_button_names_come_from_the_settings_and_each_offer_can_have_its_own(): void
+    {
+        Setting::putMany(['button_add_label' => 'Acheter maintenant', 'button_pack_label' => 'Je prends le pack']);
+
+        $this->get(route('product', 'savon-test'))->assertOk()->assertSee('Acheter maintenant')->assertDontSee('Ajouter au panier');
+        $this->get(route('event', 'noel'))->assertOk()->assertSee('Je prends le pack');
+
+        EventPage::query()->firstOrFail()->update(['offers' => [['id' => 'pk1', 'mode' => 'pack', 'button' => 'Commander ce lot', 'title' => 'Pack maison', 'text' => '', 'items' => [['slug' => 'savon-test', 'qty' => 1]], 'offer_price' => 15, 'old_price' => null, 'badge' => '', 'image' => null, 'is_active' => true]]]);
+        $this->get(route('event.pack', ['noel', 'pk1']))->assertOk()->assertSee('Commander ce lot')->assertDontSee('Je prends le pack');
+    }
+
+    public function test_the_picture_of_a_pack_opens_its_detail_page(): void
+    {
+        $this->get(route('event', 'noel'))->assertOk()->assertSee('class="ev-media" href="'.route('event.pack', ['noel', 'pk1']).'"', false);
+    }
 }

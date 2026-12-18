@@ -31,7 +31,7 @@
             @if ($offer['available'] && ($offer['stock'] === null || $offer['stock'] > 0))
                 <div class="pk-buy">
                     <div class="qty"><button type="button" data-qty-dec="#pkQty" aria-label="Moins">−</button><input id="pkQty" value="1" inputmode="numeric" readonly><button type="button" data-qty-inc="#pkQty" aria-label="Plus">+</button></div>
-                    <button type="button" class="btn btn-primary btn-lg" data-add="{{ $offer['cart_key'] }}" data-qty-from="#pkQty">Ajouter le pack au panier</button>
+                    <button type="button" class="btn btn-primary btn-lg" data-add="{{ $offer['cart_key'] }}" data-qty-from="#pkQty">{{ $offer['button'] ?: $shop->text('button_pack_label') }}</button>
                 </div>
             @else
                 <button type="button" class="btn btn-ghost block" disabled>Pack épuisé</button>

@@ -7,6 +7,7 @@ use App\Models\ContactMessage;
 use App\Models\Order;
 use App\Models\OrderPayment;
 use App\Models\Setting;
+use App\PaymentProofStatus;
 use App\Support\ShopSettings;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\URL;
@@ -106,6 +107,30 @@ class Notifier
             ])),
             actionLabel: 'Vérifier le paiement',
             actionUrl: route('admin.orders.show', $order),
+        ));
+    }
+
+    /**
+     * Tells the customer what the manager decided about his payment proof (confirmed in whole or in part, or refused).
+     */
+    public static function paymentReviewed(Order $order, OrderPayment $payment): void
+    {
+        if (! Setting::get('mail_enabled') || ! Setting::get('mail_customer_payment') || ! ($to = self::customerAddress($order))) {
+            return;
+        }
+
+        $shop = app(ShopSettings::class);
+        $confirmed = $payment->status === PaymentProofStatus::Confirmed;
+
+        self::send($to, new ShopMail(
+            mailSubject: ($confirmed ? 'Paiement reçu' : 'Paiement non validé').' — commande '.$order->number,
+            paragraphs: [strtr(self::fill((string) Setting::get($confirmed ? 'mail_customer_payment_confirmed' : 'mail_customer_payment_rejected'), $order, $shop), [
+                '{amount}' => $shop->money($payment->confirmed_amount ?? 0),
+                '{due}' => $shop->money($order->amountDue()),
+                '{note}' => (string) $payment->review_note,
+            ])],
+            actionLabel: $confirmed && $order->amountDue() <= 0 ? 'Voir ma commande' : ($confirmed ? 'Régler le reste' : 'Envoyer une nouvelle preuve'),
+            actionUrl: $confirmed && $order->amountDue() <= 0 ? URL::temporarySignedRoute('checkout.show', now()->addDays(7), ['order' => $order->number]) : $order->payUrl(60 * 24 * 7),
         ));
     }
 

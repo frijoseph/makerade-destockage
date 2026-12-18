@@ -51,6 +51,7 @@
                     @if ($offer['badge'] || $offer['percent'])
                         <span class="ev-tag ev-fx-{{ $event->effect }}">{{ $offer['badge'] ?: '-'.$offer['percent'].' %' }}</span>
                     @endif
+                    @if ($offer['mode'] === 'pack')<a class="ev-media" href="{{ $offer['url'] }}" aria-label="{{ $offer['title'] }} : voir le détail">@endif
                     @if ($offer['image'])
                         <div class="ev-photo"><img src="{{ $offer['image'] }}" alt="{{ $offer['title'] }}" width="600" height="600" loading="lazy" decoding="async"></div>
                     @else
@@ -66,6 +67,7 @@
                             <span class="ev-front"><i></i></span>
                         </div>
                     @endif
+                    @if ($offer['mode'] === 'pack')</a>@endif
                     <div class="ev-body">
                         <h3>@if ($offer['mode'] === 'pack')<a href="{{ $offer['url'] }}">{{ $offer['title'] }}</a>@else{{ $offer['title'] }}@endif</h3>
                         @if ($offer['text'])<p>{{ $offer['text'] }}</p>@endif
@@ -73,13 +75,13 @@
                         <div class="ev-price"><b>{{ $shop->money($offer['price']) }}</b>@if ($offer['old_price'])<s>{{ $shop->money($offer['old_price']) }}</s>@endif</div>
                         @if ($offer['mode'] === 'pack')
                             @if ($offer['available'] && ($offer['stock'] === null || $offer['stock'] > 0))
-                                <button type="button" class="btn btn-primary block" data-add="{{ $offer['cart_key'] }}">Ajouter le pack au panier</button>
+                                <button type="button" class="btn btn-primary block" data-add="{{ $offer['cart_key'] }}">{{ $offer['button'] ?: $shop->text('button_pack_label') }}</button>
                             @else
                                 <button type="button" class="btn btn-ghost block" disabled>Pack épuisé</button>
                             @endif
-                            <a class="ev-more" href="{{ $offer['url'] }}">Voir la composition</a>
+                            <a class="ev-more" href="{{ $offer['url'] }}">{{ $shop->text('button_details_label') }}</a>
                         @elseif ($offer['available'])
-                            <button type="button" class="btn btn-primary block" data-offer-add='{{ $offer['payload'] }}' data-offer-name="{{ $offer['title'] }}">Ajouter l’offre au panier</button>
+                            <button type="button" class="btn btn-primary block" data-offer-add='{{ $offer['payload'] }}' data-offer-name="{{ $offer['title'] }}">{{ $offer['button'] ?: $shop->text('button_offer_label') }}</button>
                         @else
                             <button type="button" class="btn btn-ghost block" disabled>Stock insuffisant</button>
                         @endif

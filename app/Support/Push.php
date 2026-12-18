@@ -6,6 +6,7 @@ use App\Models\Order;
 use App\Models\OrderPayment;
 use App\Models\PushSubscription;
 use App\Models\Setting;
+use App\PaymentProofStatus;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Log;
 use Minishlink\WebPush\Subscription;
@@ -128,6 +129,33 @@ class Push
                 self::fill((string) Setting::get('push_customer_body'), $order),
                 route('track'),
                 'order-'.$order->id,
+            ),
+        );
+    }
+
+    /**
+     * Tells the customer (on the device that opted in for this order) what happened to his payment proof.
+     */
+    public static function paymentReviewed(Order $order, OrderPayment $payment): void
+    {
+        if (! self::enabled() || ! Setting::get('push_customer_payment')) {
+            return;
+        }
+
+        $confirmed = $payment->status === PaymentProofStatus::Confirmed;
+        $shop = app(ShopSettings::class);
+
+        self::send(
+            PushSubscription::query()->where('order_id', $order->id)->get(),
+            self::message(
+                $confirmed ? 'Paiement reçu — '.$order->number : 'Paiement non validé — '.$order->number,
+                strtr(self::fill((string) Setting::get($confirmed ? 'push_customer_payment_confirmed' : 'push_customer_payment_rejected'), $order), [
+                    '{amount}' => $shop->money($payment->confirmed_amount ?? 0),
+                    '{due}' => $shop->money($order->amountDue()),
+                    '{note}' => (string) $payment->review_note,
+                ]),
+                $confirmed && $order->amountDue() <= 0 ? route('track') : $order->payUrl(60 * 24 * 7),
+                'pay-'.$order->id,
             ),
         );
     }

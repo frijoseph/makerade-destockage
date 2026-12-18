@@ -204,6 +204,9 @@ class OrderController extends Controller
         $payment = OrderPayments::review($payment, $validated['decision'] === 'confirm', isset($validated['confirmed_amount']) ? (float) $validated['confirmed_amount'] : null, $validated['review_note'] ?? null, $request->user());
         $order = $payment->order->refresh();
 
+        Notifier::paymentReviewed($order, $payment);
+        Push::paymentReviewed($order, $payment);
+
         return back()->with('status', $payment->status === PaymentProofStatus::Confirmed
             ? 'Paiement confirmé : '.$order->payment_status->label().' ('.number_format((float) $order->amount_paid, 0, ',', ' ').' sur '.number_format((float) $order->total, 0, ',', ' ').').'
             : 'Paiement refusé.');

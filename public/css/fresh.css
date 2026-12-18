@@ -498,3 +498,4 @@ body{background:#fdfdfd;color:var(--ink)}
   .ev-hero-in{padding-right:50px}
   .ev-time{max-width:calc(100% - 4px)}
 }
+.ev-media{display:block;color:inherit;cursor:pointer}.ev-media:hover .ev-photo img,.ev-media:hover .ev-basket{transform:scale(1.03)}.ev-photo img,.ev-basket{transition:transform .25s}

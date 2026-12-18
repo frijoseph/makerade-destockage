@@ -164,4 +164,27 @@ class OrderPaymentProofTest extends TestCase
         $this->post($url, ['reference' => 'BBB222', 'amount' => 100])->assertSessionHasNoErrors();
         Mail::assertNothingSent();
     }
+
+    public function test_the_customer_is_told_when_his_payment_is_confirmed_or_refused(): void
+    {
+        Mail::fake();
+        Setting::putMany(['mail_enabled' => true]);
+        $product = Product::factory()->create(['price' => 100, 'stock' => 20]);
+        $order = OrderPlacement::place(['name' => 'Aya Koné', 'phone' => '0700000001', 'email' => 'aya@client.test'], [$product->id => 1], paymentMethod: PaymentMethod::Wave);
+        $manager = User::factory()->admin()->create();
+        $first = OrderPayment::factory()->create(['order_id' => $order->id, 'amount' => 100]);
+        $second = OrderPayment::factory()->create(['order_id' => $order->id, 'amount' => 60]);
+
+        $this->actingAs($manager)->patch(route('admin.payments.review', $first), ['decision' => 'confirm', 'confirmed_amount' => 40]);
+        Mail::assertSent(ShopMail::class, fn (ShopMail $mail): bool => $mail->hasTo('aya@client.test') && str_contains($mail->envelope()->subject, 'Paiement reçu'));
+
+        $this->actingAs($manager)->patch(route('admin.payments.review', $second), ['decision' => 'reject', 'review_note' => 'Montant introuvable']);
+        Mail::assertSent(ShopMail::class, fn (ShopMail $mail): bool => $mail->hasTo('aya@client.test') && str_contains($mail->envelope()->subject, 'Paiement non validé'));
+
+        Mail::fake();
+        Setting::putMany(['mail_customer_payment' => false]);
+        $third = OrderPayment::factory()->create(['order_id' => $order->id, 'amount' => 60]);
+        $this->actingAs($manager)->patch(route('admin.payments.review', $third), ['decision' => 'reject']);
+        Mail::assertNothingSent();
+    }
 }

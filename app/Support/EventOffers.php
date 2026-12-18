@@ -84,6 +84,7 @@ class EventOffers
                 'offer_price' => max(0, (float) ($row['offer_price'] ?? 0)),
                 'old_price' => ($row['old_price'] ?? '') !== '' && $row['old_price'] !== null ? max(0, (float) $row['old_price']) : null,
                 'badge' => trim((string) ($row['badge'] ?? '')),
+                'button' => trim((string) ($row['button'] ?? '')),
                 'mode' => ($row['mode'] ?? 'pack') === 'discount' ? 'discount' : 'pack',
                 'image' => ($row['image'] ?? '') !== '' ? (string) $row['image'] : null,
                 'is_active' => filter_var($row['is_active'] ?? true, FILTER_VALIDATE_BOOLEAN),
@@ -109,6 +110,7 @@ class EventOffers
             'offer_price' => $offer['offer_price'] ?? '',
             'old_price' => $offer['old_price'] ?? '',
             'badge' => $offer['badge'] ?? '',
+            'button' => $offer['button'] ?? '',
             'mode' => static::mode($offer),
             'image' => $offer['image'] ?? '',
             'is_active' => $offer['is_active'] ?? true,
@@ -176,6 +178,7 @@ class EventOffers
             $presented[] = [
                 'id' => $offer['id'],
                 'mode' => static::mode($offer),
+                'button' => (string) ($offer['button'] ?? ''),
                 'cart_key' => 'pack~'.$offer['id'],
                 'url' => route('event.pack', [$page, $offer['id']]),
                 'stock' => static::packStock($items, $offer),

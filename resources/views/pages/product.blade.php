@@ -62,7 +62,7 @@
             @endif
             <div class="buy">
                 <div class="qty" data-qty><button type="button" data-q="-1" aria-label="Moins"><x-icon name="minus" :size="16" /></button><input id="qtyVal" value="1" max="{{ $stock ?? 99 }}" readonly><button type="button" data-q="1" aria-label="Plus"><x-icon name="plus" :size="16" /></button></div>
-                <button class="btn btn-primary btn-lg" id="pdAdd" data-add="{{ $product['slug'] }}" data-qty-from="#qtyVal" @disabled($stock === 0 || $variants)><x-icon name="cart" :size="18" /> Ajouter au panier</button>
+                <button class="btn btn-primary btn-lg" id="pdAdd" data-add="{{ $product['slug'] }}" data-qty-from="#qtyVal" @disabled($stock === 0 || $variants)><x-icon name="cart" :size="18" /> {{ $shop->text('button_add_label') }}</button>
                 <button class="btn btn-ghost btn-lg wish-lg" data-wish="{{ $product['slug'] }}"><x-icon name="heart" :size="18" /> Favoris</button>
             </div>
             <ul class="pd-perks">
@@ -87,7 +87,7 @@
 @if ($shop->sticky_cta_enabled && ($product['stock'] ?? 1) !== 0)
     <div class="sticky-buy" id="stickyBuy">
         <div><b>{{ $product['name'] }}</b><span id="pdPriceSticky">{{ $shop->money($product['price']) }}</span></div>
-        <button class="btn btn-primary" id="pdAddSticky" data-add="{{ $product['slug'] }}" @disabled((bool) $variants)><x-icon name="cart" :size="18" /> Ajouter</button>
+        <button class="btn btn-primary" id="pdAddSticky" data-add="{{ $product['slug'] }}" @disabled((bool) $variants)><x-icon name="cart" :size="18" /> {{ $shop->text('button_add_short_label') }}</button>
     </div>
 @endif
 @endsection

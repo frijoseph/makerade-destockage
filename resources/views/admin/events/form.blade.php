@@ -11,6 +11,7 @@
         'badge' => ['type' => 'text', 'label' => 'Pastille (ex. Meilleure vente)'],
         'image' => ['type' => 'image', 'label' => 'Photo du panier (facultatif)', 'help' => 'Une photo carrée (panier garni, pack). Sans photo, le panier est composé automatiquement avec les photos des produits.'],
         'text' => ['type' => 'text', 'label' => 'Texte court'],
+        'button' => ['type' => 'text', 'label' => 'Texte du bouton (facultatif)', 'help' => 'Ex. : Acheter, Commander, Je prends. Vide = texte par défaut des paramètres.'],
         'mode' => ['type' => 'select', 'label' => 'Type d’offre', 'options' => ['pack' => 'Pack : lot vendu complet, au prix du pack', 'discount' => 'Remise : produits achetables séparément, prix réduit si tous sont au panier'], 'default' => 'pack'],
         'is_active' => ['type' => 'boolean', 'label' => 'Offre active', 'default' => true],
     ]];
