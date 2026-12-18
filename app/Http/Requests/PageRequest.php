@@ -39,7 +39,7 @@ class PageRequest extends FormRequest
             'tag' => ['nullable', 'string', 'max:60'],
             'excerpt' => ['nullable', 'string', 'max:1000'],
             'body' => ['nullable', 'string', 'max:100000'],
-            'cover_file' => ['nullable', 'image', 'max:4096'],
+            'cover_file' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:4096'],
             'remove_cover' => ['nullable', 'boolean'],
             'cover_color' => ['nullable', 'regex:/^#[0-9a-fA-F]{6}$/'],
             'icon' => ['nullable', Rule::in(array_keys(SettingsSchema::ICONS))],

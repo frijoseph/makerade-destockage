@@ -133,7 +133,7 @@ class OrderPlacement
                     'product_id' => $product->id,
                     'variant_id' => $variant?->id,
                     'variant_name' => $variant?->name,
-                    'product_name' => trim($product->name.' — '.$product->variant, ' —').($variant ? " ({$variant->name})" : ''),
+                    'product_name' => trim($product->name.' — '.$product->variant, ' —').($variant ? " ({$variant->name})" : '').(! empty($line['pack']) ? " [Pack « {$line['pack']} »]" : ''),
                     'sku' => $variant?->sku ?: $product->sku,
                     'unit_price' => $line['unit_price'],
                     'quantity' => $quantity,
@@ -165,7 +165,14 @@ class OrderPlacement
     public static function resolveLines(array $lines): array
     {
         $parsed = [];
+        $packs = [];
         foreach ($lines as $key => $quantity) {
+            if (str_starts_with((string) $key, 'pack:')) {
+                $packs[substr((string) $key, 5)] = ($packs[substr((string) $key, 5)] ?? 0) + (int) $quantity;
+
+                continue;
+            }
+
             [$productId, $variantId] = array_pad(explode(':', (string) $key, 2), 2, null);
             $slot = (int) $productId.':'.(int) $variantId;
             $parsed[$slot] = ['product' => (int) $productId, 'variant' => $variantId !== null ? (int) $variantId : null, 'quantity' => ($parsed[$slot]['quantity'] ?? 0) + (int) $quantity];
@@ -191,6 +198,10 @@ class OrderPlacement
                 'quantity' => $line['quantity'],
                 'unit_price' => $variant ? $variant->setRelation('product', $product)->effectivePrice() : (float) $product->price,
             ];
+        }
+
+        foreach ($packs as $offerId => $times) {
+            array_push($resolved, ...EventOffers::packLines((string) $offerId, $times));
         }
 
         return $resolved;

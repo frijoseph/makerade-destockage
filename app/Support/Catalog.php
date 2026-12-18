@@ -86,7 +86,7 @@ class Catalog
             }
         }
 
-        return $catalog;
+        return $catalog + EventOffers::clientEntries();
     }
 
     public static function product(string $slug): ?array

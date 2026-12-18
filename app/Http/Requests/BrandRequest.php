@@ -42,7 +42,7 @@ class BrandRequest extends FormRequest
             'is_featured' => ['boolean'],
             'position' => ['integer', 'min:0', 'max:100000'],
             'url' => ['nullable', 'string', 'max:255', 'regex:/^(\/|https?:\/\/)/'],
-            'logo_file' => ['nullable', 'image', 'max:4096'],
+            'logo_file' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:4096'],
             'remove_logo' => ['nullable', 'boolean'],
         ];
     }

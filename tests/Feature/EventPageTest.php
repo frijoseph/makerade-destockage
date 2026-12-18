@@ -31,7 +31,7 @@ class EventPageTest extends TestCase
         return $extra + [
             'name' => 'Spécial Black Friday', 'title' => 'Black Friday', 'bg_color' => '#111111', 'text_color' => '#ffffff', 'accent_color' => '#ffcc00', 'ribbon_color' => '#c8202f', 'pattern' => 'wicker',
             'effect' => 'blink', 'is_active' => '1', 'show_in_menu' => '1', 'position' => 0,
-            'offers' => [['title' => 'Pack lessive + savon', 'items' => "savon-test | 2\nlessive-test", 'offer_price' => 50, 'old_price' => '', 'badge' => '', 'text' => '', 'is_active' => '1']],
+            'offers' => [['mode' => 'discount', 'title' => 'Pack lessive + savon', 'items' => "savon-test | 2\nlessive-test", 'offer_price' => 50, 'old_price' => '', 'badge' => '', 'text' => '', 'is_active' => '1']],
         ];
     }
 
@@ -39,7 +39,7 @@ class EventPageTest extends TestCase
     {
         return EventPage::factory()->create([
             'name' => 'Spécial Noël', 'slug' => 'noel', 'effect' => 'pulse', 'badge' => 'Offre limitée',
-            'offers' => [['id' => 'abc', 'title' => 'Pack', 'text' => '', 'items' => [['slug' => 'savon-test', 'qty' => 2], ['slug' => 'lessive-test', 'qty' => 1]], 'offer_price' => 50, 'old_price' => null, 'badge' => '', 'is_active' => true]],
+            'offers' => [['id' => 'abc', 'mode' => 'discount', 'title' => 'Pack', 'text' => '', 'items' => [['slug' => 'savon-test', 'qty' => 2], ['slug' => 'lessive-test', 'qty' => 1]], 'offer_price' => 50, 'old_price' => null, 'badge' => '', 'is_active' => true]],
         ]);
     }
 

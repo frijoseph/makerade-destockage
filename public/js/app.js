@@ -18,9 +18,12 @@
     cart: load('dn_cart', {}),      // {slug: qty}
     wish: load('dn_wish', []),
     sync() { save('dn_cart', this.cart); save('dn_wish', this.wish); render(); },
-    count() { return Object.values(this.cart).reduce((a, b) => a + b, 0); },
+    count() { return Object.entries(this.cart).reduce((a, [k, q]) => a + (CATALOG[k] ? q : 0), 0); },
     sub() { return Object.entries(this.cart).reduce((a, [k, q]) => a + (CATALOG[k]?.price || 0) * q, 0); },
   };
+
+  // articles qui n'existent plus au catalogue (produit retiré, pack terminé) : on les retire du panier mémorisé
+  if (Object.keys(CATALOG).length) { let dirty = false; for (const k of Object.keys(store.cart)) { if (!CATALOG[k] || !(store.cart[k] > 0)) { delete store.cart[k]; dirty = true; } } if (dirty) save('dn_cart', store.cart); }
 
   function render() {
     setTimeout(() => dispatchEvent(new Event('mk:cart')), 0);
@@ -288,7 +291,7 @@
       list.innerHTML = `<div class="empty"><svg class="ic" width="46" height="46" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4h2.5l2.2 10.5h10.5L20.500 7H6.200"/><circle cx="9" cy="19" r="1.500"/><circle cx="17" cy="19" r="1.500"/></svg><h3>Votre panier est vide</h3><p>Vous n'avez encore rien ajouté.</p><a class="btn btn-primary" href="${B}/shop/">Commencer mes achats</a></div>`;
     } else {
       list.innerHTML = ids.map(id => {
-        const p = CATALOG[id], q = store.cart[id], art = $(`[data-art="${p.base || id}"]`)?.innerHTML || '';
+        const p = CATALOG[id], q = store.cart[id], art = $(`[data-art="${p.base || id}"]`)?.innerHTML || (p.image ? `<a href="${esc(p.url || '#')}"><img class="art photo" src="${esc(p.image)}" alt=""></a>` : '');
         return `<div class="citem" data-id="${esc(id)}">${art}<div><h4>${esc(p.name)}</h4><p>${esc(p.variant)}</p><b>${money(p.price)}</b></div>
           <div class="citem-r"><div class="qty"><button data-c="-1" aria-label="Moins">−</button><input value="${q}" readonly><button data-c="1" aria-label="Plus">+</button></div>
           <button class="rm" data-rm="${esc(id)}">Retirer</button></div></div>`;

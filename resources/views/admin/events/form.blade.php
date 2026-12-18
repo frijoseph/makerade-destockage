@@ -3,7 +3,7 @@
     use App\Models\EventPage;
     use App\Support\EventOffers;
     $isNew = ! $event->exists;
-    $offersField = ['type' => 'list', 'label' => 'Offres de la page', 'help' => 'Un produit par ligne : « adresse-du-produit | quantité ». Plusieurs produits = un pack. Une quantité de 3 = « 3 pour X ». Le prix barré est calculé avec les prix actuels (ou saisissez-le). La remise s’applique automatiquement dans le panier tant que la page est en ligne.', 'fields' => [
+    $offersField = ['type' => 'list', 'label' => 'Offres de la page', 'help' => 'Un produit par ligne : « adresse-du-produit | quantité ». Type « Pack » : le client achète le lot complet au prix indiqué (il voit la composition mais ne peut pas retirer un produit). Type « Remise » : les produits restent vendus à l’unité et le prix réduit s’applique si tous sont au panier. Le prix barré est calculé avec les prix actuels (ou saisissez-le).', 'fields' => [
         'title' => ['type' => 'text', 'label' => 'Nom de l’offre'],
         'items' => ['type' => 'textarea', 'label' => 'Produits (adresse | quantité)'],
         'offer_price' => ['type' => 'number', 'label' => 'Prix de l’offre (total)'],
@@ -11,6 +11,7 @@
         'badge' => ['type' => 'text', 'label' => 'Pastille (ex. Meilleure vente)'],
         'image' => ['type' => 'image', 'label' => 'Photo du panier (facultatif)', 'help' => 'Une photo carrée (panier garni, pack). Sans photo, le panier est composé automatiquement avec les photos des produits.'],
         'text' => ['type' => 'text', 'label' => 'Texte court'],
+        'mode' => ['type' => 'select', 'label' => 'Type d’offre', 'options' => ['pack' => 'Pack : lot vendu complet, au prix du pack', 'discount' => 'Remise : produits achetables séparément, prix réduit si tous sont au panier'], 'default' => 'pack'],
         'is_active' => ['type' => 'boolean', 'label' => 'Offre active', 'default' => true],
     ]];
     $offers = old('offers', EventOffers::forForm((array) $event->offers));

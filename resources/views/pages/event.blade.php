@@ -67,11 +67,18 @@
                         </div>
                     @endif
                     <div class="ev-body">
-                        <h3>{{ $offer['title'] }}</h3>
+                        <h3>@if ($offer['mode'] === 'pack')<a href="{{ $offer['url'] }}">{{ $offer['title'] }}</a>@else{{ $offer['title'] }}@endif</h3>
                         @if ($offer['text'])<p>{{ $offer['text'] }}</p>@endif
-                        <ul class="ev-items">@foreach ($offer['items'] as $item)<li>{{ $item['qty'] > 1 ? $item['qty'].' × ' : '' }}<a href="{{ route('product', $item['slug']) }}">{{ $item['name'] }}</a></li>@endforeach</ul>
+                        <ul class="ev-items">@foreach ($offer['items'] as $item)<li>{{ $item['qty'] > 1 ? $item['qty'].' × ' : '' }}@if ($offer['mode'] === 'pack'){{ $item['name'] }}@else<a href="{{ route('product', $item['slug']) }}">{{ $item['name'] }}</a>@endif</li>@endforeach</ul>
                         <div class="ev-price"><b>{{ $shop->money($offer['price']) }}</b>@if ($offer['old_price'])<s>{{ $shop->money($offer['old_price']) }}</s>@endif</div>
-                        @if ($offer['available'])
+                        @if ($offer['mode'] === 'pack')
+                            @if ($offer['available'] && ($offer['stock'] === null || $offer['stock'] > 0))
+                                <button type="button" class="btn btn-primary block" data-add="{{ $offer['cart_key'] }}">Ajouter le pack au panier</button>
+                            @else
+                                <button type="button" class="btn btn-ghost block" disabled>Pack épuisé</button>
+                            @endif
+                            <a class="ev-more" href="{{ $offer['url'] }}">Voir la composition</a>
+                        @elseif ($offer['available'])
                             <button type="button" class="btn btn-primary block" data-offer-add='{{ $offer['payload'] }}' data-offer-name="{{ $offer['title'] }}">Ajouter l’offre au panier</button>
                         @else
                             <button type="button" class="btn btn-ghost block" disabled>Stock insuffisant</button>
@@ -80,7 +87,7 @@
                 </article>
             @endforeach
         </div>
-        <p class="ev-note">Le prix de l’offre s’applique automatiquement dans votre panier tant que tous les produits de l’offre y sont.</p>
+        <p class="ev-note">Les packs sont vendus complets au prix du pack. Les autres offres s’appliquent automatiquement dans votre panier tant que tous leurs produits y sont.</p>
     @else
         <div class="empty-state"><p>Les offres arrivent bientôt. Revenez nous voir !</p></div>
     @endif

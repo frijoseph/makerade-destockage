@@ -4,6 +4,7 @@ namespace App\Http\Requests;
 
 use App\Models\EventPage;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 
 class EventPageRequest extends FormRequest
@@ -18,7 +19,7 @@ class EventPageRequest extends FormRequest
         $this->merge([
             'is_active' => $this->boolean('is_active'),
             'show_in_menu' => $this->boolean('show_in_menu'),
-            'slug' => \Illuminate\Support\Str::slug((string) ($this->input('slug') ?: $this->input('name'))),
+            'slug' => Str::slug((string) ($this->input('slug') ?: $this->input('name'))),
         ]);
     }
 
@@ -57,7 +58,7 @@ class EventPageRequest extends FormRequest
             'offers.*.old_price' => ['nullable', 'numeric', 'min:0'],
             'offers.*.badge' => ['nullable', 'string', 'max:40'],
             'offers.*.image' => ['nullable', 'string', 'max:255'],
-            'files.offers.*.image' => ['nullable', 'image', 'max:4096'],
+            'files.offers.*.image' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:4096'],
             'offers.*.is_active' => ['nullable', 'boolean'],
         ];
     }

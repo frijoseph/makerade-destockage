@@ -16,6 +16,8 @@ class CartResolver
      */
     public static function lines(array $items): ?array
     {
+        $packs = array_filter($items, fn ($quantity, $key): bool => str_starts_with((string) $key, 'pack~'), ARRAY_FILTER_USE_BOTH);
+        $items = array_diff_key($items, $packs);
         $slugs = collect(array_keys($items))->map(fn (string $key): string => explode('~', $key, 2)[0])->unique();
         $ids = Product::query()->active()->whereIn('slug', $slugs)->pluck('id', 'slug');
 
@@ -24,6 +26,16 @@ class CartResolver
         }
 
         $lines = [];
+        foreach ($packs as $key => $quantity) {
+            $offerId = substr((string) $key, 5);
+
+            if (EventOffers::findPack($offerId) === null) {
+                return null;
+            }
+
+            $lines['pack:'.$offerId] = (int) $quantity;
+        }
+
         foreach ($items as $key => $quantity) {
             [$slug, $variantId] = array_pad(explode('~', (string) $key, 2), 2, null);
             $lineKey = $ids[$slug].($variantId !== null && ctype_digit($variantId) ? ':'.$variantId : '');

@@ -64,7 +64,7 @@ class SettingsRequest extends FormRequest
             }
 
             if ($field['type'] === 'image') {
-                $rules["files.{$key}"] = ['nullable', 'image', 'max:4096'];
+                $rules["files.{$key}"] = ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:4096'];
             }
 
             if ($field['type'] === 'list') {
@@ -72,7 +72,7 @@ class SettingsRequest extends FormRequest
                     $rules["settings.{$key}.*.{$subKey}"] = $this->rulesFor($subField);
 
                     if ($subField['type'] === 'image') {
-                        $rules["files.{$key}.*.{$subKey}"] = ['nullable', 'image', 'max:4096'];
+                        $rules["files.{$key}.*.{$subKey}"] = ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:4096'];
                     }
                 }
             }

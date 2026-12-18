@@ -37,7 +37,7 @@ class PopupRequest extends FormRequest
             'kind' => ['required', Rule::in(array_keys(Popup::KINDS))],
             'title' => ['required', 'string', 'max:255'],
             'body' => ['nullable', 'string', 'max:1000'],
-            'image_file' => ['nullable', 'image', 'max:4096'],
+            'image_file' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:4096'],
             'remove_image' => ['nullable', 'boolean'],
             'coupon_code' => ['nullable', 'string', 'max:40', Rule::exists('coupons', 'code')],
             'button_label' => ['nullable', 'string', 'max:60'],

@@ -5,6 +5,7 @@ namespace App\Support;
 use App\Models\EventPage;
 use App\Models\Product;
 use App\Models\Setting;
+use DomainException;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Str;
 use Throwable;
@@ -83,6 +84,7 @@ class EventOffers
                 'offer_price' => max(0, (float) ($row['offer_price'] ?? 0)),
                 'old_price' => ($row['old_price'] ?? '') !== '' && $row['old_price'] !== null ? max(0, (float) $row['old_price']) : null,
                 'badge' => trim((string) ($row['badge'] ?? '')),
+                'mode' => ($row['mode'] ?? 'pack') === 'discount' ? 'discount' : 'pack',
                 'image' => ($row['image'] ?? '') !== '' ? (string) $row['image'] : null,
                 'is_active' => filter_var($row['is_active'] ?? true, FILTER_VALIDATE_BOOLEAN),
             ];
@@ -107,6 +109,7 @@ class EventOffers
             'offer_price' => $offer['offer_price'] ?? '',
             'old_price' => $offer['old_price'] ?? '',
             'badge' => $offer['badge'] ?? '',
+            'mode' => static::mode($offer),
             'image' => $offer['image'] ?? '',
             'is_active' => $offer['is_active'] ?? true,
         ])->all();
@@ -172,6 +175,10 @@ class EventOffers
 
             $presented[] = [
                 'id' => $offer['id'],
+                'mode' => static::mode($offer),
+                'cart_key' => 'pack~'.$offer['id'],
+                'url' => route('event.pack', [$page, $offer['id']]),
+                'stock' => static::packStock($items, $offer),
                 'title' => $offer['title'] !== '' ? $offer['title'] : collect($items)->pluck('name')->implode(' + '),
                 'text' => $offer['text'] ?? '',
                 'badge' => $offer['badge'] ?? '',
@@ -181,11 +188,143 @@ class EventOffers
                 'old_price' => $old > $price ? $old : null,
                 'percent' => $old > 0 && $old > $price ? (int) round(($old - $price) / $old * 100) : 0,
                 'available' => $available,
-                'payload' => json_encode(array_map(fn (array $item): array => ['slug' => $item['slug'], 'qty' => $item['qty']], $items), JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_TAG),
+                'payload' => static::mode($offer) === 'pack'
+                    ? json_encode([['slug' => 'pack~'.$offer['id'], 'qty' => 1]], JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_TAG)
+                    : json_encode(array_map(fn (array $item): array => ['slug' => $item['slug'], 'qty' => $item['qty']], $items), JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_TAG),
             ];
         }
 
         return $presented;
+    }
+
+    /**
+     * « pack » (indivisible lot sold as one article) or « discount » (automatic discount when all products are in the cart).
+     *
+     * @param  array<string, mixed>  $offer
+     */
+    public static function mode(array $offer): string
+    {
+        return ($offer['mode'] ?? 'pack') === 'discount' ? 'discount' : 'pack';
+    }
+
+    /**
+     * Units of a pack the stock allows (null = unlimited).
+     *
+     * @param  list<array<string, mixed>>  $items
+     * @param  array<string, mixed>  $offer
+     */
+    private static function packStock(array $items, array $offer): ?int
+    {
+        $min = null;
+        $products = Product::query()->active()->whereIn('slug', collect($items)->pluck('slug'))->get()->keyBy('slug');
+
+        foreach ($offer['items'] as $item) {
+            $stock = ($products[$item['slug']] ?? null)?->sellableStock();
+
+            if ($stock !== null) {
+                $units = intdiv(max(0, (int) $stock), max(1, (int) $item['qty']));
+                $min = $min === null ? $units : min($min, $units);
+            }
+        }
+
+        return $min;
+    }
+
+    /**
+     * A live pack by offer id, with the page it belongs to.
+     *
+     * @return array{event: EventPage, offer: array<string, mixed>}|null
+     */
+    public static function findPack(string $offerId): ?array
+    {
+        foreach (static::liveEvents() as $event) {
+            foreach ((array) $event->offers as $offer) {
+                if (($offer['id'] ?? null) === $offerId && ($offer['is_active'] ?? true) && ! empty($offer['items']) && static::mode($offer) === 'pack') {
+                    return ['event' => $event, 'offer' => $offer];
+                }
+            }
+        }
+
+        return null;
+    }
+
+    /**
+     * Cart entries of the live packs for the browser catalogue, keyed « pack~offerId ».
+     *
+     * @return array<string, array<string, mixed>>
+     */
+    public static function clientEntries(): array
+    {
+        $entries = [];
+
+        foreach (static::liveEvents() as $event) {
+            foreach (static::present($event) as $offer) {
+                if ($offer['mode'] !== 'pack') {
+                    continue;
+                }
+
+                $entries[$offer['cart_key']] = [
+                    'slug' => $offer['cart_key'], 'name' => $offer['title'], 'variant' => 'Pack de '.collect($offer['items'])->sum('qty').' produits', 'brand' => '', 'category' => '',
+                    'price' => $offer['price'], 'old_price' => $offer['old_price'], 'off' => $offer['percent'], 'rating' => 0, 'reviews' => 0, 'kind' => 'pack',
+                    'c1' => '', 'c2' => '', 'label' => $offer['title'], 'is_new' => false, 'hot' => false, 'stock' => $offer['available'] ? $offer['stock'] : 0, 'sold' => 0,
+                    'description' => $offer['text'], 'image' => $offer['image'] ?: ($offer['items'][0]['image'] ?? null), 'virtual' => true, 'pack' => true, 'url' => $offer['url'],
+                ];
+            }
+        }
+
+        return $entries;
+    }
+
+    /**
+     * Order lines of a pack bought « times » times: its products at their real quantities, the pack price spread
+     * over them in proportion to their regular prices (the lines add up to the pack price).
+     *
+     * @return list<array{product: Product, variant: null, quantity: int, unit_price: float, pack: string}>
+     *
+     * @throws DomainException when the pack is no longer sold or one of its products is unavailable
+     */
+    public static function packLines(string $offerId, int $times): array
+    {
+        $pack = static::findPack($offerId) ?? throw new DomainException('Un des packs du panier n’est plus disponible.');
+        $offer = $pack['offer'];
+        $products = Product::query()->active()->with('variants')->whereIn('slug', collect($offer['items'])->pluck('slug'))->get()->keyBy('slug');
+        $rows = [];
+        $regular = 0.0;
+
+        foreach ($offer['items'] as $item) {
+            $product = $products[$item['slug']] ?? null;
+
+            if (! $product || $product->hasVariants()) {
+                throw new DomainException('Le pack « '.($offer['title'] ?: 'offre').' » n’est plus disponible.');
+            }
+
+            $rows[] = [$product, (int) $item['qty']];
+            $regular += (float) $product->price * (int) $item['qty'];
+        }
+
+        $price = (float) $offer['offer_price'];
+        $precision = $price == floor($price) ? 0 : 2;
+        $left = $price;
+        $lines = [];
+        $qtys = array_column($rows, 1);
+        $absorber = array_search(min($qtys), $qtys, true);
+
+        // the line with the smallest quantity takes the rounding remainder so the pack always adds up to its price
+        foreach ($rows as $index => [$product, $qty]) {
+            if ($index === $absorber) {
+                continue;
+            }
+
+            $unit = round($price * ($regular > 0 ? (float) $product->price / $regular : 1 / (count($rows) * $qty)), $precision);
+            $left -= $unit * $qty;
+            $lines[$index] = ['product' => $product, 'variant' => null, 'quantity' => $qty * $times, 'unit_price' => $unit, 'pack' => $offer['title'] ?: $pack['event']->name];
+        }
+
+        [$product, $qty] = $rows[$absorber];
+        $lines[$absorber] = ['product' => $product, 'variant' => null, 'quantity' => $qty * $times, 'unit_price' => round($left / $qty, $precision), 'pack' => $offer['title'] ?: $pack['event']->name];
+        ksort($lines);
+
+        return array_values($lines);
     }
 
     /**
@@ -221,7 +360,7 @@ class EventOffers
         $stock = [];
         $prices = [];
         foreach ($lines as $line) {
-            if ($line['variant'] !== null) {
+            if ($line['variant'] !== null || ! empty($line['pack'])) {
                 continue;
             }
 
@@ -235,7 +374,7 @@ class EventOffers
 
         foreach ($events as $event) {
             foreach ((array) $event->offers as $offer) {
-                if (! ($offer['is_active'] ?? true) || empty($offer['items'])) {
+                if (! ($offer['is_active'] ?? true) || empty($offer['items']) || static::mode($offer) !== 'discount') {
                     continue;
                 }
 

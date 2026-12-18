@@ -69,6 +69,7 @@ Route::post('/push/unsubscribe', [PushController::class, 'unsubscribe'])->middle
 Route::post('/push/commande/{order:number}', [PushController::class, 'subscribeCustomer'])->middleware(['signed', 'throttle:10,1'])->name('push.customer');
 Route::get('/page/{slug}', [ShopController::class, 'info'])->name('info');
 Route::get('/offres/{event:slug}', [EventController::class, 'show'])->name('event');
+Route::get('/offres/{event:slug}/pack/{offer}', [EventController::class, 'pack'])->where('offer', '[a-z0-9]+')->name('event.pack');
 
 Route::post('/assistant/message', [AssistantController::class, 'message'])->middleware('throttle:assistant')->name('assistant.message');
 Route::post('/checkout', [CheckoutController::class, 'store'])->middleware('throttle:10,1')->name('checkout.store');

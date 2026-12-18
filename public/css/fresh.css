@@ -423,3 +423,15 @@ body{background:#fdfdfd;color:var(--ink)}
 @media (prefers-reduced-motion:reduce){.ev-hand{animation:none!important}}
 
 /* Étoile événement : éclat du modèle (rouge, contour sombre), proportions adaptées au bouton */
+
+/* pack : lot vendu complet */
+.pk-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:26px;align-items:start}
+.pk-photo{position:relative;border-radius:18px;overflow:hidden;background:color-mix(in srgb,var(--ev-ac) 14%,#fff)}.pk-photo img{display:block;width:100%;height:auto;aspect-ratio:1/1;object-fit:cover}.pk-photo .ev-tag{position:absolute;top:12px;left:12px;z-index:1}
+.pk-kind{display:inline-block;padding:4px 12px;border-radius:99px;background:var(--ev-rb);color:#fff;font-size:12px;font-weight:700;letter-spacing:.04em;text-transform:uppercase}
+.pk-info h1{font-size:clamp(22px,4vw,32px);margin:10px 0 6px}.pk-info h2{font-size:15px;margin:22px 0 8px}.pk-text{color:#555}
+.pk-info .ev-price b{font-size:30px}.pk-save{font-style:normal;font-weight:700;font-size:13px;color:#fff;background:var(--g,#0f6a26);padding:3px 10px;border-radius:99px}
+.pk-items{list-style:none;margin:0;padding:0;display:grid;gap:8px}.pk-items li{display:flex;align-items:center;gap:12px;padding:8px 12px;border:1px solid var(--line,#e5e5e5);border-radius:12px;background:#fff}.pk-items img{border-radius:8px;object-fit:cover}.pk-items span{flex:1;min-width:0}.pk-items em{font-style:normal;color:#8a8a8a;font-size:13px}
+.pk-note{font-size:13px;color:#7a5a00;background:#fff6dd;border-radius:10px;padding:8px 12px;margin:12px 0}
+.pk-buy{display:flex;gap:12px;align-items:center;flex-wrap:wrap}.pk-buy .btn{flex:1;min-width:200px}
+.ev-more{display:block;text-align:center;font-size:13px;margin-top:6px;color:var(--ev-bg);text-decoration:underline dotted}
+@media (max-width:760px){.pk-grid{grid-template-columns:1fr}.pk-buy .btn{width:100%}}

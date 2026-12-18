@@ -16,6 +16,11 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
+        // Host header allow-list: set TRUSTED_HOSTS=makerade-destockage.com,www.makerade-destockage.com in production
+        if ($hosts = array_filter(array_map('trim', explode(',', (string) env('TRUSTED_HOSTS', ''))))) {
+            $middleware->trustHosts(at: $hosts, subdomains: false);
+        }
+
         $middleware->alias([
             'admin' => EnsureUserCanAccessAdmin::class,
         ]);
