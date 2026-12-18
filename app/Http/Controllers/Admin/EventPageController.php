@@ -5,7 +5,9 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\EventPageRequest;
 use App\Models\EventPage;
+use App\Models\Product;
 use App\Support\EventOffers;
+use App\Support\Money;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
@@ -22,7 +24,7 @@ class EventPageController extends Controller
         return view('admin.events.form', ['event' => new EventPage([
             'bg_color' => '#0f4a1f', 'text_color' => '#ffffff', 'accent_color' => '#f2a516', 'ribbon_color' => '#c8202f', 'effect' => 'pulse', 'pattern' => 'gingham',
             'is_active' => true, 'show_in_menu' => true, 'position' => 0, 'offers' => [],
-        ])]);
+        ]), 'catalog' => $this->catalog()]);
     }
 
     public function store(EventPageRequest $request): RedirectResponse
@@ -34,7 +36,7 @@ class EventPageController extends Controller
 
     public function edit(EventPage $event): View
     {
-        return view('admin.events.form', ['event' => $event]);
+        return view('admin.events.form', ['event' => $event, 'catalog' => $this->catalog()]);
     }
 
     public function update(EventPageRequest $request, EventPage $event): RedirectResponse
@@ -59,6 +61,21 @@ class EventPageController extends Controller
         $event->delete();
 
         return redirect()->route('admin.events.index')->with('status', "Page « {$event->name} » supprimée.");
+    }
+
+    /**
+     * Products an offer can contain (those with variants are left out: a pack needs one fixed article), for the product picker.
+     *
+     * @return array{money: array<string, mixed>, products: list<array<string, mixed>>}
+     */
+    private function catalog(): array
+    {
+        $products = Product::query()->active()->with('variants')->orderBy('name')->get()
+            ->reject(fn (Product $product): bool => $product->hasVariants())
+            ->map(fn (Product $product): array => ['slug' => $product->slug, 'name' => $product->name, 'price' => (float) $product->price, 'image' => $product->image_url])
+            ->values()->all();
+
+        return ['money' => Money::config(), 'products' => $products];
     }
 
     /**

@@ -19,6 +19,18 @@
             <button type="button" class="btn btn-sm" data-add-row><x-admin.icon name="plus" :size="16" :stroke="2.4" /> Ajouter</button>
         </div>
     </div>
+@elseif ($type === 'products')
+    <div class="field pick" style="grid-column: 1 / -1" data-picker>
+        <span>{{ $field['label'] }}</span>
+        @isset($field['help'])<small>{{ $field['help'] }}</small>@endisset
+        <textarea name="{{ $name }}" hidden data-picker-value>{{ $value }}</textarea>
+        <ul class="pick-list" data-picker-list></ul>
+        <div class="pick-search">
+            <input type="search" placeholder="Tapez le nom d’un produit pour l’ajouter…" autocomplete="off" data-picker-search aria-label="Rechercher un produit à ajouter">
+            <ul class="pick-results" data-picker-results hidden></ul>
+        </div>
+        <p class="pick-total" data-picker-total hidden></p>
+    </div>
 @elseif ($type === 'boolean')
     <div class="field {{ ($wide ?? false) ? 'span-2' : '' }}">
         <span>{{ $field['label'] }}</span>

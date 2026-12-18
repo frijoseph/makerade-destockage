@@ -78,6 +78,19 @@ class EventPageTest extends TestCase
         $this->get(route('admin.events.edit', $event))->assertOk()->assertSee('savon-test | 2')->assertSee('Pack');
     }
 
+    public function test_offer_form_proposes_a_product_picker_with_the_catalogue(): void
+    {
+        $event = $this->livePage();
+        $this->actingAs(User::factory()->admin()->create());
+
+        $this->get(route('admin.events.edit', $event))
+            ->assertOk()
+            ->assertSee('data-picker', false)
+            ->assertSee('id="product-catalog"', false)
+            ->assertSee('savon-test', false)
+            ->assertSee('Plus d’options', false);
+    }
+
     public function test_period_is_written_in_french_and_the_timer_counts_days(): void
     {
         EventPage::factory()->create(['slug' => 'semaine', 'starts_at' => '2026-10-26 08:00:00', 'ends_at' => now()->addDays(2), 'pattern' => 'gingham']);

@@ -3,17 +3,17 @@
     use App\Models\EventPage;
     use App\Support\EventOffers;
     $isNew = ! $event->exists;
-    $offersField = ['type' => 'list', 'label' => 'Offres de la page', 'help' => 'Un produit par ligne : « adresse-du-produit | quantité ». Type « Pack » : le client achète le lot complet au prix indiqué (il voit la composition mais ne peut pas retirer un produit). Type « Remise » : les produits restent vendus à l’unité et le prix réduit s’applique si tous sont au panier. Le prix barré est calculé avec les prix actuels (ou saisissez-le).', 'fields' => [
-        'title' => ['type' => 'text', 'label' => 'Nom de l’offre'],
-        'items' => ['type' => 'textarea', 'label' => 'Produits (adresse | quantité)'],
-        'offer_price' => ['type' => 'number', 'label' => 'Prix de l’offre (total)'],
-        'old_price' => ['type' => 'number', 'label' => 'Prix barré (facultatif)'],
-        'badge' => ['type' => 'text', 'label' => 'Pastille (ex. Meilleure vente)'],
-        'image' => ['type' => 'image', 'label' => 'Photo du panier (facultatif)', 'help' => 'Une photo carrée (panier garni, pack). Sans photo, le panier est composé automatiquement avec les photos des produits.'],
-        'text' => ['type' => 'text', 'label' => 'Texte court'],
-        'button' => ['type' => 'text', 'label' => 'Texte du bouton (facultatif)', 'help' => 'Ex. : Acheter, Commander, Je prends. Vide = texte par défaut des paramètres.'],
-        'mode' => ['type' => 'select', 'label' => 'Type d’offre', 'options' => ['pack' => 'Pack : lot vendu complet, au prix du pack', 'discount' => 'Remise : produits achetables séparément, prix réduit si tous sont au panier'], 'default' => 'pack'],
-        'is_active' => ['type' => 'boolean', 'label' => 'Offre active', 'default' => true],
+    $offersField = ['type' => 'list', 'label' => 'Vos paniers et offres', 'help' => 'Cliquez sur « Ajouter » pour créer un panier : donnez-lui un nom, choisissez ses produits dans la liste, puis indiquez son prix. C’est tout.', 'fields' => [
+        'title' => ['type' => 'text', 'label' => '1. Nom du panier', 'help' => 'Ex. : Panier ménage complet.'],
+        'items' => ['type' => 'products', 'label' => '2. Produits du panier', 'help' => 'Tapez quelques lettres du nom, cliquez sur le produit, puis réglez la quantité avec + et −.'],
+        'offer_price' => ['type' => 'number', 'label' => '3. Prix du panier (total)', 'help' => 'Ce que le client paie pour tout le panier.'],
+        'mode' => ['type' => 'select', 'label' => '4. Comment le client l’achète ?', 'options' => ['pack' => 'En panier complet (il ne peut pas retirer un produit)', 'discount' => 'Produit par produit (prix réduit s’il prend tout)'], 'default' => 'pack'],
+        'is_active' => ['type' => 'boolean', 'label' => 'Panier visible', 'default' => true],
+        'old_price' => ['type' => 'number', 'label' => 'Prix barré', 'help' => 'Facultatif. Vide = calculé avec les prix actuels des produits.', 'advanced' => true],
+        'badge' => ['type' => 'text', 'label' => 'Pastille (ex. Meilleure vente)', 'advanced' => true],
+        'image' => ['type' => 'image', 'label' => 'Photo du panier', 'help' => 'Facultatif. Sans photo, elle est composée avec les photos des produits.', 'advanced' => true],
+        'text' => ['type' => 'text', 'label' => 'Texte court', 'advanced' => true],
+        'button' => ['type' => 'text', 'label' => 'Texte du bouton', 'help' => 'Facultatif (ex. : Je prends).', 'advanced' => true],
     ]];
     $offers = old('offers', EventOffers::forForm((array) $event->offers));
 @endphp
@@ -80,7 +80,8 @@
     </section>
 
     <section class="card">
-        <header class="card-head"><h2>Offres</h2></header>
+        <header class="card-head"><h2>Paniers et offres</h2></header>
+        <script type="application/json" id="product-catalog">@json($catalog)</script>
         @include('admin.settings.field', ['name' => 'offers', 'fileName' => 'files[offers]', 'errorKey' => 'offers', 'field' => $offersField, 'value' => $offers, 'wide' => true])
         @error('offers')<p class="field-error">{{ $message }}</p>@enderror
         @foreach ($errors->get('offers.*') as $messages)<p class="field-error">{{ $messages[0] }}</p>@endforeach

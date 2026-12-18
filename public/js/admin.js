@@ -255,6 +255,49 @@
     });
   });
 
+  /* ---------- sélecteur de produits d’un panier (page offres) ---------- */
+  const catalogTag = $('#product-catalog');
+  if (catalogTag) {
+    const data = JSON.parse(catalogTag.textContent), products = data.products, cfg = data.money;
+    const bySlug = Object.fromEntries(products.map(p => [p.slug, p]));
+    const money = n => { const v = new Intl.NumberFormat('fr-FR', { minimumFractionDigits: cfg.decimals, maximumFractionDigits: cfg.decimals }).format(n); return cfg.position === 'after' ? v + ' ' + cfg.symbol : cfg.symbol + v; };
+    const esc = t => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+    const norm = t => t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+    const read = box => $('[data-picker-value]', box).value.split(/\r?\n/).map(l => l.trim()).filter(Boolean).map(l => { const m = l.match(/^(.+?)\s*\|\s*(\d+)$/); return { slug: m ? m[1] : l, qty: m ? Math.max(1, +m[2]) : 1 }; });
+    const render = (box, items) => {
+      $('[data-picker-value]', box).value = items.map(i => i.slug + ' | ' + i.qty).join('\n');
+      $('[data-picker-list]', box).innerHTML = items.map((i, n) => {
+        const p = bySlug[i.slug];
+        return '<li class="pick-item" data-n="' + n + '">' + (p && p.image ? '<img src="' + esc(p.image) + '" alt="" width="40" height="40">' : '<span class="pick-ph"></span>')
+          + '<span class="pick-name">' + (p ? esc(p.name) + '<small>' + money(p.price) + ' l’unité</small>' : esc(i.slug) + '<small>Produit introuvable : retirez-le</small>') + '</span>'
+          + '<span class="pick-qty"><button type="button" data-q="-1" aria-label="Moins">−</button><b>' + i.qty + '</b><button type="button" data-q="1" aria-label="Plus">+</button></span>'
+          + '<button type="button" class="icon-btn" data-del aria-label="Retirer">✕</button></li>';
+      }).join('') || '<li class="pick-empty">Aucun produit pour l’instant. Cherchez-en un ci-dessous.</li>';
+      const total = items.reduce((t, i) => t + (bySlug[i.slug] ? bySlug[i.slug].price * i.qty : 0), 0), out = $('[data-picker-total]', box);
+      out.hidden = !items.length; out.textContent = 'Au prix normal, ces produits valent ' + money(total) + '. Mettez un prix plus bas pour faire une offre.';
+    };
+    const search = (box, q) => {
+      const res = $('[data-picker-results]', box), taken = read(box).map(i => i.slug), n = norm(q.trim());
+      const found = products.filter(p => !taken.includes(p.slug) && (!n || norm(p.name).includes(n))).slice(0, 8);
+      res.innerHTML = found.map(p => '<li><button type="button" data-add="' + esc(p.slug) + '">' + (p.image ? '<img src="' + esc(p.image) + '" alt="" width="32" height="32">' : '') + '<span>' + esc(p.name) + '</span><small>' + money(p.price) + '</small></button></li>').join('') || '<li class="pick-none">Aucun produit trouvé.</li>';
+      res.hidden = false;
+    };
+    const boot = box => { if (!box.dataset.ready) { box.dataset.ready = 1; render(box, read(box)); } };
+    $('[data-picker]').forEach(boot);
+    document.addEventListener('click', e => {
+      const addBtn = e.target.closest('[data-picker] [data-add]'), box = e.target.closest('[data-picker]');
+      $('[data-picker-results]').forEach(r => { if (!box || r.closest('[data-picker]') !== box) r.hidden = true; });
+      if (!box) return;
+      const items = read(box), row = e.target.closest('.pick-item');
+      if (addBtn) { items.push({ slug: addBtn.dataset.add, qty: 1 }); render(box, items); const s = $('[data-picker-search]', box); s.value = ''; $('[data-picker-results]', box).hidden = true; s.focus(); }
+      else if (row && e.target.closest('[data-q]')) { const i = items[+row.dataset.n]; i.qty = Math.max(1, Math.min(99, i.qty + +e.target.closest('[data-q]').dataset.q)); render(box, items); }
+      else if (row && e.target.closest('[data-del]')) { items.splice(+row.dataset.n, 1); render(box, items); }
+    });
+    document.addEventListener('input', e => { const s = e.target.closest('[data-picker-search]'); if (s) search(s.closest('[data-picker]'), s.value); });
+    document.addEventListener('focusin', e => { const s = e.target.closest('[data-picker-search]'); if (s) search(s.closest('[data-picker]'), s.value); });
+    document.addEventListener('click', () => $('[data-picker]').forEach(boot));
+  }
+
   /* ---------- formulaire popup : sections selon le type + aperçu ---------- */
   const popupForm = $('[data-popup-form]');
   if (popupForm) {
