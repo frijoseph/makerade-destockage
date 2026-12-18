@@ -96,6 +96,8 @@ class ShopController extends Controller
 
     public function brands(): View
     {
+        abort_unless(Setting::get('page_brands_enabled'), 404);
+
         return view('pages.brands', ['brands' => Catalog::brands(), 'products' => Catalog::products()]);
     }
 
@@ -113,6 +115,8 @@ class ShopController extends Controller
 
     public function blogs(): View
     {
+        abort_unless(Setting::get('page_blogs_enabled'), 404);
+
         return view('pages.blogs', [
             'posts' => Page::query()->ofType(PageType::Article)->published()->latest('published_at')->get(),
         ]);
@@ -139,6 +143,8 @@ class ShopController extends Controller
 
     public function contact(): View
     {
+        abort_unless(Setting::get('page_contact_enabled'), 404);
+
         return view('pages.contact');
     }
 
@@ -154,6 +160,8 @@ class ShopController extends Controller
 
     public function track(): View
     {
+        abort_unless(Setting::get('page_track_enabled'), 404);
+
         return view('pages.track');
     }
 

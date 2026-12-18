@@ -4,8 +4,10 @@ namespace App\Support;
 
 use App\Models\DeliveryZone;
 use App\Models\EventPage;
+use App\Models\Page;
 use App\Models\Popup;
 use App\Models\Setting;
+use App\PageType;
 use App\PaymentMethod;
 use Illuminate\Support\Facades\Route;
 
@@ -246,10 +248,30 @@ class ShopSettings
 
                 [$label, $url] = array_pad(array_map('trim', explode('|', $line, 2)), 2, '');
 
-                return [['label' => Setting::interpolate($label), 'url' => Setting::link($url)]];
+                return self::isLinkAvailable($url) ? [['label' => Setting::interpolate($label), 'url' => Setting::link($url)]] : [];
             })
             ->values()
             ->all();
+    }
+
+    /**
+     * False when the link points to a page that is switched off or unpublished (no dead link in menus).
+     */
+    public static function isLinkAvailable(string $url): bool
+    {
+        $path = '/'.trim((string) parse_url($url, PHP_URL_PATH), '/');
+
+        if (preg_match('#^/page/([^/]+)$#', $path, $match)) {
+            try {
+                return Page::query()->ofType(PageType::Page)->published()->where('slug', $match[1])->exists();
+            } catch (\Throwable) {
+                return true;
+            }
+        }
+
+        $switches = ['/contact' => 'page_contact_enabled', '/track-order' => 'page_track_enabled', '/brands' => 'page_brands_enabled', '/blogs' => 'page_blogs_enabled', '/nos-sites' => 'sites_enabled'];
+
+        return ! isset($switches[$path]) || (bool) Setting::get($switches[$path]);
     }
 
     /**
@@ -260,7 +282,7 @@ class ShopSettings
     public function headerMenu(): array
     {
         $links = collect((array) Setting::get('header_menu'))
-            ->filter(fn (array $link): bool => ($link['label'] ?? '') !== '')
+            ->filter(fn (array $link): bool => ($link['label'] ?? '') !== '' && self::isLinkAvailable((string) ($link['url'] ?? '')))
             ->map(fn (array $link): array => [
                 'label' => Setting::interpolate($link['label']),
                 'url' => Setting::link($link['url'] ?? ''),
@@ -281,7 +303,7 @@ class ShopSettings
             $links[] = ['label' => Setting::interpolate((string) Setting::get('sites_menu_label')), 'url' => route('sites'), 'children' => []];
         }
 
-        if (Setting::get('header_contact_enabled') && ($label = trim((string) Setting::get('header_contact_label'))) !== '') {
+        if (Setting::get('header_contact_enabled') && Setting::get('page_contact_enabled') && ($label = trim((string) Setting::get('header_contact_label'))) !== '') {
             $links[] = ['label' => Setting::interpolate($label), 'url' => route('contact'), 'children' => []];
         }
 
