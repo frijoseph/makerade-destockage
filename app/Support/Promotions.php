@@ -6,6 +6,7 @@ use App\CouponType;
 use App\Models\Coupon;
 use App\Models\Customer;
 use App\Models\Order;
+use App\Models\Setting;
 use App\OrderStatus;
 use DomainException;
 
@@ -21,6 +22,33 @@ class Promotions
      *
      * @throws DomainException when a typed code cannot be used
      */
+    /**
+     * Promotion of a cart that may also benefit from event offers, following the shop's rule (setting « coupon_offer_rule »):
+     * « after » = the code applies to the amount left after the offers, « block » = no code with offers, « free » = both on the full subtotal.
+     *
+     * @return array{coupon: Coupon|null, discount: float, free_shipping: bool, auto: bool}
+     *
+     * @throws DomainException when a typed code cannot be combined with the offers of the cart
+     */
+    public static function resolveWithOffers(float $subtotal, float $offerDiscount, bool $hasOffer, ?string $code = null, ?string $phone = null): array
+    {
+        $rule = (string) Setting::get('coupon_offer_rule');
+
+        if (! $hasOffer && $offerDiscount <= 0 || $rule === 'free') {
+            return static::resolve($subtotal, $code, $phone);
+        }
+
+        if ($rule === 'block') {
+            if (Coupon::normalize($code) !== '') {
+                throw new DomainException('Ce code promo ne se cumule pas avec les offres spéciales de votre panier.');
+            }
+
+            return ['coupon' => null, 'discount' => 0.0, 'free_shipping' => false, 'auto' => false];
+        }
+
+        return static::resolve(max(0.0, $subtotal - $offerDiscount), $code, $phone);
+    }
+
     public static function resolve(float $subtotal, ?string $code = null, ?string $phone = null): array
     {
         $code = Coupon::normalize($code);

@@ -65,7 +65,7 @@
 <body>
 <div class="bar">
     <a href="{{ $back }}">← Retour à la comparaison</a>
-    <button type="button" class="go" onclick="window.print()">Imprimer / Enregistrer en PDF</button>
+    <button type="button" class="go" data-act="print">Imprimer / Enregistrer en PDF</button>
     <small>Dans la fenêtre d’impression, choisissez « Enregistrer au format PDF » comme imprimante.</small>
 </div>
 
@@ -117,7 +117,8 @@
     <footer>{{ $company }} · Comparaison générée automatiquement depuis l’espace d’administration</footer>
 </main>
 @if (request()->boolean('auto'))
-    <script>window.addEventListener('load', () => setTimeout(() => window.print(), 350));</script>
+    <script @nonce>window.addEventListener('load', () => setTimeout(() => window.print(), 350));</script>
 @endif
+<script @nonce>document.addEventListener('click',function(e){var b=e.target.closest('[data-act]');if(!b)return;var a=b.dataset.act;if(a==='print')window.print();else if(a==='close')window.close();else if(a==='reload')location.reload();});</script>
 </body>
 </html>

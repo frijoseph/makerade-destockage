@@ -11,6 +11,7 @@ use App\Models\Product;
 use App\Models\Setting;
 use App\OrderStatus;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Schema;
 use Throwable;
 
@@ -23,17 +24,17 @@ class Catalog
 {
     public static function categories(): array
     {
-        return once(fn (): array => self::fromDb('categories', fn (): array => Category::query()->active()
+        return once(fn (): array => self::fromDb('categories', fn (): array => self::cached('categories', fn (): array => Category::query()->active()
             ->orderBy('position')->orderBy('id')->get()
-            ->map(fn (Category $category): array => $category->toCatalogArray())->all())
+            ->map(fn (Category $category): array => $category->toCatalogArray())->all()))
             ?? array_map(fn (array $category): array => ['image' => Setting::imageUrl($category['image'])] + $category, self::seedCategories()));
     }
 
     public static function brands(): array
     {
-        return once(fn (): array => self::fromDb('brands', fn (): array => Brand::query()->active()
+        return once(fn (): array => self::fromDb('brands', fn (): array => self::cached('brands', fn (): array => Brand::query()->active()
             ->orderBy('position')->orderBy('id')->get()
-            ->map(fn (Brand $brand): array => $brand->toCatalogArray())->all()) ?? self::seedBrands());
+            ->map(fn (Brand $brand): array => $brand->toCatalogArray())->all())) ?? self::seedBrands());
     }
 
     /**
@@ -51,11 +52,11 @@ class Catalog
 
     public static function products(): array
     {
-        return once(fn (): array => self::fromDb('products', fn (): array => Product::query()->active()
+        return once(fn (): array => self::fromDb('products', fn (): array => self::cached('products', fn (): array => Product::query()->active()
             ->with(['brand', 'category', 'images', 'variants'])
             ->withSum(['orderItems as sold' => fn ($query) => $query->whereHas('order', fn ($query) => $query->billable())], 'quantity')
             ->orderBy('id')->get()
-            ->map(fn (Product $product): array => $product->toCatalogArray())->all()) ?? self::withImage(self::seedProducts()));
+            ->map(fn (Product $product): array => $product->toCatalogArray())->all())) ?? self::withImage(self::seedProducts()));
     }
 
     /**
@@ -205,6 +206,28 @@ class Catalog
      * @param  callable(): array<int, array<string, mixed>>  $query
      * @return array<int, array<string, mixed>>|null
      */
+    /**
+     * Catalogue pieces are rebuilt from the database only when something changed (see flush()) or every few minutes
+     * (the « sold » counters move with orders), not on every page view.
+     *
+     * @param  callable(): array<int, array<string, mixed>>  $build
+     * @return array<int, array<string, mixed>>
+     */
+    private static function cached(string $name, callable $build): array
+    {
+        $version = (string) Cache::get('catalog:version', '1');
+
+        return Cache::remember("catalog:{$name}:{$version}", now()->addMinutes(10), $build);
+    }
+
+    /**
+     * Forgets the cached catalogue: called whenever a product, a category, a brand, a variant, a picture or a setting changes.
+     */
+    public static function flush(): void
+    {
+        Cache::forever('catalog:version', (string) microtime(true));
+    }
+
     private static function fromDb(string $table, callable $query): ?array
     {
         if (! config('shop.catalog_from_db')) {

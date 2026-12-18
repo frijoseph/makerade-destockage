@@ -16,4 +16,4 @@
         $flash['errors'] = $errors->all();
     }
 @endphp
-<script>window.MK_FLASH = {!! json_encode($flash, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_UNICODE) !!};</script>
+<script @nonce>window.MK_FLASH = {!! json_encode($flash, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_UNICODE) !!};</script>

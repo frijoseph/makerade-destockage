@@ -36,7 +36,7 @@
             <span class="sr-only">Rechercher</span>
             <input type="search" name="q" value="{{ request('q') }}" data-label="Recherche" placeholder="N° de commande, nom ou téléphone du client" autocomplete="off">
         </label>
-        <button type="button" class="btn filters-toggle" aria-expanded="false" onclick="const f=this.closest('form');this.setAttribute('aria-expanded',f.classList.toggle('filters-open'))"><x-admin.icon name="filter" :size="16" /> Filtres</button>
+        <button type="button" class="btn filters-toggle" aria-expanded="false" data-filters-toggle><x-admin.icon name="filter" :size="16" /> Filtres</button>
         <select name="period" aria-label="Période" data-label="Période">
             <option value="">Toutes les périodes</option>
             @foreach (collect(\App\Support\SalesReport::PERIODS)->except('custom')->all() as $value => $label)

@@ -45,7 +45,7 @@
             <span class="sr-only">Rechercher</span>
             <input type="search" name="q" value="{{ request('q') }}" data-label="Recherche" placeholder="Nom, téléphone ou e-mail" autocomplete="off">
         </label>
-        <button type="button" class="btn filters-toggle" aria-expanded="false" onclick="const f=this.closest('form');this.setAttribute('aria-expanded',f.classList.toggle('filters-open'))"><x-admin.icon name="filter" :size="16" /> Filtres</button>
+        <button type="button" class="btn filters-toggle" aria-expanded="false" data-filters-toggle><x-admin.icon name="filter" :size="16" /> Filtres</button>
         <select name="segment" aria-label="Segment" data-label="Segment">
             <option value="">Tous les clients</option>
             @foreach (['new' => 'Nouveaux (30 jours)', 'repeat' => 'Fidèles (2 commandes ou +)', 'inactive' => 'Inactifs (90 jours)', 'account' => 'Avec un compte', 'guest' => 'Sans compte'] as $value => $label)

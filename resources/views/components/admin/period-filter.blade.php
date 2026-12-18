@@ -24,7 +24,7 @@
         </select>
     @endif
 </form>
-<script>
+<script @nonce>
 (() => {
     const form = document.currentScript.previousElementSibling;
     const select = form.querySelector('[data-period-select]');

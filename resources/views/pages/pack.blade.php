@@ -42,7 +42,7 @@
 @endsection
 
 @push('scripts')
-<script>
+<script @nonce>
 document.addEventListener('click', e => {
   const b = e.target.closest('[data-qty-dec],[data-qty-inc]'); if (!b) return;
   const input = document.querySelector(b.dataset.qtyDec || b.dataset.qtyInc), max = {{ $offer['stock'] === null ? 99 : max(1, $offer['stock']) }};

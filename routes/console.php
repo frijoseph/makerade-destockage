@@ -25,6 +25,7 @@ Schedule::call(function (): void {
 })->daily()->name('ai-conversations-retention');
 
 Schedule::command('visits:prune')->daily()->name('visits-retention');
+Schedule::command('coupons:prune')->daily()->name('coupons-retention');
 Schedule::command('reports:send')->everyFiveMinutes()->withoutOverlapping()->name('sales-report-mail');
 
 Artisan::command('inspire', function () {

@@ -16,7 +16,7 @@
 @push('scripts')
     <script src="{{ asset('js/admin-editor.js') }}?v={{ filemtime(public_path('js/admin-editor.js')) }}" defer></script>
     <script src="{{ asset('js/admin-writer.js') }}?v={{ filemtime(public_path('js/admin-writer.js')) }}" defer></script>
-    <script>window.MK_MEDIA = { browse: @json(route('admin.media.browse')) };</script>
+    <script @nonce>window.MK_MEDIA = { browse: @json(route('admin.media.browse')) };</script>
     <script src="{{ asset('js/admin-media.js') }}?v={{ filemtime(public_path('js/admin-media.js')) }}" defer></script>
 @endpush
 

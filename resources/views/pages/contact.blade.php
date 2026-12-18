@@ -30,7 +30,7 @@
                         <a href="#" class="btn btn-wa" data-wa-send target="_blank" rel="noopener"><x-icon name="chat" :size="18" /> Envoyer ce produit sur WhatsApp</a>
                     </div>
                 </div>
-                <script>
+                <script @nonce>
                 (function () {
                     var P = @json($waProducts, JSON_HEX_TAG), cfg = (window.MK_SHOP || {}).whatsapp;
                     var box = document.querySelector('[data-wa-product]'); if (!box || !cfg) return;

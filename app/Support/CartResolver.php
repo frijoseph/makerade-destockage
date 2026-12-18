@@ -59,6 +59,16 @@ class CartResolver
     }
 
     /**
+     * Whether the browser cart holds a pack.
+     *
+     * @param  array<string, int|string>  $items
+     */
+    public static function hasPack(array $items): bool
+    {
+        return array_filter(array_keys($items), fn ($key): bool => str_starts_with((string) $key, 'pack~')) !== [];
+    }
+
+    /**
      * Server-side subtotal of a cart (used by the promotion preview).
      *
      * @param  array<string, int|string>  $items

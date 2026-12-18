@@ -16,7 +16,7 @@
     <link rel="stylesheet" href="{{ asset('css/notify.css') }}?v={{ filemtime(public_path('css/notify.css')) }}">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/tom-select@2.3.1/dist/css/tom-select.default.min.css" integrity="sha384-86bgzEpZNdMv4V0h2BgSxQUadlX29O0I89TbSGZ4gFkGtpN8U+KAGcuDbqMdbl/M" crossorigin="anonymous">
     <link rel="stylesheet" href="{{ asset('css/selects.css') }}?v={{ filemtime(public_path('css/selects.css')) }}">
-    <script>try{var t=localStorage.getItem('mk_admin_theme');if(t)document.documentElement.dataset.theme=t;if(localStorage.getItem('mk_side_collapsed')==='1')document.documentElement.classList.add('side-mini')}catch(e){}</script>
+    <script @nonce>try{var t=localStorage.getItem('mk_admin_theme');if(t)document.documentElement.dataset.theme=t;if(localStorage.getItem('mk_side_collapsed')==='1')document.documentElement.classList.add('side-mini')}catch(e){}</script>
 </head>
 <body class="admin">
 @php

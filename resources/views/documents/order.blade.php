@@ -74,8 +74,8 @@
 <body class="{{ $isTicket ? 'ticket' : '' }}">
 <div class="bar">
     @foreach ($switch as $tab)<a href="{{ $tab['url'] }}" @class(['on' => $tab['on']])>{{ $tab['label'] }}</a>@endforeach
-    <button type="button" class="go" onclick="window.print()">Imprimer</button>
-    @if ($back)<a href="{{ $back }}">Retour à la commande</a>@else<button type="button" onclick="window.close()">Fermer</button>@endif
+    <button type="button" class="go" data-act="print">Imprimer</button>
+    @if ($back)<a href="{{ $back }}">Retour à la commande</a>@else<button type="button" data-act="close">Fermer</button>@endif
 </div>
 
 <main class="sheet">
@@ -160,6 +160,7 @@
     </footer>
 </main>
 
-@if ($autoPrint)<script>window.addEventListener('load', function () { setTimeout(function () { window.print(); }, 350); });</script>@endif
+@if ($autoPrint)<script @nonce>window.addEventListener('load', function () { setTimeout(function () { window.print(); }, 350); });</script>@endif
+<script @nonce>document.addEventListener('click',function(e){var b=e.target.closest('[data-act]');if(!b)return;var a=b.dataset.act;if(a==='print')window.print();else if(a==='close')window.close();else if(a==='reload')location.reload();});</script>
 </body>
 </html>

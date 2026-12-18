@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Support\Catalog;
 use App\Support\Money;
 use App\Support\SettingsSchema;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
@@ -52,6 +53,7 @@ class Setting extends Model
         }
 
         Cache::forget(self::CACHE_KEY);
+        Catalog::flush();
     }
 
     /**

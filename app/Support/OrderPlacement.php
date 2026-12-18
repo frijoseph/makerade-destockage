@@ -95,13 +95,14 @@ class OrderPlacement
             $subtotal = array_sum(array_map(fn (array $line): float => $line['unit_price'] * $line['quantity'], $resolved));
 
             $city = $customer['city'] ?? $buyer->city;
+            $offers = $channel === OrderChannel::Web ? EventOffers::discountFor($resolved) : ['amount' => 0.0];
+            $hasPack = array_filter($resolved, fn (array $line): bool => ! empty($line['pack'])) !== [];
             $promotion = $channel === OrderChannel::Web
-                ? Promotions::resolve($subtotal, $couponCode, $buyer->phone)
+                ? Promotions::resolveWithOffers($subtotal, $offers['amount'], $hasPack, $couponCode, $buyer->phone)
                 : ['coupon' => null, 'discount' => 0.0, 'free_shipping' => false];
             $coupon = $promotion['coupon'] ? static::consumeCoupon($promotion['coupon'], $subtotal, $buyer->phone) : null;
 
             $shippingFee = $promotion['free_shipping'] ? 0.0 : static::shippingFeeFor($subtotal, $city);
-            $offers = $channel === OrderChannel::Web ? EventOffers::discountFor($resolved) : ['amount' => 0.0];
             $discount = min(max($discount, 0) + ($coupon ? $promotion['discount'] : 0.0) + $offers['amount'], $subtotal);
 
             $order = Order::query()->create([

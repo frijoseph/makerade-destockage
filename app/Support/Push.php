@@ -197,37 +197,42 @@ class Push
             return;
         }
 
-        try {
-            $keys = self::keys();
-            $webPush = new WebPush(['VAPID' => [
-                'subject' => config('app.url'),
-                'publicKey' => $keys['publicKey'],
-                'privateKey' => $keys['privateKey'],
-            ]], ['TTL' => 86400, 'urgency' => 'high']);
+        // sent after the response (see Notifier::send): the visitor never waits for the push service
+        $deliver = function () use ($subscriptions, $message): void {
+            try {
+                $keys = self::keys();
+                $webPush = new WebPush(['VAPID' => [
+                    'subject' => config('app.url'),
+                    'publicKey' => $keys['publicKey'],
+                    'privateKey' => $keys['privateKey'],
+                ]], ['TTL' => 86400, 'urgency' => 'high']);
 
-            foreach ($subscriptions as $subscription) {
-                $webPush->queueNotification(Subscription::create([
-                    'endpoint' => $subscription->endpoint,
-                    'publicKey' => $subscription->public_key,
-                    'authToken' => $subscription->auth_token,
-                    'contentEncoding' => $subscription->content_encoding,
-                ]), json_encode($message, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES));
-            }
-
-            foreach ($webPush->flush() as $report) {
-                $hash = hash('sha256', $report->getEndpoint());
-
-                if ($report->isSuccess()) {
-                    PushSubscription::query()->where('endpoint_hash', $hash)->update(['last_used_at' => now()]);
-                } elseif ($report->isSubscriptionExpired()) {
-                    PushSubscription::query()->where('endpoint_hash', $hash)->delete();
-                } else {
-                    Log::warning('Notification push non envoyée : '.$report->getReason());
+                foreach ($subscriptions as $subscription) {
+                    $webPush->queueNotification(Subscription::create([
+                        'endpoint' => $subscription->endpoint,
+                        'publicKey' => $subscription->public_key,
+                        'authToken' => $subscription->auth_token,
+                        'contentEncoding' => $subscription->content_encoding,
+                    ]), json_encode($message, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES));
                 }
+
+                foreach ($webPush->flush() as $report) {
+                    $hash = hash('sha256', $report->getEndpoint());
+
+                    if ($report->isSuccess()) {
+                        PushSubscription::query()->where('endpoint_hash', $hash)->update(['last_used_at' => now()]);
+                    } elseif ($report->isSubscriptionExpired()) {
+                        PushSubscription::query()->where('endpoint_hash', $hash)->delete();
+                    } else {
+                        Log::warning('Notification push non envoyée : '.$report->getReason());
+                    }
+                }
+            } catch (Throwable $exception) {
+                Log::warning('Notification push impossible : '.$exception->getMessage());
             }
-        } catch (Throwable $exception) {
-            Log::warning('Notification push impossible : '.$exception->getMessage());
-        }
+        };
+
+        app()->runningInConsole() ? $deliver() : defer($deliver);
     }
 
     private static function fill(string $text, Order $order): string

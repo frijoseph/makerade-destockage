@@ -90,7 +90,7 @@
 
 <p class="hint">Nouveaux clients : {{ $newCustomers[0] }} sur la période A, {{ $newCustomers[1] }} sur la période B. Barres foncées : période A ; barres claires : période B.</p>
 
-<script>
+<script @nonce>
 document.querySelectorAll('[data-cmp-pick]').forEach(pick => {
     const select = pick.querySelector('[data-cmp-select]');
     const dates = pick.querySelector('[data-cmp-dates]');

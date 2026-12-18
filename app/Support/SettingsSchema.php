@@ -249,6 +249,10 @@ class SettingsSchema
                         'rating' => ['type' => 'number', 'label' => 'Note (1 à 5)', 'default' => 5],
                         'text' => ['type' => 'textarea', 'label' => 'Avis'],
                     ]],
+                    'home_offers_enabled' => ['type' => 'boolean', 'label' => 'Accueil : annoncer les offres spéciales en ligne', 'help' => 'Dès qu’une page offre est en ligne, l’accueil affiche son titre, son compte à rebours, quelques offres et un bouton vers la page.', 'default' => true],
+                    'home_offers_title' => ['type' => 'text', 'label' => 'Accueil, offres : étiquette', 'help' => 'Affichée si la page offre n’a pas de pastille.', 'default' => 'Offres spéciales', 'rules' => ['required', 'max:40']],
+                    'home_offers_count' => ['type' => 'number', 'label' => 'Accueil, offres : nombre d’offres montrées', 'default' => 4, 'rules' => ['required', 'integer', 'min:1', 'max:12']],
+                    'home_offers_button' => ['type' => 'text', 'label' => 'Accueil, offres : texte du bouton', 'default' => 'Voir toutes les offres', 'rules' => ['required', 'max:40']],
                     'showcase_enabled' => ['type' => 'boolean', 'label' => 'Afficher la vitrine animée (camion, éponge, machine à laver)', 'default' => true],
                     'showcase_title' => ['type' => 'text', 'label' => 'Titre de la vitrine animée', 'help' => 'Laissez vide pour ne pas afficher de titre.', 'default' => '', 'rules' => ['nullable', 'string', 'max:120']],
                     'showcase_items' => ['type' => 'list', 'label' => 'Vitrine animée : panneaux', 'default' => [
@@ -554,6 +558,8 @@ Jeux et surprises : des codes promo, une roue de la chance et des offres peuvent
                 'icon' => 'trend-up',
                 'fields' => [
                     'wheel_max_per_ip_day' => ['type' => 'number', 'label' => 'Roue : tours maximum par appareil réseau et par jour', 'help' => 'Limite les tours depuis une même connexion (adresse IP), même avec des numéros différents. 0 = pas de limite.', 'default' => 3, 'rules' => ['required', 'integer', 'min:0', 'max:1000']],
+                    'coupon_offer_rule' => ['type' => 'select', 'label' => 'Code promo et offres spéciales (packs, remises)', 'help' => 'Que se passe-t-il quand un panier contient une offre spéciale et que le client saisit un code promo ?', 'options' => ['after' => 'Le code s’applique sur le montant restant après les offres', 'block' => 'Pas de code avec les offres (le code est refusé)', 'free' => 'Cumul total : le code s’applique sur le prix normal'], 'default' => 'after'],
+                    'coupon_personal_retention_days' => ['type' => 'number', 'label' => 'Codes promo personnels expirés : suppression après (jours)', 'help' => 'Les codes personnels (roue, bienvenue, newsletter) expirés et jamais utilisés sont supprimés chaque nuit après ce délai. 0 = on les garde.', 'default' => 30, 'rules' => ['required', 'integer', 'min:0', 'max:3650']],
                     'wheel_code_days' => ['type' => 'number', 'label' => 'Roue : durée de validité du code gagné (jours)', 'help' => 'Le gagnant reçoit un code personnel, à usage unique, lié à son numéro. Le code de la roue sert de modèle : sa limite d’utilisation plafonne le nombre de gains.', 'default' => 14, 'rules' => ['required', 'integer', 'min:1', 'max:365']],
                     'announcement_enabled' => ['type' => 'boolean', 'label' => 'Afficher la barre d’annonces (haut du site)', 'default' => true],
                     'announcement_items' => ['type' => 'list', 'label' => 'Messages de la barre d’annonces', 'help' => 'Les messages défilent à tour de rôle. Valeurs automatiques possibles : {free_shipping_threshold}, {return_days}…', 'default' => [

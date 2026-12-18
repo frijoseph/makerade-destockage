@@ -2,12 +2,17 @@
 
 namespace App\Providers;
 
+use App\Models\Brand;
+use App\Models\Category;
 use App\Models\ContactMessage;
 use App\Models\Order;
 use App\Models\Product;
+use App\Models\ProductImage;
+use App\Models\ProductVariant;
 use App\Models\Setting;
 use App\Models\User;
 use App\OrderStatus;
+use App\Support\Catalog;
 use App\Support\Mail\MailSettings;
 use App\Support\Seo;
 use App\Support\ShopSettings;
@@ -17,6 +22,7 @@ use Illuminate\Http\Request;
 use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Pagination\Paginator;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\Blade;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\View;
 use Illuminate\Support\ServiceProvider;
@@ -43,7 +49,14 @@ class AppServiceProvider extends ServiceProvider
 
         RateLimiter::for('assistant', fn (Request $request): Limit => Limit::perMinute(max(1, (int) Setting::get('ai_rate_limit', 10)))->by($request->ip()));
 
+        Blade::directive('nonce', fn (): string => "<?php echo app()->bound('csp.nonce') ? 'nonce=\"'.e(app('csp.nonce')).'\"' : ''; ?>");
+
         MailSettings::apply();
+
+        foreach ([Product::class, Category::class, Brand::class, ProductVariant::class, ProductImage::class] as $model) {
+            $model::saved(fn () => Catalog::flush());
+            $model::deleted(fn () => Catalog::flush());
+        }
 
         ResetPassword::createUrlUsing(fn (User $user, string $token): string => route('password.reset', [
             'token' => $token,

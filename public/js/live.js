@@ -66,7 +66,7 @@
     $('#miniCount').textContent = ids.length ? `(${st.count()})` : '';
     $('#miniBody').innerHTML = ids.length ? ids.map(id => {
       const p = CAT[id], q = st.cart[id];
-      return `<div class="mi" data-id="${id}">${p.image ? `<img src="${p.image}" alt="">` : '<div class="ph"></div>'}
+      return `<div class="mi" data-id="${MKUI.esc(id)}">${p.image ? `<img src="${MKUI.esc(p.image)}" alt="">` : '<div class="ph"></div>'}
         <div><b>${MKUI.esc(p.name)}</b><small>${MKUI.esc(p.variant)}</small><span class="mp">${money(p.price * q)}</span></div>
         <div class="mi-r"><div class="mi-q"><button data-ms="-1" aria-label="Moins">−</button><span>${q}</span><button data-ms="1" aria-label="Plus">+</button></div><button class="mi-x" data-mrm>Retirer</button></div></div>`;
     }).join('') : '<div class="mini-empty"><span class="big">🧴</span>Votre panier est vide.<br>Ajoutez des produits pour commencer.</div>';

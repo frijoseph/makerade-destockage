@@ -158,13 +158,22 @@ class Notifier
         ));
     }
 
+    /**
+     * The mail leaves after the response has been sent to the visitor (no worker needed on shared hosting),
+     * and a failure is only reported to the logs.
+     */
     private static function send(string $to, ShopMail $mail): void
     {
-        try {
-            Mail::to($to)->send($mail);
-        } catch (Throwable $exception) {
-            report($exception);
-        }
+        $deliver = function () use ($to, $mail): void {
+            try {
+                Mail::to($to)->send($mail);
+            } catch (Throwable $exception) {
+                report($exception);
+            }
+        };
+
+        // in the console (commands, scheduler, tests) there is no response to wait for: send at once
+        app()->runningInConsole() ? $deliver() : defer($deliver);
     }
 
     private static function adminAddress(): ?string

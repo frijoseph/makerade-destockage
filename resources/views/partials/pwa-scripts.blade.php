@@ -38,6 +38,6 @@
     ];
 @endphp
 @if ($pwaOn)
-<script>window.MK_PWA = {!! json_encode($config, JSON_HEX_TAG | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) !!};</script>
+<script @nonce>window.MK_PWA = {!! json_encode($config, JSON_HEX_TAG | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) !!};</script>
 <script src="{{ asset('js/pwa.js') }}?v={{ filemtime(public_path('js/pwa.js')) }}" defer></script>
 @endif

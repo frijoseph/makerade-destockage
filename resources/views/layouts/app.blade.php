@@ -22,7 +22,7 @@
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/tom-select@2.3.1/dist/css/tom-select.default.min.css" integrity="sha384-86bgzEpZNdMv4V0h2BgSxQUadlX29O0I89TbSGZ4gFkGtpN8U+KAGcuDbqMdbl/M" crossorigin="anonymous">
     <link rel="stylesheet" href="{{ asset('css/selects.css') }}?v={{ filemtime(public_path('css/selects.css')) }}">
     <style id="primary-color">{!! $shop->primaryCss() !!}</style>
-    <script>try{if(!sessionStorage.getItem('mk_splash')&&document.documentElement.hasAttribute('data-home'))document.documentElement.classList.add('splash-on')}catch(e){}</script>
+    <script @nonce>try{if(!sessionStorage.getItem('mk_splash')&&document.documentElement.hasAttribute('data-home'))document.documentElement.classList.add('splash-on')}catch(e){}</script>
 </head>
 <body data-page="{{ Route::currentRouteName() }}">
 <div class="progress" id="progress"></div>
@@ -41,7 +41,7 @@
 @include('partials.footer')
 
 <script id="catalog" type="application/json">{!! json_encode(\App\Support\Catalog::clientCatalog(), JSON_HEX_TAG) !!}</script>
-<script>
+<script @nonce>
 window.MK_BASE = @json(rtrim(url('/'), '/'));
 window.MK_SHOP = {!! json_encode($shop->forScripts() + [
     'token' => csrf_token(),

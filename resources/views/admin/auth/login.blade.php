@@ -11,7 +11,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="{{ asset('css/admin.css') }}?v={{ filemtime(public_path('css/admin.css')) }}">
     <link rel="stylesheet" href="{{ asset('css/admin-ui.css') }}?v={{ filemtime(public_path('css/admin-ui.css')) }}">
-    <script>try{var t=localStorage.getItem('mk_admin_theme');if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+    <script @nonce>try{var t=localStorage.getItem('mk_admin_theme');if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
 </head>
 <body class="admin auth-page">
 <main class="auth-card">
@@ -39,7 +39,7 @@
     </form>
     <a href="{{ route('home') }}" class="auth-back"><x-admin.icon name="chev-left" :size="16" /> Retour à la boutique</a>
 </main>
-<script>
+<script @nonce>
 (function () {
     // curseur dans l'e-mail sur ordinateur seulement : sur mobile le clavier masquerait le formulaire
     if (!matchMedia('(pointer: coarse)').matches) { var e = document.querySelector('[name=email]'); if (e) e.focus(); }

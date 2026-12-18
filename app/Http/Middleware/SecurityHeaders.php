@@ -21,6 +21,10 @@ class SecurityHeaders
 
     public function handle(Request $request, Closure $next): Response
     {
+        // one random value per response: only the inline scripts carrying it (@nonce in the views) may run
+        $nonce = base64_encode(random_bytes(16));
+        app()->instance('csp.nonce', $nonce);
+
         $response = $next($request);
         $headers = $response->headers;
 
@@ -32,7 +36,7 @@ class SecurityHeaders
         $headers->remove('X-Powered-By');
 
         if (config('shop.security.csp')) {
-            $headers->set('Content-Security-Policy', self::policy());
+            $headers->set('Content-Security-Policy', self::policy($nonce));
         }
 
         if ($request->isSecure() && config('shop.security.hsts')) {
@@ -48,13 +52,15 @@ class SecurityHeaders
 
     /**
      * Same-origin by default; the only third parties are the CDN holding SweetAlert2 / Tom Select and Google Fonts.
-     * Inline scripts and styles stay allowed because the pages embed their configuration inline.
+     * Inline scripts only run with the response's nonce (no script-src 'unsafe-inline', no inline event handlers);
+     * inline styles stay allowed because the pages use style attributes.
      */
-    public static function policy(): string
+    public static function policy(?string $nonce = null): string
     {
         return implode('; ', [
             "default-src 'self'",
-            "script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net",
+            "script-src 'self' ".($nonce ? "'nonce-{$nonce}' " : "'unsafe-inline' ").'https://cdn.jsdelivr.net',
+            "script-src-attr 'none'",
             "style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://fonts.googleapis.com",
             "font-src 'self' https://fonts.gstatic.com data:",
             "img-src 'self' data: blob: https:",

@@ -26,7 +26,8 @@
         <div class="wave" aria-hidden="true">📡</div>
         <h1>Vous êtes hors connexion</h1>
         <p>Impossible de joindre {{ $shop->shop_name }} pour le moment. Vérifiez votre réseau, puis réessayez : votre panier est conservé.</p>
-        <button type="button" onclick="location.reload()">Réessayer</button>
+        <button type="button" data-act="reload">Réessayer</button>
     </div>
+<script @nonce>document.addEventListener('click',function(e){var b=e.target.closest('[data-act]');if(!b)return;var a=b.dataset.act;if(a==='print')window.print();else if(a==='close')window.close();else if(a==='reload')location.reload();});</script>
 </body>
 </html>

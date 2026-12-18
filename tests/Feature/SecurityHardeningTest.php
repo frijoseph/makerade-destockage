@@ -122,4 +122,17 @@ class SecurityHardeningTest extends TestCase
             ->post(route('admin.popups.store'), ['name' => 'X', 'kind' => 'promo', 'button_url' => 'javascript:alert(1)'])
             ->assertSessionHasErrors('button_url');
     }
+
+    public function test_inline_scripts_need_the_nonce_of_the_response_and_no_inline_handler_is_allowed(): void
+    {
+        $response = $this->get(route('home'))->assertOk();
+        $csp = $response->headers->get('Content-Security-Policy');
+
+        preg_match("/'nonce-([^']+)'/", $csp, $match);
+        $this->assertNotEmpty($match[1] ?? null);
+        $this->assertStringNotContainsString("script-src 'self' 'unsafe-inline'", $csp);
+        $this->assertStringContainsString("script-src-attr 'none'", $csp);
+        $response->assertSee('nonce="'.$match[1].'"', false);
+        $this->assertSame(0, preg_match('/<script(?![^>]*(nonce=|src=|type="application\/(ld\+)?json"))[^>]*>/', $response->getContent()));
+    }
 }

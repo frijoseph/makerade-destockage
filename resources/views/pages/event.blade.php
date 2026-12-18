@@ -97,7 +97,7 @@
 @endsection
 
 @push('scripts')
-<script>
+<script @nonce>
 document.addEventListener('click', e => {
   const btn = e.target.closest('[data-offer-add]'); if (!btn || !window.MK) return;
   const lines = JSON.parse(btn.dataset.offerAdd), store = window.MK.store, cat = JSON.parse(document.getElementById('catalog').textContent);

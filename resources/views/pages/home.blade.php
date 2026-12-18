@@ -82,6 +82,9 @@
 </section>
 @endif
 
+{{-- ===== OFFRES SPÉCIALES (pages offres en ligne) ===== --}}
+@include('partials.home-offers')
+
 {{-- ===== CATÉGORIES ===== --}}
 <section class="container fcats" id="categories">
     @foreach ($categories as $i => $c)

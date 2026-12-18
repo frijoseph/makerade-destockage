@@ -198,7 +198,7 @@
       pts.forEach(p => p.classList.toggle('is-hover', p === pt));
       tip.style.left = (pt.cx.baseVal.value / vb.width * 100) + '%';
       tip.style.top = (pt.cy.baseVal.value / vb.height * 100) + '%';
-      tip.innerHTML = `<b>${pt.dataset.value}</b><small>${pt.dataset.label}</small>`;
+      tip.innerHTML = `<b>${UI().esc(pt.dataset.value)}</b><small>${UI().esc(pt.dataset.label)}</small>`;
     };
     svg.addEventListener('mousemove', e => {
       const r = svg.getBoundingClientRect(), x = (e.clientX - r.left) / r.width * vb.width;
@@ -460,3 +460,9 @@
     }));
   }).observe(document.documentElement, { childList: true, subtree: true });
 })();
+
+/* bouton « Filtres » des listes (remplace l'ancien onclick en ligne, interdit par la politique de sécurité) */
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-filters-toggle]'); if (!b) return;
+  const form = b.closest('form'); b.setAttribute('aria-expanded', form.classList.toggle('filters-open'));
+});

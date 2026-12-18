@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Models\Coupon;
 use App\Models\EventPage;
 use App\Models\Order;
 use App\Models\Product;
@@ -90,5 +91,26 @@ class PackOfferTest extends TestCase
     public function test_the_picture_of_a_pack_opens_its_detail_page(): void
     {
         $this->get(route('event', 'noel'))->assertOk()->assertSee('class="ev-media" href="'.route('event.pack', ['noel', 'pk1']).'"', false);
+    }
+
+    public function test_the_coupon_and_offer_rule_decides_how_a_code_combines_with_an_offer(): void
+    {
+        EventPage::query()->update(['offers' => [['id' => 'rm1', 'mode' => 'discount', 'title' => 'Remise', 'text' => '', 'items' => [['slug' => 'savon-test', 'qty' => 1], ['slug' => 'lessive-test', 'qty' => 1]], 'offer_price' => 40, 'old_price' => null, 'badge' => '', 'image' => null, 'is_active' => true]]]);
+        Coupon::factory()->create(['code' => 'DIX']);
+        $cart = ['items' => ['savon-test' => 1, 'lessive-test' => 1], 'code' => 'DIX'];
+
+        // after (default): 10 % of the 40 left after the offer
+        $this->postJson(route('promo.coupon'), $cart)->assertOk()->assertJsonPath('total', 36);
+
+        Setting::putMany(['coupon_offer_rule' => 'free']);
+        $this->postJson(route('promo.coupon'), $cart)->assertOk()->assertJsonPath('total', 35);
+
+        Setting::putMany(['coupon_offer_rule' => 'block']);
+        $this->postJson(route('promo.coupon'), $cart)->assertUnprocessable();
+        $this->postJson(route('promo.coupon'), ['items' => ['savon-test' => 1]] + ['code' => 'DIX'])->assertOk();
+
+        Setting::putMany(['coupon_offer_rule' => 'after']);
+        $this->postJson(route('checkout.store'), $this->checkout($cart['items']) + ['coupon_code' => 'DIX'])->assertCreated();
+        $this->assertSame(36.0, (float) Order::query()->latest('id')->firstOrFail()->total);
     }
 }

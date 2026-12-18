@@ -75,7 +75,7 @@
 @endsection
 
 @push('scripts')
-<script>
+<script @nonce>
 document.addEventListener('DOMContentLoaded', () => {
     const form = document.querySelector('[data-ai-test]'), out = document.querySelector('[data-ai-out]');
     if (!form) return;
