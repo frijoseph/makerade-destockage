@@ -8,6 +8,7 @@ use App\PageType;
 use App\Support\Catalog;
 use App\Support\Seo;
 use App\Support\ShopSettings;
+use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\View\View;
 
 class ShopController extends Controller
@@ -62,6 +63,24 @@ class ShopController extends Controller
             $products = array_values(array_filter($products, fn ($p) => stripos($p['name'].' '.$p['brand'].' '.$p['variant'], $q) !== false));
         }
 
+        $sort = in_array(request('sort'), ['low', 'high', 'off'], true) ? request('sort') : 'default';
+        $products = match ($sort) {
+            'low' => collect($products)->sortBy('price')->values()->all(),
+            'high' => collect($products)->sortByDesc('price')->values()->all(),
+            'off' => collect($products)->sortByDesc('off')->values()->all(),
+            default => $products,
+        };
+
+        $perPage = (int) request('per');
+        $perPage = in_array($perPage, [12, 24, 48, 96], true) ? $perPage : max(4, (int) Setting::get('shop_per_page'));
+        $total = count($products);
+        $paginator = (new LengthAwarePaginator(array_slice($products, (max(1, (int) request('page', 1)) - 1) * $perPage, $perPage), $total, $perPage, null, ['path' => request()->url()]))
+            ->appends(request()->query())->onEachSide(1);
+
+        if ($paginator->currentPage() > $paginator->lastPage() && $total > 0) {
+            abort(redirect($paginator->url($paginator->lastPage())));
+        }
+
         app(Seo::class)->description($sub);
 
         if ($cat && $cat !== 'all' && ($category = collect(Catalog::categories())->firstWhere('slug', $cat))) {
@@ -73,7 +92,7 @@ class ShopController extends Controller
         }
 
         return view('pages.listing', [
-            'title' => $title, 'sub' => $sub, 'products' => $products, 'active' => $active,
+            'title' => $title, 'sub' => $sub, 'products' => $paginator->items(), 'total' => $total, 'paginator' => $paginator, 'sort' => $sort, 'perPage' => $perPage, 'active' => $active,
             'categories' => Catalog::categories(), 'cat' => $cat,
         ]);
     }
@@ -118,7 +137,7 @@ class ShopController extends Controller
         abort_unless(Setting::get('page_blogs_enabled'), 404);
 
         return view('pages.blogs', [
-            'posts' => Page::query()->ofType(PageType::Article)->published()->latest('published_at')->get(),
+            'posts' => Page::query()->ofType(PageType::Article)->published()->latest('published_at')->paginate(max(3, (int) Setting::get('blog_per_page')))->onEachSide(1),
         ]);
     }
 

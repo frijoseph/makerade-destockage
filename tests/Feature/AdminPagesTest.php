@@ -125,7 +125,7 @@ class AdminPagesTest extends TestCase
 
         $this->actingAs(User::factory()->admin()->create())
             ->put(route('admin.settings.update', 'home'), [
-                'settings' => ['hero_slides' => [array_merge($slides[0], ['title' => 'Nouveau titre'])], 'flash_count' => 4, 'home_offers_title' => 'Offres spéciales', 'home_offers_count' => 4, 'home_offers_button' => 'Voir toutes les offres', 'season_bg' => '#e7f6ea', 'hero_interval' => 5, 'rows_categories' => 3, 'rows_products' => 10, 'featured_count' => 8, 'brands_limit' => 0, 'brands_speed' => 32],
+                'settings' => ['hero_slides' => [array_merge($slides[0], ['title' => 'Nouveau titre'])], 'flash_count' => 4, 'home_offers_title' => 'Offres spéciales', 'home_offers_count' => 4, 'home_offers_button' => 'Voir toutes les offres', 'season_bg' => '#e7f6ea', 'hero_interval' => 5, 'rows_categories' => 3, 'rows_products' => 10, 'shop_per_page' => 24, 'blog_per_page' => 9, 'featured_count' => 8, 'brands_limit' => 0, 'brands_speed' => 32],
                 'files' => ['hero_slides' => [['image' => UploadedFile::fake()->image('slide.jpg')]]],
             ])
             ->assertSessionHasNoErrors();

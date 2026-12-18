@@ -200,6 +200,8 @@ class SettingsSchema
                     'rows_enabled' => ['type' => 'boolean', 'label' => 'Afficher les rangées « Top ventes » par catégorie', 'default' => true],
                     'rows_title' => ['type' => 'text', 'label' => 'Titre des rangées par catégorie', 'help' => '{category} = nom de la catégorie.', 'default' => 'Top ventes · {category}'],
                     'rows_categories' => ['type' => 'number', 'label' => 'Nombre de catégories en rangée', 'default' => 3, 'rules' => ['required', 'integer', 'min:0', 'max:12']],
+                    'shop_per_page' => ['type' => 'number', 'label' => 'Boutique : produits par page', 'help' => 'Nombre de produits affichés avant la pagination (le visiteur peut choisir 12, 24, 48 ou 96).', 'default' => 24, 'rules' => ['required', 'integer', 'min:4', 'max:96']],
+                    'blog_per_page' => ['type' => 'number', 'label' => 'Blog : articles par page', 'default' => 9, 'rules' => ['required', 'integer', 'min:3', 'max:48']],
                     'rows_products' => ['type' => 'number', 'label' => 'Produits par rangée', 'default' => 10, 'rules' => ['required', 'integer', 'min:2', 'max:24']],
                     'recommended_enabled' => ['type' => 'boolean', 'label' => 'Afficher « Recommandé pour vous » (selon les produits consultés)', 'default' => true],
                     'recommended_title' => ['type' => 'text', 'label' => 'Titre de « Recommandé pour vous »', 'default' => 'Recommandé pour vous'],

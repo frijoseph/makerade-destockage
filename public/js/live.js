@@ -149,15 +149,6 @@
   }
 })();
 
-/* recherche (?q=) côté navigateur : utile pour la version statique */
-(() => {
-  const q = new URLSearchParams(location.search).get('q'), grid = document.querySelector('#pgrid');
-  if (!q || !grid) return;
-  const t = q.toLowerCase(); let n = 0;
-  grid.querySelectorAll('.grid-item').forEach(g => { const ok = g.textContent.toLowerCase().includes(t); g.hidden = !ok; if (ok) n++; });
-  const c = document.querySelector('.count b'); if (c) c.textContent = n;
-})();
-
 /* Page événement : le slider des offres défile tout seul (pause au toucher / survol) */
 (function () {
   var s = document.querySelector('[data-ev-slider]');

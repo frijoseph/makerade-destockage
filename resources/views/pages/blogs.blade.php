@@ -25,4 +25,5 @@
         </div>
     @endif
 </section>
+<div class="container">{{ $posts->links('partials.pager') }}</div>
 @endsection

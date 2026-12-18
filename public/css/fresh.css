@@ -524,3 +524,17 @@ body{background:#fdfdfd;color:var(--ink)}
 .ho-row{justify-content:safe center;scrollbar-width:thin}
 .ho-card{flex:1 0 clamp(150px,20%,240px);max-width:260px}
 @media (max-width:640px){.ho-head{justify-content:center;text-align:center}.ho-title{justify-content:center;flex-wrap:wrap}.ho-card{flex:0 0 44%;max-width:none}}
+
+/* pagination boutique */
+.spager{display:flex;flex-direction:column;align-items:center;gap:8px;margin:26px 0 8px}
+.spager-info{margin:0;font-size:12.5px;color:#6b7280}
+.spager ul{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;list-style:none;margin:0;padding:0}
+.pgb{display:inline-flex;align-items:center;justify-content:center;min-width:40px;height:40px;padding:0 12px;border-radius:10px;border:1px solid #e3e6e3;background:#fff;color:#222;font-weight:600;font-size:14px;text-decoration:none;transition:.15s}
+a.pgb:hover{border-color:var(--g,#0f6a26);color:var(--g,#0f6a26);transform:translateY(-1px)}
+.pgb.is-on{background:var(--g,#0f6a26);border-color:var(--g,#0f6a26);color:#fff}
+.pgb.is-off{opacity:.4}
+.pgb em{font-style:normal}
+.pgb-gap{display:inline-flex;align-items:center;padding:0 2px;color:#8a8f8a}
+.perpage{display:inline-flex;align-items:center;gap:6px;font-size:13px;color:#555}
+.perpage select{border:1px solid #e3e6e3;border-radius:8px;padding:6px 8px;background:#fff}
+@media (max-width:640px){.pgb em{display:none}.pgb-far{display:none}.pgb{min-width:38px;height:38px;padding:0 8px}}

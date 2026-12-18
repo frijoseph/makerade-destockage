@@ -181,13 +181,10 @@
   });
 
   /* ---------- listing sort ---------- */
-  const sort = $('#sortSel');
-  sort?.addEventListener('change', () => {
-    const g = $('#pgrid'), items = $$('.grid-item', g), v = sort.value;
-    items.sort((a, b) => v === 'low' ? a.dataset.price - b.dataset.price : v === 'high' ? b.dataset.price - a.dataset.price : v === 'off' ? b.dataset.off - a.dataset.off : a.dataset.idx - b.dataset.idx);
-    g.animate([{ opacity: .3 }, { opacity: 1 }], { duration: 400 });
-    items.forEach(i => g.appendChild(i));
-  });
+  /* tri et nombre par page : la liste est paginée côté serveur, on recharge avec le bon paramètre */
+  $$('[data-nav-param]').forEach(sel => sel.addEventListener('change', () => {
+    const url = new URL(location.href); url.searchParams.set(sel.dataset.navParam, sel.value); url.searchParams.delete('page'); location.href = url.toString();
+  }));
 
   /* ---------- product detail ---------- */
   $$('[data-qty]').forEach(q => q.addEventListener('click', e => {
