@@ -605,3 +605,15 @@ a.insight:hover { border-color: var(--c); }
 .journey li small { font-variant-numeric: tabular-nums; margin-right: 6px; }
 .journey code { background: rgba(109, 93, 252, .08); border-radius: 6px; padding: 1px 6px; color: inherit; }
 .note { margin: 14px 0 0; font-size: 12.5px; color: var(--muted); }
+
+/* en-tête : titre + profil (en haut à droite) sur la première ligne, outils alignés sur la seconde */
+.top { flex-wrap: wrap; align-items: center; row-gap: 12px; }
+.top-title { flex: 1 1 0; min-width: 0; }
+.top-user { order: 2; flex: 0 0 auto; margin-left: auto; }
+.top-actions { order: 3; flex: 1 1 100%; justify-content: flex-start; align-items: center; gap: 10px; }
+.top-actions > * { margin: 0; }
+.top-actions .searchbtn, .top-actions .btn, .top-actions .bell, .top-actions .period, .top-actions .ts-control { min-height: 42px; box-sizing: border-box; display: inline-flex; align-items: center; }
+.top-actions .bell { justify-content: center; margin-left: auto; }
+.top-user-name b { white-space: nowrap; max-width: 220px; overflow: hidden; text-overflow: ellipsis; }
+@media (min-width: 641px) { .top h1 { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } }
+@media (max-width: 640px) { .top-user { margin-left: auto; } .top-actions .bell { margin-left: 0; } }

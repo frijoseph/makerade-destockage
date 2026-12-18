@@ -100,6 +100,21 @@
             <h1>@yield('heading')</h1>
             @hasSection('subheading')<p>@yield('subheading')</p>@endif
         </div>
+        <div class="top-user" data-usermenu>
+            <button type="button" class="top-user-link" data-usermenu-toggle aria-haspopup="true" aria-expanded="false" aria-label="Menu du profil ({{ $user->name }})">
+                <span class="avatar">{{ mb_strtoupper(mb_substr($user->name, 0, 1)) }}</span>
+                <span class="top-user-name"><b>{{ $user->name }}</b><small>{{ $user->role->label() }}</small></span>
+                <x-admin.icon name="chev-down" :size="16" />
+            </button>
+            <div class="user-panel" role="menu" hidden>
+                <div class="user-panel-head"><b>{{ $user->name }}</b><small>{{ $user->email }}</small></div>
+                <a href="{{ route('admin.profile.edit') }}" role="menuitem"><x-admin.icon name="users" :size="18" /> Mon profil</a>
+                <form method="POST" action="{{ route('admin.logout') }}" data-confirm="Vous allez être déconnecté de l’administration." data-confirm-title="Se déconnecter ?" data-confirm-button="Me déconnecter">
+                    @csrf
+                    <button role="menuitem" class="user-logout"><x-admin.icon name="logout" :size="18" /> Déconnexion</button>
+                </form>
+            </div>
+        </div>
         <div class="top-actions">
             <button type="button" class="searchbtn" data-cmdk-open aria-label="Rechercher ou aller à… (Ctrl+K)">
                 <x-admin.icon name="search" :size="18" /><span>Rechercher…</span><kbd>Ctrl K</kbd>
@@ -121,21 +136,6 @@
                         <button type="button" class="push-toggle" data-push-admin hidden><x-admin.icon name="bell" :size="18" /><span data-push-label>Activer les alertes de commande</span></button>
                         <button type="button" class="push-test" data-push-test hidden>Envoyer une notification de test</button>
                     @endif
-                </div>
-            </div>
-            <div class="top-user" data-usermenu>
-                <button type="button" class="top-user-link" data-usermenu-toggle aria-haspopup="true" aria-expanded="false" aria-label="Menu du profil ({{ $user->name }})">
-                    <span class="avatar">{{ mb_strtoupper(mb_substr($user->name, 0, 1)) }}</span>
-                    <span class="top-user-name"><b>{{ $user->name }}</b><small>{{ $user->role->label() }}</small></span>
-                    <x-admin.icon name="chev-down" :size="16" />
-                </button>
-                <div class="user-panel" role="menu" hidden>
-                    <div class="user-panel-head"><b>{{ $user->name }}</b><small>{{ $user->email }}</small></div>
-                    <a href="{{ route('admin.profile.edit') }}" role="menuitem"><x-admin.icon name="users" :size="18" /> Mon profil</a>
-                    <form method="POST" action="{{ route('admin.logout') }}" data-confirm="Vous allez être déconnecté de l’administration." data-confirm-title="Se déconnecter ?" data-confirm-button="Me déconnecter">
-                        @csrf
-                        <button role="menuitem" class="user-logout"><x-admin.icon name="logout" :size="18" /> Déconnexion</button>
-                    </form>
                 </div>
             </div>
         </div>
