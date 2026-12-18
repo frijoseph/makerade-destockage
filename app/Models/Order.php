@@ -13,10 +13,11 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support\Facades\URL;
 
 #[Fillable([
     'number', 'customer_id', 'user_id', 'status', 'payment_status', 'payment_method', 'channel',
-    'subtotal', 'shipping_fee', 'discount', 'coupon_id', 'coupon_code', 'total',
+    'subtotal', 'shipping_fee', 'discount', 'coupon_id', 'coupon_code', 'total', 'amount_paid',
     'shipping_name', 'shipping_phone', 'shipping_city', 'shipping_address', 'notes',
     'placed_at', 'paid_at', 'delivered_at',
 ])]
@@ -39,6 +40,7 @@ class Order extends Model
             'shipping_fee' => 'decimal:2',
             'discount' => 'decimal:2',
             'total' => 'decimal:2',
+            'amount_paid' => 'decimal:2',
             'placed_at' => 'datetime',
             'paid_at' => 'datetime',
             'delivered_at' => 'datetime',
@@ -69,6 +71,44 @@ class Order extends Model
     public function items(): HasMany
     {
         return $this->hasMany(OrderItem::class);
+    }
+
+    /**
+     * Payments declared by the customer and checked by the manager.
+     *
+     * @return HasMany<OrderPayment, $this>
+     */
+    public function payments(): HasMany
+    {
+        return $this->hasMany(OrderPayment::class)->latest('id');
+    }
+
+    /**
+     * What the customer still has to pay (0 once the order is paid, cancelled or refunded).
+     */
+    public function amountDue(): float
+    {
+        if (in_array($this->payment_status, [PaymentStatus::Paid, PaymentStatus::Refunded], true) || $this->status === OrderStatus::Cancelled) {
+            return 0.0;
+        }
+
+        return max(0.0, round((float) $this->total - (float) $this->amount_paid, 2));
+    }
+
+    /**
+     * Mobile-money style order that still has something to pay: the customer can declare a transfer.
+     */
+    public function acceptsPayment(): bool
+    {
+        return $this->payment_method->isOnline() && $this->amountDue() > 0;
+    }
+
+    /**
+     * Temporary signed link to the payment page (the order number alone never opens it).
+     */
+    public function payUrl(int $minutes = 180): string
+    {
+        return URL::temporarySignedRoute('checkout.pay', now()->addMinutes($minutes), ['order' => $this->number]);
     }
 
     /**

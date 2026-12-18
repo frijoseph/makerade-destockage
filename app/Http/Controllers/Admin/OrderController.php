@@ -6,12 +6,15 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\StoreOrderRequest;
 use App\Models\Customer;
 use App\Models\Order;
+use App\Models\OrderPayment;
 use App\Models\Product;
 use App\OrderChannel;
 use App\OrderStatus;
 use App\PaymentMethod;
+use App\PaymentProofStatus;
 use App\PaymentStatus;
 use App\Support\Mail\Notifier;
+use App\Support\OrderPayments;
 use App\Support\OrderPlacement;
 use App\Support\Push;
 use App\Support\SalesReport;
@@ -19,8 +22,10 @@ use Carbon\CarbonInterface;
 use DomainException;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
 use Illuminate\View\View;
+use Symfony\Component\HttpFoundation\BinaryFileResponse;
 
 class OrderController extends Controller
 {
@@ -127,7 +132,7 @@ class OrderController extends Controller
 
     public function show(Order $order): View
     {
-        $order->load(['customer', 'items.product', 'stockMovements']);
+        $order->load(['customer', 'items.product', 'stockMovements', 'payments.reviewer']);
 
         return view('admin.orders.show', compact('order'));
     }
@@ -181,6 +186,37 @@ class OrderController extends Controller
             : '';
 
         return back()->with('status', 'Statut mis à jour : '.$order->status->label().'.'.$refundNote);
+    }
+
+    /**
+     * Confirms (fully or partly) or rejects a payment declared by the customer.
+     */
+    public function reviewPayment(Request $request, OrderPayment $payment): RedirectResponse
+    {
+        $validated = $request->validate([
+            'decision' => ['required', Rule::in(['confirm', 'reject'])],
+            'confirmed_amount' => ['nullable', 'numeric', 'min:0'],
+            'review_note' => ['nullable', 'string', 'max:255'],
+        ]);
+
+        abort_unless($payment->status === PaymentProofStatus::Pending, 422, 'Ce paiement a déjà été traité.');
+
+        $payment = OrderPayments::review($payment, $validated['decision'] === 'confirm', isset($validated['confirmed_amount']) ? (float) $validated['confirmed_amount'] : null, $validated['review_note'] ?? null, $request->user());
+        $order = $payment->order->refresh();
+
+        return back()->with('status', $payment->status === PaymentProofStatus::Confirmed
+            ? 'Paiement confirmé : '.$order->payment_status->label().' ('.number_format((float) $order->amount_paid, 0, ',', ' ').' sur '.number_format((float) $order->total, 0, ',', ' ').').'
+            : 'Paiement refusé.');
+    }
+
+    /**
+     * The screenshot sent by the customer (kept on the private disk, shown to the team only).
+     */
+    public function proof(OrderPayment $payment): BinaryFileResponse
+    {
+        abort_unless($payment->proof_path && Storage::disk('local')->exists($payment->proof_path), 404);
+
+        return response()->file(Storage::disk('local')->path($payment->proof_path));
     }
 
     public function updatePayment(Request $request, Order $order): RedirectResponse

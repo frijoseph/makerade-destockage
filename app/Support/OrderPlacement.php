@@ -291,6 +291,13 @@ class OrderPlacement
     public static function changePaymentStatus(Order $order, PaymentStatus $paymentStatus): Order
     {
         $order->payment_status = $paymentStatus;
+
+        if ($paymentStatus === PaymentStatus::Paid) {
+            $order->amount_paid = $order->total;
+        } elseif ($paymentStatus === PaymentStatus::Unpaid) {
+            $order->amount_paid = 0;
+        }
+
         $order->paid_at = $paymentStatus === PaymentStatus::Paid ? ($order->paid_at ?? now()) : null;
         $order->save();
 

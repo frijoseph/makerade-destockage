@@ -630,6 +630,12 @@ Jeux et surprises : des codes promo, une roue de la chance et des offres peuvent
         $fields['payment_proof_text'] = ['type' => 'textarea', 'label' => 'Texte du bloc de paiement (confirmation)', 'help' => 'Valeurs : {total}, {method}, {merchant_number}.', 'default' => 'Envoyez {total} au numéro marchand {merchant_number}, puis transmettez-nous la capture du paiement sur WhatsApp : nous validerons votre commande.'];
         $fields['payment_proof_button'] = ['type' => 'text', 'label' => 'Bouton d’envoi de la capture', 'default' => 'Envoyer la capture sur WhatsApp'];
         $fields['payment_proof_message'] = ['type' => 'textarea', 'label' => 'Message WhatsApp de la capture', 'help' => 'Valeurs : {number}, {total}, {payment}, {name}, {phone}, {shop_name}.', 'default' => "Bonjour {shop_name}, je viens de payer la commande {number} ({total}) par {payment}.\nNom : {name}\nTéléphone : {phone}\nJe vous envoie la capture du paiement ci-dessous."];
+        $fields['payment_form_enabled'] = ['type' => 'boolean', 'label' => 'Formulaire de preuve de paiement (numéro de transfert + capture)', 'help' => 'Le client déclare son transfert sur la page de paiement ; le gestionnaire le vérifie dans la commande.', 'default' => true];
+        $fields['payment_form_title'] = ['type' => 'text', 'label' => 'Titre du formulaire de preuve', 'default' => 'J’ai payé : envoyer ma preuve'];
+        $fields['payment_form_help'] = ['type' => 'textarea', 'label' => 'Aide du formulaire de preuve', 'default' => 'Après votre transfert, saisissez le numéro de transaction reçu par SMS et, si possible, joignez la capture d’écran.'];
+        $fields['payment_form_done'] = ['type' => 'textarea', 'label' => 'Message après envoi de la preuve', 'default' => 'Merci ! Votre preuve de paiement a été transmise. Nous la vérifions et confirmons votre paiement rapidement.'];
+        $fields['payment_proof_image_required'] = ['type' => 'boolean', 'label' => 'Capture d’écran obligatoire', 'default' => false];
+        $fields['payment_proof_max_per_order'] = ['type' => 'number', 'label' => 'Preuves en attente maximum par commande', 'help' => 'Limite les envois répétés tant que le gestionnaire n’a pas vérifié.', 'default' => 3];
 
         return $fields;
     }

@@ -77,35 +77,52 @@ class ContactController extends Controller
      */
     public function track(Request $request): JsonResponse
     {
-        $request->merge(['phone' => Phone::normalize($request->input('phone'), $request->input('phone_country'))]);
+        if (filled($request->input('phone'))) {
+            $request->merge(['phone' => Phone::normalize($request->input('phone'), $request->input('phone_country'))]);
+        }
 
         $data = $request->validate([
-            'number' => ['required', 'string', 'max:20'],
-            'phone' => ['required', 'string', 'regex:/^\+\d{8,15}$/'],
-        ], ['phone.regex' => 'Numéro de téléphone invalide.']);
+            'number' => ['nullable', 'string', 'max:20', 'required_without:phone'],
+            'phone' => ['nullable', 'string', 'regex:/^\+\d{8,15}$/', 'required_without:number'],
+        ], ['phone.regex' => 'Numéro de téléphone invalide.', 'number.required_without' => 'Saisissez votre numéro de commande ou votre téléphone.', 'phone.required_without' => 'Saisissez votre numéro de commande ou votre téléphone.']);
 
-        $order = Order::query()
-            ->where('number', mb_strtoupper(trim($data['number'])))
-            ->where('shipping_phone', $data['phone'])
-            ->first();
+        // the order number, the phone used for the order, or both: only the matching orders are returned, with no address or article detail
+        $orders = Order::query()
+            ->when(filled($data['number'] ?? null), fn ($query) => $query->where('number', mb_strtoupper(trim($data['number']))))
+            ->when(filled($data['phone'] ?? null), fn ($query) => $query->where('shipping_phone', $data['phone']))
+            ->latest('placed_at')->limit(10)->get();
 
-        if (! $order) {
-            return response()->json(['message' => 'Aucune commande ne correspond à ce numéro et ce téléphone.'], 404);
+        if ($orders->isEmpty()) {
+            return response()->json(['message' => 'Aucune commande ne correspond à votre recherche.'], 404);
         }
 
         $flow = [OrderStatus::Pending, OrderStatus::Confirmed, OrderStatus::Processing, OrderStatus::Shipped, OrderStatus::Delivered];
-        $reached = array_search($order->status, $flow, true);
 
-        return response()->json([
-            'number' => $order->number,
-            'placed_at' => $order->placed_at->translatedFormat('j F Y'),
-            'total' => Money::format($order->total),
-            'status' => $order->status->label(),
-            'cancelled' => $order->status === OrderStatus::Cancelled,
-            'steps' => array_map(fn (OrderStatus $status, int $index): array => [
-                'label' => $status->label(),
-                'state' => $reached === false ? 'todo' : ($index < $reached ? 'done' : ($index === $reached ? 'cur' : 'todo')),
-            ], $flow, array_keys($flow)),
-        ]);
+        $list = $orders->map(function (Order $order) use ($flow): array {
+            $reached = array_search($order->status, $flow, true);
+
+            return [
+                'number' => $order->number,
+                'placed_at' => $order->placed_at->translatedFormat('j F Y'),
+                'total' => Money::format($order->total),
+                'status' => $order->status->label(),
+                'cancelled' => $order->status === OrderStatus::Cancelled,
+                'steps' => array_map(fn (OrderStatus $status, int $index): array => [
+                    'label' => $status->label(),
+                    'state' => $reached === false ? 'todo' : ($index < $reached ? 'done' : ($index === $reached ? 'cur' : 'todo')),
+                ], $flow, array_keys($flow)),
+                'payment' => [
+                    'status' => $order->payment_status->label(),
+                    'tone' => $order->payment_status->tone(),
+                    'method' => $order->payment_method->label(),
+                    'paid' => Money::format($order->amount_paid),
+                    'due' => Money::format($order->amountDue()),
+                    'owes' => $order->amountDue() > 0,
+                    'pay_url' => $order->acceptsPayment() && Setting::get('payment_form_enabled') ? $order->payUrl(60) : null,
+                ],
+            ];
+        })->all();
+
+        return response()->json($list[0] + ['orders' => $list]);
     }
 }

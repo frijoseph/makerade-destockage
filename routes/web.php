@@ -7,6 +7,7 @@ use App\Http\Controllers\Auth;
 use App\Http\Controllers\CheckoutController;
 use App\Http\Controllers\ContactController;
 use App\Http\Controllers\EventController;
+use App\Http\Controllers\PaymentController;
 use App\Http\Controllers\PromoController;
 use App\Http\Controllers\PushController;
 use App\Http\Controllers\PwaController;
@@ -74,6 +75,8 @@ Route::get('/offres/{event:slug}/pack/{offer}', [EventController::class, 'pack']
 Route::post('/assistant/message', [AssistantController::class, 'message'])->middleware('throttle:assistant')->name('assistant.message');
 Route::post('/checkout', [CheckoutController::class, 'store'])->middleware('throttle:10,1')->name('checkout.store');
 Route::get('/commande/{order:number}', [CheckoutController::class, 'show'])->middleware('signed')->name('checkout.show');
+Route::get('/commande/{order:number}/paiement', [PaymentController::class, 'show'])->middleware('signed')->name('checkout.pay');
+Route::post('/commande/{order:number}/paiement', [PaymentController::class, 'store'])->middleware(['signed', 'throttle:10,1'])->name('checkout.pay.store');
 Route::get('/commande/{order:number}/recu', [CheckoutController::class, 'receipt'])->middleware('signed')->name('checkout.receipt');
 
 /*
@@ -128,6 +131,8 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::get('/orders/{order}/print/{document}', [Admin\OrderController::class, 'print'])->whereIn('document', ['delivery', 'receipt', 'ticket'])->name('orders.print');
         Route::patch('/orders/{order}/status', [Admin\OrderController::class, 'updateStatus'])->name('orders.status');
         Route::patch('/orders/{order}/payment', [Admin\OrderController::class, 'updatePayment'])->name('orders.payment');
+        Route::patch('/payments/{payment}', [Admin\OrderController::class, 'reviewPayment'])->name('payments.review');
+        Route::get('/payments/{payment}/proof', [Admin\OrderController::class, 'proof'])->name('payments.proof');
 
         Route::get('/products/export', [Admin\ProductImportController::class, 'export'])->name('products.export');
         Route::get('/products/template', [Admin\ProductImportController::class, 'template'])->name('products.template');

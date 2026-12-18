@@ -401,23 +401,30 @@
     e.preventDefault(); const f = e.target, err = $('[data-form-error]', f), box = $('#trackResult');
     if (err) err.hidden = true;
     box.hidden = true;
-    if (!valid(f)) return;
+    if (!f.elements.number.value.trim() && !(f.elements.phone?.value || '').replace(/\D/g, '')) return showError(err, 'Saisissez votre numéro de commande ou votre téléphone.');
     try {
-      const o = await postJson('track', formData(f));
-      const head = $('.track-head', box);
-      head.textContent = `Commande ${o.number} du ${o.placed_at} · ${o.total} · ${o.status}`;
-      const s = $('#steps', box);
-      const icons = ['<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>', '<path d="m5 12.5 4.5 4.5L19 7.5"/>', '<path d="m12 3 8 4v10l-8 4-8-4V7z"/><path d="m4 7 8 4 8-4M12 11v10"/>', '<path d="M3 6h11v10H3zM14 9h4l3 3v4h-7"/><circle cx="7.5" cy="17.5" r="1.8"/><circle cx="17.5" cy="17.5" r="1.8"/>', '<path d="M12 21s-6.500-5.500-6.500-11a6.500 6.500 0 0 1 13 0c0 5.500-6.500 11-6.500 11z"/><circle cx="12" cy="10" r="2.300"/>'];
-      const steps = o.cancelled ? [{ label: 'Commande annulée', state: 'cur' }] : o.steps;
-      s.style.setProperty('--n', steps.length);
-      s.replaceChildren(...steps.map((st, i) => {
-        const li = document.createElement('li'), b = document.createElement('b');
-        if (st.state !== 'todo') li.className = st.state;
-        li.innerHTML = `<svg class="ic" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${o.cancelled ? '<path d="M6 6l12 12M18 6 6 18"/>' : icons[i]}</svg>`;
-        b.textContent = st.label; li.appendChild(b);
-        return li;
+      const res = await postJson('track', formData(f));
+      const icons = ['<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>', '<path d="m5 12.5 4.5 4.5L19 7.5"/>', '<path d="m12 3 8 4v10l-8 4-8-4V7z"/><path d="m4 7 8 4 8-4M12 11v10"/>', '<path d="M3 6h11v10H3zM14 9h4l3 3v4h-7"/><circle cx="7" cy="18" r="1.5"/><circle cx="17" cy="18" r="1.5"/>', '<path d="m5 12.5 4.5 4.5L19 7.5"/>'];
+      box.replaceChildren(...(res.orders || [res]).map(o => {
+        const card = document.createElement('div'); card.className = 'track-card';
+        const head = document.createElement('p'); head.className = 'track-head';
+        head.textContent = `Commande ${o.number} du ${o.placed_at} · ${o.total} · ${o.status}`;
+        const s = document.createElement('ol'); s.className = 'steps';
+        const steps = o.cancelled ? [{ label: 'Commande annulée', state: 'cur' }] : o.steps;
+        s.style.setProperty('--n', steps.length);
+        s.replaceChildren(...steps.map((st, i) => {
+          const li = document.createElement('li'), b = document.createElement('b');
+          if (st.state !== 'todo') li.className = st.state;
+          li.innerHTML = `<svg class="ic" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${o.cancelled ? '<path d="M6 6l12 12M18 6 6 18"/>' : icons[i % icons.length]}</svg>`;
+          b.textContent = st.label; li.appendChild(b); li.style.animation = `up .5s ${i * .18}s var(--ease) both`;
+          return li;
+        }));
+        const pay = document.createElement('p'); pay.className = 'track-pay';
+        pay.textContent = `Paiement : ${o.payment.status} · ${o.payment.method}${o.payment.owes ? ' · reste ' + o.payment.due : ''}`;
+        card.append(head, s, pay);
+        if (o.payment.pay_url) { const a = document.createElement('a'); a.className = 'btn btn-primary'; a.href = o.payment.pay_url; a.textContent = 'Payer ou envoyer ma preuve'; card.appendChild(a); }
+        return card;
       }));
-      $$('li', s).forEach((li, i) => { li.style.animation = `up .5s ${i * .18}s var(--ease) both`; });
       box.hidden = false;
     } catch (x) { showError(err, x.message); }
   });

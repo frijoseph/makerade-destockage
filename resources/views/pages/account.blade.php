@@ -84,6 +84,8 @@
     </div>
 
     <div data-pane="orders" class="acc-pane">
+        @php $toPay = $orders->filter->acceptsPayment(); @endphp
+        @if ($toPay->isNotEmpty())<p class="acc-topay"><b>{{ $toPay->count() }} commande{{ $toPay->count() > 1 ? 's' : '' }} à régler</b> pour {{ $shop->money($toPay->sum(fn ($order) => $order->amountDue())) }} : cliquez sur « Payer » pour voir le numéro marchand et envoyer votre preuve.</p>@endif
         @forelse ($orders as $order)
             <article class="acc-order reveal">
                 <div class="ao-top">
@@ -93,6 +95,7 @@
                 <div class="ao-bottom">
                     <b>{{ $shop->money($order->total) }}</b>
                     <span class="with-ic"><x-payment-icon :method="$order->payment_method" :size="20" /> {{ $order->payment_status->label() }} · {{ $order->payment_method->label() }}</span>
+                    @if ($order->acceptsPayment())<a href="{{ $order->payUrl(1440) }}" class="btn btn-primary btn-sm">Payer · {{ $shop->money($order->amountDue()) }}</a>@endif
                     <a href="{{ \Illuminate\Support\Facades\URL::temporarySignedRoute('checkout.show', now()->addHour(), ['order' => $order->number]) }}" class="link-all">Voir le détail <x-icon name="arrow-right" :size="15" /></a>
                     <a href="{{ \Illuminate\Support\Facades\URL::temporarySignedRoute('checkout.receipt', now()->addHour(), ['order' => $order->number, 'auto' => 1]) }}" target="_blank" rel="noopener" class="link-all">Reçu <x-icon name="arrow-right" :size="15" /></a>
                 </div>

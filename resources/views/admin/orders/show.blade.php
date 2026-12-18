@@ -114,6 +114,30 @@
                 </label>
                 <button class="btn block">Enregistrer le paiement</button>
             </form>
+            <p class="muted" style="margin:10px 0 0">Encaissé : <b>{{ number_format((float) $order->amount_paid, 0, ',', ' ') }}</b> sur {{ number_format((float) $order->total, 0, ',', ' ') }} FCFA</p>
+        </section>
+
+        <section class="card">
+            <header class="card-head"><h2>Preuves de paiement</h2><x-admin.badge :tone="$order->payments->where('status', \App\PaymentProofStatus::Pending)->isNotEmpty() ? 'amber' : 'slate'">{{ $order->payments->count() }}</x-admin.badge></header>
+            @forelse ($order->payments as $payment)
+                <div class="proof-item" style="border-top:1px solid var(--line,#e5e7eb);padding:12px 0">
+                    <div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap"><b>{{ $payment->method->label() }} · {{ number_format((float) $payment->amount, 0, ',', ' ') }} FCFA</b><x-admin.badge :tone="$payment->status->tone()">{{ $payment->status->label() }}</x-admin.badge></div>
+                    <p class="muted" style="margin:4px 0">Transaction <b>{{ $payment->reference }}</b>@if ($payment->sender_phone) · de {{ $payment->sender_phone }}@endif · envoyé le {{ $payment->created_at->translatedFormat('j M Y à H:i') }}</p>
+                    @if ($payment->proof_path)<p style="margin:4px 0"><a class="link" href="{{ route('admin.payments.proof', $payment) }}" target="_blank" rel="noopener">Voir la capture</a></p>@endif
+                    @if ($payment->status === \App\PaymentProofStatus::Pending)
+                        <form method="POST" action="{{ route('admin.payments.review', $payment) }}" class="form" style="margin-top:8px">
+                            @csrf @method('PATCH')
+                            <label class="field"><span>Montant reçu et confirmé (FCFA)</span><input type="number" name="confirmed_amount" min="0" step="1" value="{{ (int) $payment->amount }}"><small>Moins que le montant déclaré = paiement partiel.</small></label>
+                            <label class="field"><span>Note (facultatif)</span><input type="text" name="review_note" maxlength="255"></label>
+                            <div style="display:flex;gap:8px"><button class="btn btn-primary" name="decision" value="confirm">Confirmer</button><button class="btn" name="decision" value="reject">Refuser</button></div>
+                        </form>
+                    @else
+                        <p class="muted" style="margin:4px 0">@if ($payment->confirmed_amount !== null)Confirmé : {{ number_format((float) $payment->confirmed_amount, 0, ',', ' ') }} FCFA @endif @if ($payment->review_note)· {{ $payment->review_note }}@endif @if ($payment->reviewer)· par {{ $payment->reviewer->name }}@endif</p>
+                    @endif
+                </div>
+            @empty
+                <p class="muted">Aucune preuve envoyée par le client.</p>
+            @endforelse
         </section>
 
         <section class="card">

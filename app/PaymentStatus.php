@@ -5,6 +5,7 @@ namespace App;
 enum PaymentStatus: string
 {
     case Unpaid = 'unpaid';
+    case Partial = 'partial';
     case Paid = 'paid';
     case Refunded = 'refunded';
 
@@ -12,6 +13,7 @@ enum PaymentStatus: string
     {
         return match ($this) {
             self::Unpaid => 'Non payée',
+            self::Partial => 'Partiellement payée',
             self::Paid => 'Payée',
             self::Refunded => 'Remboursée',
         };
@@ -21,6 +23,7 @@ enum PaymentStatus: string
     {
         return match ($this) {
             self::Unpaid => 'amber',
+            self::Partial => 'blue',
             self::Paid => 'green',
             self::Refunded => 'red',
         };
