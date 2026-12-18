@@ -16,6 +16,7 @@ use App\PaymentMethod;
 use App\PaymentStatus;
 use App\StockMovementType;
 use DomainException;
+use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -47,6 +48,28 @@ class OrderPlacement
             throw new DomainException('Le panier est vide.');
         }
 
+        $attempt = 0;
+
+        // two orders placed at the very same moment can pick the same number: the loser starts again with the next one
+        while (true) {
+            try {
+                return static::placeOnce($customer, $lines, $channel, $paymentMethod, $notes, $placedBy, $discount, $couponCode, $account);
+            } catch (UniqueConstraintViolationException $exception) {
+                if (++$attempt >= 5 || ! str_contains($exception->getMessage(), 'number')) {
+                    throw $exception;
+                }
+
+                usleep(random_int(20_000, 120_000));
+            }
+        }
+    }
+
+    /**
+     * @param  array<string, mixed>  $customer
+     * @param  array<int|string, int>  $lines
+     */
+    private static function placeOnce(array $customer, array $lines, OrderChannel $channel, PaymentMethod $paymentMethod, ?string $notes, ?User $placedBy, float $discount, ?string $couponCode, ?User $account): Order
+    {
         return DB::transaction(function () use ($customer, $lines, $channel, $paymentMethod, $notes, $placedBy, $discount, $couponCode, $account): Order {
             $resolved = static::resolveLines($lines);
 
@@ -117,7 +140,14 @@ class OrderPlacement
                     'line_total' => $line['unit_price'] * $quantity,
                 ]);
 
-                Inventory::move($product, StockMovementType::Sale, -$quantity, "Commande {$order->number}", $order, $placedBy, $variant);
+            }
+
+            // stock rows are always locked in the same order (product, then option) so two carts crossing each other cannot deadlock
+            $moves = $resolved;
+            usort($moves, fn (array $a, array $b): int => [$a['product']->id, $a['variant']?->id ?? 0] <=> [$b['product']->id, $b['variant']?->id ?? 0]);
+
+            foreach ($moves as $line) {
+                Inventory::move($line['product'], StockMovementType::Sale, -$line['quantity'], "Commande {$order->number}", $order, $placedBy, $line['variant']);
             }
 
             return $order->load('items', 'customer');
@@ -203,36 +233,48 @@ class OrderPlacement
      */
     public static function changeStatus(Order $order, OrderStatus $status, ?User $user = null): Order
     {
-        if ($order->status === $status) {
-            return $order;
-        }
+        $fresh = DB::transaction(function () use ($order, $status, $user): Order {
+            // the order is read again under a lock: a double click or two admins at once cannot put the stock back twice
+            $locked = Order::query()->lockForUpdate()->findOrFail($order->id);
 
-        return DB::transaction(function () use ($order, $status, $user): Order {
-            $wasHolding = $order->status->holdsStock();
+            if ($locked->status === $status) {
+                return $locked;
+            }
+
+            $wasHolding = $locked->status->holdsStock();
             $willHold = $status->holdsStock();
 
             if ($wasHolding !== $willHold) {
-                foreach ($order->items()->with(['product', 'variant'])->get() as $item) {
+                $items = $locked->items()->with(['product', 'variant'])->get()->sortBy(fn ($item): array => [$item->product_id ?? 0, $item->variant_id ?? 0]);
+
+                foreach ($items as $item) {
                     if (! $item->product) {
                         continue;
                     }
 
                     $willHold
-                        ? Inventory::move($item->product, StockMovementType::Sale, -$item->quantity, "Réactivation {$order->number}", $order, $user, $item->variant)
-                        : Inventory::move($item->product, StockMovementType::Return, $item->quantity, "Annulation {$order->number}", $order, $user, $item->variant);
+                        ? Inventory::move($item->product, StockMovementType::Sale, -$item->quantity, "Réactivation {$locked->number}", $locked, $user, $item->variant)
+                        : Inventory::move($item->product, StockMovementType::Return, $item->quantity, "Annulation {$locked->number}", $locked, $user, $item->variant);
+                }
+
+                // a cancelled order gives its coupon use back (a limited or personal code can be used again), a reactivated one takes it again
+                if ($locked->coupon_id && ($coupon = Coupon::query()->lockForUpdate()->find($locked->coupon_id))) {
+                    $willHold ? $coupon->increment('used_count') : $coupon->update(['used_count' => max(0, $coupon->used_count - 1)]);
                 }
             }
 
-            $order->status = $status;
+            $locked->status = $status;
 
-            if ($status === OrderStatus::Delivered && ! $order->delivered_at) {
-                $order->delivered_at = now();
+            if ($status === OrderStatus::Delivered && ! $locked->delivered_at) {
+                $locked->delivered_at = now();
             }
 
-            $order->save();
+            $locked->save();
 
-            return $order;
+            return $locked;
         });
+
+        return $order->setRawAttributes($fresh->getAttributes(), true);
     }
 
     public static function changePaymentStatus(Order $order, PaymentStatus $paymentStatus): Order

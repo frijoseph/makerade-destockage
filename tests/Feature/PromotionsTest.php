@@ -66,7 +66,7 @@ class PromotionsTest extends TestCase
         Coupon::factory()->create(['code' => 'UNFOIS', 'once_per_customer' => true]);
 
         $this->postJson(route('checkout.store'), $this->order(['coupon_code' => 'UNFOIS']))->assertCreated();
-        $this->postJson(route('checkout.store'), $this->order(['coupon_code' => 'UNFOIS']))->assertUnprocessable();
+        $this->postJson(route('checkout.store'), array_replace($this->order(['coupon_code' => 'UNFOIS']), ['items' => ['savon-test' => 3]]))->assertUnprocessable();
         $this->postJson(route('checkout.store'), $this->order(['coupon_code' => 'UNFOIS'], '0700000099'))->assertCreated();
     }
 

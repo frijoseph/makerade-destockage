@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Http\Requests\CheckoutRequest;
+use App\Models\Customer;
 use App\Models\Order;
 use App\Models\Setting;
 use App\OrderChannel;
@@ -15,6 +16,7 @@ use App\Support\Push;
 use App\Support\WhatsApp;
 use DomainException;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\URL;
 use Illuminate\View\View;
 
@@ -32,6 +34,21 @@ class CheckoutController extends Controller
             return response()->json(['message' => 'Un des produits du panier n’est plus disponible. Actualisez la page.'], 422);
         }
 
+        // the same cart from the same phone sent twice (double tap, slow network) gives one order, not two
+        $fingerprint = sha1(Customer::normalizePhone((string) $request->input('phone'), $request->input('phone_country')).'|'.json_encode(collect($lines)->sortKeys()->all()).'|'.($data['coupon_code'] ?? '').'|'.$data['payment_method'].'|'.mb_strtolower(trim((string) ($data['city'] ?? '').($data['address'] ?? ''))));
+
+        if ($done = Cache::get('checkout-done:'.$fingerprint)) {
+            if ($existing = Order::query()->where('number', $done)->first()) {
+                return $this->created($existing);
+            }
+        }
+
+        $lock = Cache::lock('checkout:'.$fingerprint, 20);
+
+        if (! $lock->get()) {
+            return response()->json(['message' => 'Votre commande est en cours de validation, patientez quelques secondes.'], 409);
+        }
+
         try {
             $order = OrderPlacement::place(
                 $request->only(['name', 'phone', 'email', 'city', 'address']),
@@ -44,13 +61,22 @@ class CheckoutController extends Controller
             );
         } catch (DomainException $exception) {
             return response()->json(['message' => $exception->getMessage()], 422);
+        } finally {
+            $lock->release();
         }
+
+        Cache::put('checkout-done:'.$fingerprint, $order->number, now()->addMinutes(2));
 
         VisitTracker::purchase($request, $order);
 
         Notifier::orderPlaced($order);
         Push::orderPlaced($order);
 
+        return $this->created($order);
+    }
+
+    private function created(Order $order): JsonResponse
+    {
         return response()->json([
             'number' => $order->number,
             'total' => (float) $order->total,

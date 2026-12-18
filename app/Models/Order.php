@@ -95,7 +95,7 @@ class Order extends Model
     public static function nextNumber(): string
     {
         $prefix = static::numberPrefix();
-        $last = static::query()->where('number', 'like', $prefix.'%')->max('number');
+        $last = static::query()->where('number', 'like', $prefix.'%')->orderByRaw('LENGTH(number) desc')->orderByDesc('number')->value('number');
         $sequence = $last ? ((int) substr($last, strlen($prefix))) + 1 : 1;
 
         return $prefix.str_pad((string) $sequence, 5, '0', STR_PAD_LEFT);

@@ -176,7 +176,11 @@ class OrderController extends Controller
             Push::orderStatusChanged($order);
         }
 
-        return back()->with('status', 'Statut mis à jour : '.$order->status->label().'.');
+        $refundNote = $order->status === OrderStatus::Cancelled && $previous !== OrderStatus::Cancelled && $order->payment_status === PaymentStatus::Paid
+            ? ' Cette commande était déjà payée : pensez à rembourser le client, puis passez son paiement sur « Remboursée ».'
+            : '';
+
+        return back()->with('status', 'Statut mis à jour : '.$order->status->label().'.'.$refundNote);
     }
 
     public function updatePayment(Request $request, Order $order): RedirectResponse
