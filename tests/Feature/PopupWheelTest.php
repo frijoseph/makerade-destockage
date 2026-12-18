@@ -5,8 +5,10 @@ namespace Tests\Feature;
 use App\Models\Coupon;
 use App\Models\NewsletterSubscriber;
 use App\Models\Popup;
+use App\Models\Setting;
 use App\Models\User;
 use App\Models\WheelSpin;
+use App\Support\Promotions;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -112,5 +114,56 @@ class PopupWheelTest extends TestCase
 
         $this->delete(route('admin.popups.destroy', $popup))->assertRedirect();
         $this->assertModelMissing($popup);
+    }
+
+    public function test_a_phone_player_wins_a_personal_single_use_code_that_only_works_for_them(): void
+    {
+        $template = Coupon::factory()->create(['code' => 'ROUE10', 'usage_limit' => 5, 'used_count' => 0]);
+        $wheel = Popup::factory()->wheel()->create();
+
+        $code = $this->postJson(route('wheel.spin'), ['popup_id' => $wheel->id, 'phone' => '+2250700000001'])
+            ->assertOk()->assertJsonPath('won', true)->json('code');
+
+        $this->assertStringStartsWith('ROUE-', $code);
+        $personal = Coupon::query()->where('code', $code)->sole();
+        $this->assertSame(['+2250700000001', 1], [$personal->customer_phone, $personal->usage_limit]);
+        $this->assertSame(1, $template->fresh()->used_count);
+
+        $this->expectException(\DomainException::class);
+        $this->expectExceptionMessage('réservé');
+        Promotions::assertUsable($personal, 50000, '+2250700000002');
+    }
+
+    public function test_the_prize_stock_is_capped_by_the_template_usage_limit(): void
+    {
+        Coupon::factory()->create(['code' => 'ROUE10', 'usage_limit' => 1, 'used_count' => 1]);
+        $wheel = Popup::factory()->wheel()->create();
+
+        $this->postJson(route('wheel.spin'), ['popup_id' => $wheel->id, 'phone' => '+2250700000003'])
+            ->assertOk()->assertJsonPath('won', false);
+    }
+
+    public function test_one_connection_cannot_spin_more_than_the_daily_limit_with_different_numbers(): void
+    {
+        Setting::putMany(['wheel_max_per_ip_day' => 2]);
+        Coupon::factory()->create(['code' => 'ROUE10']);
+        $wheel = Popup::factory()->wheel()->create();
+
+        foreach (['+2250700000011', '+2250700000012'] as $phone) {
+            $this->postJson(route('wheel.spin'), ['popup_id' => $wheel->id, 'phone' => $phone])->assertOk();
+        }
+
+        $this->postJson(route('wheel.spin'), ['popup_id' => $wheel->id, 'phone' => '+2250700000013'])->assertStatus(429);
+        $this->assertSame(2, WheelSpin::query()->count());
+    }
+
+    public function test_a_device_that_already_played_is_refused_by_its_cookie(): void
+    {
+        Coupon::factory()->create(['code' => 'ROUE10']);
+        $wheel = Popup::factory()->wheel()->create();
+
+        $this->withCookie('mk_spun_'.$wheel->id, '1')
+            ->post(route('wheel.spin'), ['popup_id' => $wheel->id, 'phone' => '+2250700000021'], ['Accept' => 'application/json'])
+            ->assertStatus(429);
     }
 }

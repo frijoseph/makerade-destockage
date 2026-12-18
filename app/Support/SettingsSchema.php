@@ -403,6 +403,16 @@ class SettingsSchema
                     'password_min_length' => ['type' => 'number', 'label' => 'Longueur minimale des mots de passe', 'help' => 'S’applique à tous les comptes (clients et équipe) à l’inscription, au changement et à la réinitialisation. Les mots de passe courts sont faciles à deviner : 8 ou plus est conseillé en production.', 'default' => 4, 'rules' => ['required', 'integer', 'min:1', 'max:64']],
                 ],
             ],
+            'analytics' => [
+                'label' => 'Statistiques visiteurs',
+                'icon' => 'pie',
+                'fields' => [
+                    'analytics_enabled' => ['type' => 'boolean', 'label' => 'Suivre les visites de la boutique', 'help' => 'Compte les visites, pages vues, recherches, ajouts au panier et commandes, de façon anonyme (aucune adresse IP, aucun nom ni numéro n’est enregistré). Le rapport est dans Ventes > Visiteurs.', 'default' => true],
+                    'analytics_respect_dnt' => ['type' => 'boolean', 'label' => 'Respecter « Ne pas me suivre » du navigateur', 'help' => 'Les visiteurs qui l’activent ne sont pas comptés.', 'default' => true],
+                    'analytics_session_minutes' => ['type' => 'number', 'label' => 'Une nouvelle visite commence après (minutes d’inactivité)', 'default' => 30, 'rules' => ['required', 'integer', 'min:5', 'max:240']],
+                    'analytics_retention_days' => ['type' => 'number', 'label' => 'Conservation des visites (jours)', 'help' => '0 = illimitée. Les visites plus anciennes sont supprimées chaque nuit.', 'default' => 365, 'rules' => ['required', 'integer', 'min:0', 'max:3650']],
+                ],
+            ],
             'seo' => [
                 'label' => 'Référencement (SEO)',
                 'icon' => 'search',
@@ -535,6 +545,8 @@ Jeux et surprises : des codes promo, une roue de la chance et des offres peuvent
                 'label' => 'Promotions et animations',
                 'icon' => 'trend-up',
                 'fields' => [
+                    'wheel_max_per_ip_day' => ['type' => 'number', 'label' => 'Roue : tours maximum par appareil réseau et par jour', 'help' => 'Limite les tours depuis une même connexion (adresse IP), même avec des numéros différents. 0 = pas de limite.', 'default' => 3, 'rules' => ['required', 'integer', 'min:0', 'max:1000']],
+                    'wheel_code_days' => ['type' => 'number', 'label' => 'Roue : durée de validité du code gagné (jours)', 'help' => 'Le gagnant reçoit un code personnel, à usage unique, lié à son numéro. Le code de la roue sert de modèle : sa limite d’utilisation plafonne le nombre de gains.', 'default' => 14, 'rules' => ['required', 'integer', 'min:1', 'max:365']],
                     'announcement_enabled' => ['type' => 'boolean', 'label' => 'Afficher la barre d’annonces (haut du site)', 'default' => true],
                     'announcement_items' => ['type' => 'list', 'label' => 'Messages de la barre d’annonces', 'help' => 'Les messages défilent à tour de rôle. Valeurs automatiques possibles : {free_shipping_threshold}, {return_days}…', 'default' => [
                         ['icon' => 'truck', 'text' => 'Livraison offerte dès {free_shipping_threshold} d’achat', 'url' => '/shop'],

@@ -8,7 +8,9 @@ use App\Models\Customer;
 use App\Models\NewsletterSubscriber;
 use App\Models\Order;
 use App\Models\Popup;
+use App\Models\Setting;
 use App\OrderStatus;
+use App\Support\Analytics\VisitTracker;
 use App\Support\Mail\Notifier;
 use App\Support\Money;
 use App\Support\Phone;
@@ -44,6 +46,8 @@ class ContactController extends Controller
     public function subscribe(Request $request): JsonResponse
     {
         if ($request->filled('website')) {
+            VisitTracker::event($request, 'newsletter');
+
             return response()->json(['message' => 'Merci pour votre inscription !', 'code' => null], 201);
         }
 
@@ -58,8 +62,12 @@ class ContactController extends Controller
         NewsletterSubscriber::subscribe($data['phone'] ?? null, $data['email'] ?? null);
 
         $popup = isset($data['popup_id']) ? Popup::query()->live()->where('kind', 'newsletter')->find($data['popup_id']) : null;
-        $code = $popup?->coupon_code ? Coupon::query()->usable()->where('code', Coupon::normalize($popup->coupon_code))->value('code') : null;
+        $gift = $popup?->coupon_code ? Coupon::query()->usable()->where('code', Coupon::normalize($popup->coupon_code))->first() : null;
+        // with a phone number the gift is a personal code reserved to that number; with an e-mail only, the shared code
+        $code = $gift ? ($data['phone'] ?? null ? Coupon::issuePersonal($gift, $data['phone'], (int) Setting::get('wheel_code_days'), 'MERCI')?->code : $gift->code) : null;
         $popup?->increment('clicks');
+
+        VisitTracker::event($request, 'newsletter');
 
         return response()->json(['message' => 'Merci pour votre inscription !', 'code' => $code], 201);
     }

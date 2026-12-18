@@ -50,6 +50,7 @@ window.MK_SHOP = {!! json_encode($shop->forScripts() + [
         'contact' => route('contact.store'),
         'newsletter' => route('newsletter.store'),
         'track' => route('track.lookup'),
+        'event' => $shop->analytics_enabled ? route('track.event') : null,
         'coupon' => route('promo.coupon'),
         'spin' => route('wheel.spin'),
         'popupEvent' => url('/popups'),
@@ -75,6 +76,7 @@ window.mkMoney = function (n) {
 <script src="{{ asset('js/selects.js') }}?v={{ filemtime(public_path('js/selects.js')) }}" defer></script>
 <script src="{{ asset('js/app.js') }}?v={{ filemtime(public_path('js/app.js')) }}" defer></script>
 <script src="{{ asset('js/fx.js') }}?v={{ filemtime(public_path('js/fx.js')) }}" defer></script>
+<script src="{{ asset('js/track.js') }}?v={{ filemtime(public_path('js/track.js')) }}" defer></script>
 <script src="{{ asset('js/live.js') }}?v={{ filemtime(public_path('js/live.js')) }}" defer></script>
 <script src="{{ asset('js/promo.js') }}?v={{ filemtime(public_path('js/promo.js')) }}" defer></script>
 <script src="{{ asset('js/motion.js') }}?v={{ filemtime(public_path('js/motion.js')) }}" defer></script>

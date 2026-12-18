@@ -5,13 +5,14 @@ use App\Http\Controllers\Admin;
 use App\Http\Controllers\AssistantController;
 use App\Http\Controllers\Auth;
 use App\Http\Controllers\CheckoutController;
-use App\Http\Controllers\EventController;
 use App\Http\Controllers\ContactController;
+use App\Http\Controllers\EventController;
 use App\Http\Controllers\PromoController;
 use App\Http\Controllers\PushController;
 use App\Http\Controllers\PwaController;
 use App\Http\Controllers\SeoController;
 use App\Http\Controllers\ShopController;
+use App\Http\Controllers\TrackController;
 use Illuminate\Routing\RedirectController;
 use Illuminate\Support\Facades\Route;
 
@@ -52,6 +53,7 @@ Route::prefix('account')->group(function () {
     });
 });
 
+Route::post('/t', TrackController::class)->middleware('throttle:120,1')->name('track.event');
 Route::post('/promo/coupon', [PromoController::class, 'coupon'])->middleware('throttle:40,1')->name('promo.coupon');
 Route::post('/popups/{popup}/event', [PromoController::class, 'event'])->middleware('throttle:60,1')->name('popups.event');
 Route::post('/wheel/spin', [PromoController::class, 'spin'])->middleware('throttle:10,1')->name('wheel.spin');
@@ -107,6 +109,7 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::put('/profile', [Admin\ProfileController::class, 'update'])->name('profile.update');
         Route::put('/profile/password', [Admin\ProfileController::class, 'password'])->middleware('throttle:6,1')->name('profile.password');
 
+        Route::get('/visitors', Admin\VisitorController::class)->name('visitors.index');
         Route::get('/reports', [Admin\ReportController::class, 'index'])->name('reports.index');
         Route::get('/reports/pdf', [Admin\ReportController::class, 'pdf'])->name('reports.pdf');
         Route::post('/reports/mail', [Admin\ReportController::class, 'mail'])->middleware('throttle:6,1')->name('reports.mail');

@@ -86,7 +86,9 @@ class CustomerAuthController extends Controller
         $redirect = redirect()->route('account')->with('status', 'Bienvenue, '.explode(' ', $user->name)[0].' ! Votre compte est créé.');
         $welcome = Coupon::query()->usable()->where('code', Coupon::normalize((string) Setting::get('welcome_coupon_code')))->first();
 
-        return $welcome ? $redirect->with('welcome_code', ['code' => $welcome->code, 'benefit' => $welcome->benefit()]) : $redirect;
+        $personal = $welcome ? ($user->phone ? Coupon::issuePersonal($welcome, $user->phone, (int) Setting::get('wheel_code_days'), 'BIENVENUE') : $welcome) : null;
+
+        return $personal ? $redirect->with('welcome_code', ['code' => $personal->code, 'benefit' => $personal->benefit()]) : $redirect;
     }
 
     public function logout(Request $request): RedirectResponse

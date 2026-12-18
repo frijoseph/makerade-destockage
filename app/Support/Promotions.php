@@ -79,6 +79,10 @@ class Promotions
             throw new DomainException('Ce code est valable dès '.Money::format($coupon->min_subtotal).' d’achat.');
         }
 
+        if ($coupon->customer_phone && $phone && $coupon->customer_phone !== Customer::normalizePhone($phone)) {
+            throw new DomainException('Ce code est réservé à la personne qui l’a gagné.');
+        }
+
         if ($coupon->once_per_customer && $phone) {
             $alreadyUsed = Order::query()
                 ->where('coupon_id', $coupon->id)

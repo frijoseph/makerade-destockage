@@ -1,4 +1,4 @@
-@props(['series' => [], 'cumulative' => true])
+@props(['series' => [], 'cumulative' => true, 'unit' => null])
 @php
     use App\Support\Money;
 
@@ -40,7 +40,7 @@
         @for ($t = 0; $t <= $ticks; $t++)
             @php $y = $top + $plotHeight - $t / $ticks * $plotHeight; @endphp
             <line x1="{{ $left }}" x2="{{ $width - $right }}" y1="{{ $y }}" y2="{{ $y }}" class="grid"/>
-            <text x="{{ $left - 10 }}" y="{{ $y + 4 }}" text-anchor="end" class="axis">{{ Money::compact($ceiling * $t / $ticks) }}</text>
+            <text x="{{ $left - 10 }}" y="{{ $y + 4 }}" text-anchor="end" class="axis">{{ ($unit ? number_format($ceiling * $t / $ticks, 0, ',', ' ') : Money::compact($ceiling * $t / $ticks)) }}</text>
         @endfor
         @foreach ($labels as $i => $label)
             @if ($i % $labelEvery === 0 || $i === $count - 1)
@@ -53,13 +53,13 @@
             @foreach ($coordinates as $i => [$x, $y])
                 <circle cx="{{ $x }}" cy="{{ $y }}" r="{{ $i === $count - 1 ? 5 : 3 }}" class="pt {{ $i === $count - 1 ? 'is-last' : '' }}"
                         data-label="{{ \Illuminate\Support\Carbon::parse($labels[$i])->translatedFormat('j M') }}"
-                        data-value="{{ Money::format($values[$i]) }}"/>
+                        data-value="{{ ($unit ? number_format($values[$i], 0, ',', ' ').' '.$unit : Money::format($values[$i])) }}"/>
             @endforeach
         @endif
     </svg>
     @if ($count)
         <div class="chart-tip" data-tip style="left: {{ end($coordinates)[0] / $width * 100 }}%; top: {{ end($coordinates)[1] / $height * 100 }}%">
-            <b>{{ Money::format(end($values)) }}</b><small>{{ \Illuminate\Support\Carbon::parse(end($labels))->translatedFormat('j M') }}</small>
+            <b>{{ ($unit ? number_format(end($values), 0, ',', ' ').' '.$unit : Money::format(end($values))) }}</b><small>{{ \Illuminate\Support\Carbon::parse(end($labels))->translatedFormat('j M') }}</small>
         </div>
     @endif
 </div>

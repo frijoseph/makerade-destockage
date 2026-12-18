@@ -3,6 +3,7 @@
 use App\Http\Middleware\EnsureUserCanAccessAdmin;
 use App\Http\Middleware\LogoutDeactivatedUser;
 use App\Http\Middleware\SecurityHeaders;
+use App\Http\Middleware\TrackVisit;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
@@ -19,7 +20,7 @@ return Application::configure(basePath: dirname(__DIR__))
             'admin' => EnsureUserCanAccessAdmin::class,
         ]);
 
-        $middleware->web(append: [SecurityHeaders::class, LogoutDeactivatedUser::class]);
+        $middleware->web(append: [SecurityHeaders::class, LogoutDeactivatedUser::class, TrackVisit::class]);
 
         $middleware->redirectGuestsTo(fn (Request $request) => $request->is('admin*') ? route('admin.login') : route('account'));
         $middleware->redirectUsersTo(fn () => route('account'));

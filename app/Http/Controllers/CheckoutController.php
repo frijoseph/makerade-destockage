@@ -7,6 +7,7 @@ use App\Models\Order;
 use App\Models\Setting;
 use App\OrderChannel;
 use App\PaymentMethod;
+use App\Support\Analytics\VisitTracker;
 use App\Support\CartResolver;
 use App\Support\Mail\Notifier;
 use App\Support\OrderPlacement;
@@ -44,6 +45,8 @@ class CheckoutController extends Controller
         } catch (DomainException $exception) {
             return response()->json(['message' => $exception->getMessage()], 422);
         }
+
+        VisitTracker::purchase($request, $order);
 
         Notifier::orderPlaced($order);
         Push::orderPlaced($order);

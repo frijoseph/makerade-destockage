@@ -43,9 +43,10 @@ class CustomerAccountTest extends TestCase
 
         $this->post(route('account.register'), $this->registration())
             ->assertRedirect(route('account'))
-            ->assertSessionHas('welcome_code.code', 'BIENVENUE10');
+            ->assertSessionHas('welcome_code.code');
 
         $user = User::query()->where('email', 'aya@example.com')->firstOrFail();
+        $this->assertSame($user->phone, Coupon::query()->where('code', session('welcome_code.code'))->value('customer_phone'), 'the welcome code is personal');
         $this->assertAuthenticatedAs($user);
         $this->assertSame(UserRole::Customer, $user->role);
         $this->assertSame(1, Customer::query()->where('user_id', $user->id)->count(), 'a brand-new phone number is linked right away');

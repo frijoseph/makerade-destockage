@@ -5,15 +5,21 @@ namespace App\Http\Controllers;
 use App\Models\Coupon;
 use App\Models\NewsletterSubscriber;
 use App\Models\Popup;
+use App\Models\Setting;
 use App\Models\WheelSpin;
+use App\Support\Analytics\VisitTracker;
 use App\Support\CartResolver;
 use App\Support\Money;
 use App\Support\OrderPlacement;
 use App\Support\Phone;
 use App\Support\Promotions;
 use DomainException;
+use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\Cookie;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
 
 /**
@@ -104,32 +110,54 @@ class PromoController extends Controller
         $phone = $data['phone'] ?? null;
         $email = isset($data['email']) ? mb_strtolower($data['email']) : null;
 
-        $alreadyPlayed = WheelSpin::query()->where('popup_id', $popup->id)
-            ->where(fn ($query) => $query
-                ->when($phone, fn ($query) => $query->orWhere('phone', $phone))
-                ->when($email, fn ($query) => $query->orWhere('email', $email)))
-            ->exists();
+        $already = response()->json(['message' => 'Vous avez déjà tenté votre chance avec ce numéro. Un seul tour par personne !'], 422);
 
-        if ($alreadyPlayed) {
-            return response()->json(['message' => 'Vous avez déjà tenté votre chance avec ce numéro. Un seul tour par personne !'], 422);
+        $maxPerIp = (int) Setting::get('wheel_max_per_ip_day');
+
+        if ($request->cookie('mk_spun_'.$popup->id) || ($maxPerIp > 0 && WheelSpin::query()->where('ip', $request->ip())->where('created_at', '>=', now()->subDay())->count() >= $maxPerIp)) {
+            return response()->json(['message' => 'Vous avez déjà joué depuis cet appareil ou cette connexion. Revenez demain, ou profitez de nos autres offres !'], 429);
         }
 
-        $index = $this->drawSegment($segments->all());
-        $segment = $segments[$index];
-        $code = Coupon::normalize($segment['coupon_code'] ?? '');
+        // two requests at the same time for the same person must not both play
+        $lock = Cache::lock('wheel-spin:'.$popup->id.':'.sha1((string) ($phone ?: $email)), 15);
 
-        if ($code !== '' && ! Coupon::query()->usable()->where('code', $code)->exists()) {
-            $code = '';
+        if (! $lock->get()) {
+            return $already;
         }
 
-        WheelSpin::query()->create([
-            'popup_id' => $popup->id,
-            'phone' => $phone,
-            'email' => $email,
-            'prize' => (string) ($segment['label'] ?? ''),
-            'coupon_code' => $code ?: null,
-            'ip' => $request->ip(),
-        ]);
+        try {
+            $alreadyPlayed = WheelSpin::query()->where('popup_id', $popup->id)
+                ->where(fn ($query) => $query
+                    ->when($phone, fn ($query) => $query->orWhere('phone', $phone))
+                    ->when($email, fn ($query) => $query->orWhere('email', $email)))
+                ->exists();
+
+            if ($alreadyPlayed) {
+                return $already;
+            }
+
+            $index = $this->drawSegment($segments->all());
+            $segment = $segments[$index];
+            $code = $this->personalPrize($segment, $phone ?: '');
+
+            try {
+                WheelSpin::query()->create([
+                    'popup_id' => $popup->id,
+                    'phone' => $phone,
+                    'email' => $email,
+                    'prize' => (string) ($segment['label'] ?? ''),
+                    'coupon_code' => $code ?: null,
+                    'ip' => $request->ip(),
+                ]);
+            } catch (UniqueConstraintViolationException) {
+                return $already;
+            }
+        } finally {
+            $lock->release();
+        }
+
+        Cookie::queue(Cookie::make('mk_spun_'.$popup->id, '1', 60 * 24 * 365, '/', null, $request->isSecure(), true, false, 'lax'));
+        VisitTracker::event($request, 'wheel_spin', (string) ($segment['label'] ?? ''));
         NewsletterSubscriber::subscribe($phone, $email);
         $popup->increment('clicks');
 
@@ -139,6 +167,37 @@ class PromoController extends Controller
             'code' => $code ?: null,
             'won' => $code !== '',
         ]);
+    }
+
+    /**
+     * The code won on a segment: a personal, single-use copy of the prize coupon reserved to the winner's phone number
+     * (a coupon without a phone number is given as is). Empty when the segment gives nothing or the prize stock is gone.
+     *
+     * @param  array<string, mixed>  $segment
+     */
+    private function personalPrize(array $segment, string $phone): string
+    {
+        $code = Coupon::normalize($segment['coupon_code'] ?? '');
+
+        if ($code === '') {
+            return '';
+        }
+
+        return DB::transaction(function () use ($code, $phone): string {
+            $template = Coupon::query()->usable()->where('code', $code)->lockForUpdate()->first();
+
+            if (! $template) {
+                return '';
+            }
+
+            if ($phone === '') {
+                return $template->code;
+            }
+
+            $template->increment('used_count');
+
+            return Coupon::issuePersonal($template, $phone, (int) Setting::get('wheel_code_days'))?->code ?? '';
+        });
     }
 
     /**
