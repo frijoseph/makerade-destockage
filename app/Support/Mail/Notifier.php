@@ -5,6 +5,7 @@ namespace App\Support\Mail;
 use App\Mail\ShopMail;
 use App\Models\ContactMessage;
 use App\Models\Order;
+use App\Models\OrderPayment;
 use App\Models\Setting;
 use App\Support\ShopSettings;
 use Illuminate\Support\Facades\Mail;
@@ -78,6 +79,33 @@ class Notifier
             paragraphs: [self::fill((string) Setting::get('mail_customer_status_intro'), $order, $shop)],
             actionLabel: 'Suivre ma commande',
             actionUrl: route('track'),
+        ));
+    }
+
+    /**
+     * Tells the manager that a customer sent a payment proof to check.
+     */
+    public static function paymentProofReceived(Order $order, OrderPayment $payment): void
+    {
+        if (! Setting::get('mail_enabled') || ! Setting::get('mail_admin_payment_proof') || ! ($to = self::adminAddress())) {
+            return;
+        }
+
+        $shop = app(ShopSettings::class);
+
+        self::send($to, new ShopMail(
+            mailSubject: 'Preuve de paiement — commande '.$order->number,
+            paragraphs: ['Un client vient d’envoyer une preuve de paiement à vérifier.'],
+            details: array_values(array_filter([
+                ['label' => 'Commande', 'value' => $order->number.' · total '.$shop->money($order->total)],
+                ['label' => 'Moyen', 'value' => $payment->method->label()],
+                ['label' => 'Montant déclaré', 'value' => $shop->money($payment->amount)],
+                ['label' => 'Numéro de transaction', 'value' => $payment->reference],
+                $payment->sender_phone ? ['label' => 'Payé depuis', 'value' => $payment->sender_phone] : null,
+                ['label' => 'Capture', 'value' => $payment->proof_path ? 'Jointe (visible dans la commande)' : 'Aucune'],
+            ])),
+            actionLabel: 'Vérifier le paiement',
+            actionUrl: route('admin.orders.show', $order),
         ));
     }
 

@@ -3,6 +3,7 @@
 namespace App\Support;
 
 use App\Models\Order;
+use App\Models\OrderPayment;
 use App\Models\PushSubscription;
 use App\Models\Setting;
 use Illuminate\Support\Facades\File;
@@ -92,6 +93,26 @@ class Push
                 ),
             );
         }
+    }
+
+    /**
+     * Alerts the team that a payment proof is waiting for a check.
+     */
+    public static function paymentProofReceived(Order $order, OrderPayment $payment): void
+    {
+        if (! self::enabled() || ! Setting::get('push_admin_payment_proof')) {
+            return;
+        }
+
+        self::send(
+            PushSubscription::query()->where('audience', PushSubscription::AUDIENCE_ADMIN)->get(),
+            self::message(
+                'Preuve de paiement '.$order->number,
+                app(ShopSettings::class)->money($payment->amount).' · '.$payment->method->label().' · réf. '.$payment->reference,
+                route('admin.orders.show', $order),
+                'proof-admin-'.$payment->id,
+            ),
+        );
     }
 
     public static function orderConfirmedToCustomer(Order $order): void

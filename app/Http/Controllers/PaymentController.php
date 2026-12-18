@@ -4,7 +4,9 @@ namespace App\Http\Controllers;
 
 use App\Models\Order;
 use App\Models\Setting;
+use App\Support\Mail\Notifier;
 use App\Support\OrderPayments;
+use App\Support\Push;
 use DomainException;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -40,10 +42,13 @@ class PaymentController extends Controller
         ]);
 
         try {
-            OrderPayments::declare($order, $data, $request->file('proof'));
+            $payment = OrderPayments::declare($order, $data, $request->file('proof'));
         } catch (DomainException $exception) {
             return back()->withErrors(['reference' => $exception->getMessage()])->withInput();
         }
+
+        Notifier::paymentProofReceived($order, $payment);
+        Push::paymentProofReceived($order, $payment);
 
         return back()->with('status', (string) Setting::get('payment_form_done'));
     }

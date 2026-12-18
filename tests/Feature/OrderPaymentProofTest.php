@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Mail\ShopMail;
 use App\Models\Order;
 use App\Models\OrderPayment;
 use App\Models\Product;
@@ -14,6 +15,7 @@ use App\PaymentStatus;
 use App\Support\OrderPlacement;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\URL;
 use Tests\TestCase;
@@ -145,5 +147,21 @@ class OrderPaymentProofTest extends TestCase
         OrderPlacement::changeStatus($order, OrderStatus::Cancelled);
         $this->assertSame(0.0, $order->fresh()->amountDue());
         $this->actingAs($customer)->get(route('account'))->assertDontSee('commande à régler', false);
+    }
+
+    public function test_the_manager_is_alerted_by_mail_when_a_proof_arrives_unless_the_alert_is_off(): void
+    {
+        Mail::fake();
+        Setting::putMany(['mail_enabled' => true, 'contact_email' => 'gestion@boutique.test']);
+        $order = $this->wavOrder();
+        $url = URL::signedRoute('checkout.pay.store', ['order' => $order->number]);
+
+        $this->post($url, ['reference' => 'AAA111', 'amount' => 100])->assertSessionHasNoErrors();
+        Mail::assertSent(ShopMail::class, fn (ShopMail $mail): bool => $mail->hasTo('gestion@boutique.test') && str_contains($mail->envelope()->subject, $order->number));
+
+        Mail::fake();
+        Setting::putMany(['mail_admin_payment_proof' => false]);
+        $this->post($url, ['reference' => 'BBB222', 'amount' => 100])->assertSessionHasNoErrors();
+        Mail::assertNothingSent();
     }
 }
