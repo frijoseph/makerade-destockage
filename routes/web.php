@@ -88,8 +88,10 @@ Route::prefix('admin')->name('admin.')->group(function () {
     Route::get('/login', [Admin\AuthController::class, 'create'])->name('login');
     Route::post('/login', [Admin\AuthController::class, 'store'])->middleware('throttle:6,1')->name('login.store');
 
-    Route::middleware(['auth', 'admin'])->group(function () {
+    Route::middleware(['auth', 'admin', 'password.fresh'])->group(function () {
         Route::post('/logout', [Admin\AuthController::class, 'destroy'])->name('logout');
+        Route::get('/mot-de-passe', [Admin\ProfileController::class, 'forceForm'])->name('password.force');
+        Route::put('/mot-de-passe', [Admin\ProfileController::class, 'forceUpdate'])->middleware('throttle:6,1')->name('password.change');
 
         Route::get('/', Admin\DashboardController::class)->name('dashboard');
         Route::get('/search', Admin\SearchController::class)->name('search');

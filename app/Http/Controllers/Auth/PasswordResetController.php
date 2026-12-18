@@ -59,10 +59,12 @@ class PasswordResetController extends Controller
             'password.confirmed' => 'Les deux mots de passe ne correspondent pas.',
         ], ['password' => 'mot de passe']);
 
+        $staff = false;
         $status = Password::reset(
             $request->only('email', 'password', 'password_confirmation', 'token'),
-            function (User $user, string $password): void {
-                $user->forceFill(['password' => $password, 'remember_token' => Str::random(60)])->save();
+            function (User $user, string $password) use (&$staff): void {
+                $user->forceFill(['password' => $password, 'remember_token' => Str::random(60), 'must_change_password' => false])->save();
+                $staff = $user->canAccessAdmin();
                 event(new PasswordReset($user));
             },
         );
@@ -71,6 +73,6 @@ class PasswordResetController extends Controller
             return back()->withInput($request->only('email'))->withErrors(['email' => 'Ce lien est invalide ou a expiré. Demandez-en un nouveau.']);
         }
 
-        return redirect()->route('account')->with('status', 'Mot de passe modifié. Vous pouvez vous connecter.');
+        return redirect()->route($staff ? 'admin.login' : 'account')->with('status', 'Mot de passe enregistré. Vous pouvez vous connecter.');
     }
 }

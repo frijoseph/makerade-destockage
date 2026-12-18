@@ -52,6 +52,7 @@ class AppServiceProvider extends ServiceProvider
         Blade::directive('nonce', fn (): string => "<?php echo app()->bound('csp.nonce') ? 'nonce=\"'.e(app('csp.nonce')).'\"' : ''; ?>");
 
         MailSettings::apply();
+        config(['auth.passwords.'.config('auth.defaults.passwords').'.expire' => max(10, (int) Setting::get('password_link_minutes'))]);
 
         foreach ([Product::class, Category::class, Brand::class, ProductVariant::class, ProductImage::class] as $model) {
             $model::saved(fn () => Catalog::flush());

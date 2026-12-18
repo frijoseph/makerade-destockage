@@ -6,11 +6,14 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\UserRequest;
 use App\Models\Customer;
 use App\Models\User;
+use App\Support\Mail\AccountMailer;
 use App\UserRole;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
+use Throwable;
 
 /**
  * Accounts of the shop (administrators, managers and customers), reserved to administrators.
@@ -47,19 +50,32 @@ class UserController extends Controller
             'name' => $data['name'],
             'email' => $data['email'] ?? null,
             'phone' => $data['phone'] ?? null,
-            'password' => $data['password'],
+            'password' => $data['password'] ?? Str::random(40),
             'role' => $data['role'],
             'is_active' => (bool) ($data['is_active'] ?? false),
         ]);
 
         $this->syncProfile($user, $data);
 
-        return response()->json(['message' => "Utilisateur « {$user->name} » créé."], 201);
+        $mailNote = $this->sendAccess($user, $data['send_access'] ?? null);
+
+        return response()->json(['message' => "Utilisateur « {$user->name} » créé.".$mailNote], 201);
     }
 
     public function update(UserRequest $request, User $user): JsonResponse
     {
         $data = $request->validated();
+
+        if ($user->is_super_admin) {
+            if (! $user->is($request->user())) {
+                throw ValidationException::withMessages(['name' => 'Le compte super administrateur ne peut être modifié que par son titulaire.']);
+            }
+
+            // the owner account always stays an active administrator
+            $data['role'] = UserRole::Admin->value;
+            $data['is_active'] = true;
+        }
+
         $active = (bool) ($data['is_active'] ?? false);
         $staysAdmin = $data['role'] === UserRole::Admin->value && $active;
 
@@ -86,11 +102,17 @@ class UserController extends Controller
         $user->save();
         $this->syncProfile($user, $data);
 
-        return response()->json(['message' => "Utilisateur « {$user->name} » mis à jour."]);
+        $mailNote = $this->sendAccess($user, $data['send_access'] ?? null);
+
+        return response()->json(['message' => "Utilisateur « {$user->name} » mis à jour.".$mailNote]);
     }
 
     public function destroy(Request $request, User $user): JsonResponse
     {
+        if ($user->is_super_admin) {
+            return response()->json(['message' => 'Le compte super administrateur ne peut pas être supprimé.'], 422);
+        }
+
         if ($user->is($request->user())) {
             return response()->json(['message' => 'Vous ne pouvez pas supprimer votre propre compte.'], 422);
         }
@@ -106,6 +128,27 @@ class UserController extends Controller
         $user->delete();
 
         return response()->json(['message' => "Utilisateur « {$user->name} » supprimé."]);
+    }
+
+    /**
+     * Sends the credentials (provisional password, to be changed at the first login) or the link to create the password.
+     * The account is already saved: a refused mail is reported, not rolled back.
+     */
+    private function sendAccess(User $user, ?string $mode): string
+    {
+        if ($mode === null || $mode === '') {
+            return '';
+        }
+
+        try {
+            $mode === 'password' ? AccountMailer::sendCredentials($user, AccountMailer::temporaryPassword()) : AccountMailer::sendPasswordLink($user);
+        } catch (Throwable $exception) {
+            report($exception);
+
+            return ' ⚠ L’e-mail n’a pas pu partir : '.Str::limit($exception->getMessage(), 160).' Vérifiez les réglages E-mails (SMTP).';
+        }
+
+        return ' E-mail envoyé à '.$user->email.'.';
     }
 
     private function otherActiveAdmins(User $user): int

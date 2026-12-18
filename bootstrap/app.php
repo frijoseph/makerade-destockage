@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Middleware\EnsureUserCanAccessAdmin;
+use App\Http\Middleware\ForcePasswordChange;
 use App\Http\Middleware\LogoutDeactivatedUser;
 use App\Http\Middleware\SecurityHeaders;
 use App\Http\Middleware\TrackVisit;
@@ -23,6 +24,7 @@ return Application::configure(basePath: dirname(__DIR__))
 
         $middleware->alias([
             'admin' => EnsureUserCanAccessAdmin::class,
+            'password.fresh' => ForcePasswordChange::class,
         ]);
 
         $middleware->web(append: [SecurityHeaders::class, LogoutDeactivatedUser::class, TrackVisit::class]);

@@ -23,6 +23,8 @@
     <h1>Bon retour 👋</h1>
     <p class="muted">Connectez-vous pour gérer commandes, produits et stock.</p>
 
+    @if (session('status'))<p class="muted" role="status" style="color:var(--accent,#15803d);font-weight:600">{{ session('status') }}</p>@endif
+
     <form method="POST" action="{{ route('admin.login.store') }}" class="form">
         @csrf
         <label class="field">

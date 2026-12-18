@@ -9,13 +9,14 @@
         'deleteUrl' => route('admin.users.destroy', ['user' => '__id__']),
         'deleteText' => 'Le compte et son accès seront supprimés. Un utilisateur qui a des commandes ne peut pas être supprimé : désactivez-le.',
         'width' => 700,
-        'defaults' => ['role' => 'customer', 'is_active' => true],
+        'defaults' => ['role' => 'customer', 'is_active' => true, 'send_access' => ''],
         'fields' => [
             ['name' => 'name', 'label' => 'Nom complet', 'type' => 'text', 'required' => true],
             ['name' => 'role', 'label' => 'Rôle', 'type' => 'select', 'options' => $roles, 'help' => 'Administrateur : tout. Gestionnaire : l’administration sans les paramètres ni les utilisateurs. Client : boutique uniquement.'],
             ['name' => 'email', 'label' => 'E-mail', 'type' => 'email', 'help' => 'Obligatoire pour un administrateur ou un gestionnaire (identifiant de connexion).'],
             ['name' => 'phone', 'label' => 'Téléphone', 'type' => 'text', 'placeholder' => '+2250700000000', 'help' => 'Obligatoire pour un client. Format international.'],
             ['name' => 'password', 'label' => 'Mot de passe', 'type' => 'password', 'help' => \App\Support\PasswordPolicy::hint().'. Laissez vide pour conserver le mot de passe actuel.'],
+            ['name' => 'send_access', 'label' => 'Envoyer les accès par e-mail', 'type' => 'select', 'options' => ['' => 'Ne pas envoyer', 'link' => 'Lien pour créer son mot de passe (recommandé)', 'password' => 'Identifiants avec un mot de passe provisoire'], 'help' => 'Lien : la personne choisit elle-même son mot de passe, rien de secret n’est écrit dans le mail. Identifiants : un mot de passe provisoire est généré et à changer à la première connexion. Nécessite un e-mail et le SMTP configuré (Paramètres → E-mails).'],
             ['name' => 'city', 'label' => 'Ville (profil)', 'type' => 'text'],
             ['name' => 'address', 'label' => 'Adresse (profil)', 'type' => 'textarea', 'wide' => true],
             ['name' => 'is_active', 'label' => 'Compte actif', 'type' => 'checkbox', 'help' => 'Un compte désactivé ne peut plus se connecter.', 'wide' => true],
@@ -64,11 +65,11 @@
                     $record = [
                         'id' => $item->id, 'name' => $item->name, 'email' => $item->email, 'phone' => $item->phone,
                         'role' => $item->role->value, 'is_active' => $item->is_active,
-                        'city' => $profile?->city, 'address' => $profile?->address,
+                        'city' => $profile?->city, 'address' => $profile?->address, 'send_access' => '',
                     ];
                 @endphp
                 <tr data-record='@json($record)' class="is-clickable">
-                    <td><b class="strong">{{ $item->name }}</b>@if ($item->is(auth()->user()))<small>Vous</small>@endif</td>
+                    <td><b class="strong">{{ $item->name }}</b>@if ($item->is(auth()->user()))<small>Vous</small>@endif @if ($item->is_super_admin)<x-admin.badge tone="amber">Super admin</x-admin.badge>@endif @if ($item->must_change_password)<small>Mot de passe provisoire</small>@endif</td>
                     <td><small style="display:block;color:inherit">{{ $item->email ?? '—' }}</small><small>{{ $item->phone ?? '—' }}</small></td>
                     <td><x-admin.badge :tone="$tones[$item->role->value]">{{ $item->role->label() }}</x-admin.badge></td>
                     <td><small style="color:inherit">{{ collect([$profile?->city, $profile?->address])->filter()->implode(' · ') ?: '—' }}</small></td>
@@ -77,7 +78,7 @@
                     <td>@if ($item->is_active)<x-admin.badge tone="green">Actif</x-admin.badge>@else<x-admin.badge tone="slate">Désactivé</x-admin.badge>@endif</td>
                     <td class="actions">
                         <button type="button" class="icon-btn" data-crud-edit data-record='@json($record)' aria-label="Modifier {{ $item->name }}"><x-admin.icon name="edit" :size="17" /></button>
-                        @unless ($item->is(auth()->user()))
+                        @unless ($item->is(auth()->user()) || $item->is_super_admin)
                             <button type="button" class="icon-btn" data-crud-delete data-record='@json($record)' aria-label="Supprimer {{ $item->name }}"><x-admin.icon name="trash" :size="17" /></button>
                         @endunless
                     </td>

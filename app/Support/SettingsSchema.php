@@ -428,6 +428,7 @@ class SettingsSchema
                     'password_require_mixed' => ['type' => 'boolean', 'label' => 'Mots de passe : majuscule et minuscule obligatoires', 'default' => false],
                     'password_require_numbers' => ['type' => 'boolean', 'label' => 'Mots de passe : au moins un chiffre', 'default' => false],
                     'password_require_symbols' => ['type' => 'boolean', 'label' => 'Mots de passe : au moins un symbole (@, #, !…)', 'default' => false],
+                    'password_link_minutes' => ['type' => 'number', 'label' => 'Validité des liens de mot de passe (minutes)', 'help' => 'Liens « mot de passe oublié » et invitations envoyées aux utilisateurs. 4320 = 3 jours.', 'default' => 4320, 'rules' => ['required', 'integer', 'min:10', 'max:43200']],
                     'password_min_length' => ['type' => 'number', 'label' => 'Longueur minimale des mots de passe', 'help' => 'S’applique à tous les comptes (clients et équipe) à l’inscription, au changement et à la réinitialisation. Les mots de passe courts sont faciles à deviner : 8 ou plus est conseillé en production.', 'default' => 4, 'rules' => ['required', 'integer', 'min:1', 'max:64']],
                 ],
             ],

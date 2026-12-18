@@ -34,4 +34,11 @@ return [
         'password' => env('ADMIN_PASSWORD', 'password'),
     ],
 
+    // Owner account created by « php artisan shop:super-admin » : protected, and obliged to change this provisional password at first login.
+    'super_admin' => [
+        'name' => env('SUPER_ADMIN_NAME', 'Super administrateur'),
+        'email' => env('SUPER_ADMIN_EMAIL', 'sivatech.ci@gmail.com'),
+        'password' => env('SUPER_ADMIN_PASSWORD', 'password'),
+    ],
+
 ];

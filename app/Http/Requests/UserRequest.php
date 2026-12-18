@@ -39,9 +39,10 @@ class UserRequest extends FormRequest
         return [
             'name' => ['required', 'string', 'max:255'],
             'role' => ['required', Rule::enum(UserRole::class)],
-            'email' => [Rule::requiredIf(! $isCustomer), 'nullable', 'email', 'max:255', Rule::unique('users', 'email')->ignore($user)],
+            'email' => [Rule::requiredIf(! $isCustomer || $this->filled('send_access')), 'nullable', 'email', 'max:255', Rule::unique('users', 'email')->ignore($user)],
             'phone' => [Rule::requiredIf($isCustomer), 'nullable', 'string', 'regex:/^\+\d{8,15}$/', Rule::unique('users', 'phone')->ignore($user)],
-            'password' => [$user ? 'nullable' : 'required', PasswordPolicy::rule()],
+            'password' => [$user || $this->filled('send_access') ? 'nullable' : 'required', PasswordPolicy::rule()],
+            'send_access' => ['nullable', Rule::in(['link', 'password'])],
             'is_active' => ['boolean'],
             'city' => ['nullable', 'string', 'max:120'],
             'address' => ['nullable', 'string', 'max:500'],
@@ -62,7 +63,7 @@ class UserRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'email.required' => 'L’e-mail est obligatoire pour un administrateur ou un gestionnaire : il sert à se connecter.',
+            'email.required' => 'L’e-mail est obligatoire pour un administrateur ou un gestionnaire (il sert à se connecter) et pour envoyer les accès par e-mail.',
             'email.unique' => 'Un utilisateur existe déjà avec cet e-mail.',
             'phone.required' => 'Le téléphone est obligatoire pour un client : il sert à se connecter.',
             'phone.regex' => 'Numéro de téléphone invalide (ex. +2250700000000).',
