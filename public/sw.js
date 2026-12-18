@@ -1,5 +1,5 @@
 /* Service worker : accès rapide, page hors connexion et notifications push (commandes). */
-const VERSION = 'mk-v2';
+const VERSION = 'mk-v3';
 const SHELL = 'mk-shell-' + VERSION;
 const ASSETS = 'mk-assets-' + VERSION;
 
@@ -20,7 +20,13 @@ const NEVER = /^\/(admin|checkout|commande|push|assistant|wheel|popups|promo|log
 
 self.addEventListener('fetch', event => {
   const req = event.request, url = new URL(req.url);
-  if (req.method !== 'GET' || url.origin !== location.origin || NEVER.test(url.pathname)) return;
+  if (url.origin !== location.origin) return;
+
+  // formulaires, connexion, compte, admin : la requête part telle quelle sur le réseau, sans cache ni bricolage
+  if (req.method !== 'GET' || NEVER.test(url.pathname)) {
+    if (req.mode === 'navigate') event.respondWith(fetch(req));
+    return;
+  }
 
   if (req.mode === 'navigate') {
     event.respondWith((async () => {
