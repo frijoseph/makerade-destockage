@@ -518,3 +518,9 @@ body{background:#fdfdfd;color:var(--ink)}
 
 /* menu catégories : défilable quand la liste dépasse l'écran */
 .catdrop{max-height:calc(100vh - 190px);max-height:calc(100dvh - 190px);overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;scrollbar-width:thin}
+/* offres d'accueil : centré, sans creux (les cartes s'étirent), défilable quand il y en a beaucoup */
+.home-offers{max-width:1240px;margin-inline:auto}
+.ho-head{justify-content:center}.ho-title{flex:0 1 auto}
+.ho-row{justify-content:safe center;scrollbar-width:thin}
+.ho-card{flex:1 0 clamp(150px,20%,240px);max-width:260px}
+@media (max-width:640px){.ho-head{justify-content:center;text-align:center}.ho-title{justify-content:center;flex-wrap:wrap}.ho-card{flex:0 0 44%;max-width:none}}

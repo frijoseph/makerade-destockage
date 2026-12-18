@@ -299,6 +299,10 @@ class ShopSettings
             array_unshift($links, ['label' => Setting::interpolate($label), 'url' => route('shop'), 'children' => []]);
         }
 
+        if (Setting::get('home_link_enabled') && ($label = trim((string) Setting::get('home_link_label'))) !== '') {
+            array_unshift($links, ['label' => Setting::interpolate($label), 'url' => route('home'), 'children' => []]);
+        }
+
         if (Setting::get('sites_header_link') && $this->sites() !== []) {
             $links[] = ['label' => Setting::interpolate((string) Setting::get('sites_menu_label')), 'url' => route('sites'), 'children' => []];
         }

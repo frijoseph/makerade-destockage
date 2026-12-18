@@ -11,6 +11,19 @@
         }
     }
 
+    // pas de creux : si les offres ne suffisent pas, on complète avec les produits qui les composent
+    $shownSlugs = [];
+    $homeCards = $homeCards->map(fn (array $card): array => $card + ['kind' => 'offer']);
+    foreach ($homeEvents as $homeEvent) {
+        foreach (EventOffers::present($homeEvent) as $homeOffer) {
+            foreach ($homeOffer['items'] as $item) {
+                if (! isset($shownSlugs[$item['slug']])) {
+                    $shownSlugs[$item['slug']] = true;
+                    $homeCards->push(['kind' => 'product', 'event' => $homeEvent, 'item' => $item]);
+                }
+            }
+        }
+    }
     $homeCards = $homeCards->take($limit);
     $main = $homeEvents->first();
 @endphp
@@ -30,6 +43,15 @@
     </div>
     <div class="ho-row">
         @foreach ($homeCards as $card)
+            @if ($card['kind'] === 'product')
+                @php $item = $card['item']; @endphp
+                <a class="ho-card reveal" href="{{ route('product', $item['slug']) }}" style="--d: {{ $loop->index * 80 }}ms">
+                    <span class="ho-img">@if ($item['image'])<img src="{{ $item['image'] }}" alt="" loading="lazy" decoding="async">@endif</span>
+                    <b class="ho-name">{{ $item['name'] }}</b>
+                    <span class="ho-price"><b>{{ $shop->money($item['price']) }}</b></span>
+                </a>
+                @continue
+            @endif
             @php
                 $offer = $card['offer'];
                 $thumb = $offer['image'] ?: collect($offer['items'])->pluck('image')->filter()->first();
