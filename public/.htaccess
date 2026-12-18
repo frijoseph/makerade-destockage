@@ -1,10 +1,3 @@
-# le service worker ne doit jamais rester en cache (navigateur ou CDN) : sinon une correction n'arrive pas chez les visiteurs
-<IfModule mod_headers.c>
-    <Files "sw.js">
-        Header set Cache-Control "no-cache, no-store, must-revalidate"
-    </Files>
-</IfModule>
-
 <IfModule mod_rewrite.c>
     <IfModule mod_negotiation.c>
         Options -MultiViews -Indexes
