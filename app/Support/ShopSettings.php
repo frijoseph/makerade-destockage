@@ -306,6 +306,7 @@ class ShopSettings
                 'fg' => $event->text_color,
                 'accent' => $event->accent_color,
                 'ribbon' => $event->ribbon_color,
+                'ends' => $event->ends_at?->toIso8601String(),
             ])
             ->values()
             ->all();

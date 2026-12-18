@@ -8,9 +8,6 @@
         <button class="icon-btn burger" id="burger" aria-label="Ouvrir le menu"><x-icon name="menu" :size="24" /></button>
         <div class="brandwrap">
             @include('partials.logo')
-            @foreach ($shop->eventLinks() as $ev)
-                <a href="{{ $ev['url'] }}" class="ev-top ev-fx-{{ $ev['effect'] }}" style="--ev-rb: {{ $ev['ribbon'] }}; --ev-ac: {{ $ev['accent'] }}"><span class="ev-star">★</span>{{ $ev['label'] }}<span class="ev-hand" aria-hidden="true">👆</span></a>
-            @endforeach
         </div>
 
         <form class="search" action="{{ route('shop') }}" method="get" role="search" id="searchForm">
@@ -58,9 +55,6 @@
                     @endif
                 @endforeach
             </ul>
-            @foreach ($shop->eventLinks() as $ev)
-                <a href="{{ $ev['url'] }}" class="ev-link ev-fx-{{ $ev['effect'] }}" style="--ev-bg: {{ $ev['bg'] }}; --ev-fg: {{ $ev['fg'] }}; --ev-ac: {{ $ev['accent'] }}; --ev-rb: {{ $ev['ribbon'] }}"><span class="ev-star">★</span>{{ $ev['label'] }}@if ($ev['badge'])<i>{{ $ev['badge'] }}</i>@endif<span class="ev-hand" aria-hidden="true">👆</span></a>
-            @endforeach
             @if ($shop->special_link_enabled && $shop->special_link_label)
                 <a href="{{ $shop->link($shop->special_link_url) }}" class="special"><x-icon name="leaf" :size="22" :stroke="1.6" /> {{ $shop->special_link_label }}</a>
             @endif

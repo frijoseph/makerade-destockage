@@ -182,7 +182,10 @@
   const wheel = popups.find(p => p.kind === 'wheel' && !ls.get(`mk_spun_${p.id}`));
   if (wheel && typeof Swal !== 'undefined') {
     const fab = document.createElement('button'); fab.type = 'button'; fab.className = 'spin-fab'; fab.setAttribute('aria-label', 'Jouer à la roue de la chance');
-    fab.innerHTML = '<span>🎡</span><b>Tentez votre chance</b>';
+    const gains = wheel.segments.map(s => parseInt((/(\d+)\s*%/.exec(s.label || '') || [])[1], 10)).filter(Boolean);
+    if (gains.length) fab.dataset.gain = '-' + Math.max(...gains) + '%';
+    fab.innerHTML = '<span class="wh"><svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="14" fill="#fff"/><path d="M16 16 16 2A14 14 0 0 1 28.1 9Z" fill="#f2a516"/><path d="M16 16 28.1 9A14 14 0 0 1 28.1 23Z" fill="#237a32"/><path d="M16 16 28.1 23A14 14 0 0 1 16 30Z" fill="#3b8be0"/><path d="M16 16 16 30A14 14 0 0 1 3.9 23Z" fill="#e0364b"/><path d="M16 16 3.9 23A14 14 0 0 1 3.9 9Z" fill="#f2a516"/><path d="M16 16 3.9 9A14 14 0 0 1 16 2Z" fill="#237a32"/><circle cx="16" cy="16" r="3.5" fill="#fff"/></svg></span><b>Tentez votre chance' + (gains.length ? ' · ' + fab.dataset.gain : '') + '</b>';
+    setTimeout(() => fab.classList.add('open'), 3500); setTimeout(() => fab.classList.remove('open'), 9500);
     fab.addEventListener('click', () => { if (!busy()) render(wheel); });
     document.body.appendChild(fab);
   }

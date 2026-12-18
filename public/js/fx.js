@@ -152,3 +152,19 @@
   watch(); addEventListener('load', watch);
   setInterval(() => seen.forEach(b => b.classList.toggle('alt-on')), 2600);
 })();
+
+/* compte à rebours du bandeau événement (date de fin réglée dans l'admin) */
+(() => {
+  document.querySelectorAll('[data-evend]').forEach(box => {
+    const end = Date.parse(box.dataset.evend), out = box.querySelector('[data-ev-t]');
+    if (!end || !out) return;
+    const p = n => String(n).padStart(2, '0');
+    const tick = () => {
+      const s = Math.max(0, Math.floor((end - Date.now()) / 1000));
+      if (!s) { clearInterval(timer); box.remove(); return; }
+      const d = Math.floor(s / 86400);
+      out.textContent = (d ? d + ' j ' : '') + p(Math.floor(s % 86400 / 3600)) + ':' + p(Math.floor(s % 3600 / 60)) + ':' + p(s % 60);
+    };
+    const timer = setInterval(tick, 1000); tick();
+  });
+})();

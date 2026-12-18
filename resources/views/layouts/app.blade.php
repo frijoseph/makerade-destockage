@@ -30,6 +30,7 @@
 
 <div class="topstack" id="topstack">
 @include('partials.announcement')
+@include('partials.event-bar')
 @include('partials.header')
 </div>
 
