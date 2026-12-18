@@ -439,3 +439,62 @@ body{background:#fdfdfd;color:var(--ink)}
 /* suivi de commande : plusieurs commandes + paiement */
 .track-card{background:#fff;border:1px solid var(--line,#e5e5e5);border-radius:14px;padding:14px 16px;margin-bottom:14px}.track-pay{margin:10px 0;font-size:14px;color:#555}.track-card .btn{margin-top:4px}
 .acc-topay{background:#fff6dd;border-radius:12px;padding:10px 14px;margin:0 0 12px;font-size:14px}
+
+/* page événement : bandeau d'accueil compact (tous écrans) */
+.ev-hero{padding:18px 0 16px;border-bottom-width:6px}
+.ev-hero-in{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:6px 14px}
+.ev-hero h1{flex-basis:100%;font-size:clamp(21px,3.4vw,32px);margin:4px 0 0}
+.ev-sub{flex-basis:100%;font-size:clamp(13px,1.8vw,15px);margin:0 auto 2px}
+.ev-badge{font-size:11px;padding:3px 10px}
+.ev-period{font-size:12.5px;padding:4px 12px;margin:0}
+.ev-time{flex-direction:row;gap:10px;margin:0}.ev-time>span{font-size:12.5px}
+.ev-cd{gap:5px}.ev-cd>div{min-width:44px;padding:4px 4px 3px;border-radius:9px;box-shadow:0 3px 0 rgba(0,0,0,.22)}.ev-cd b{font-size:18px}.ev-cd small{font-size:9px}
+.ev-off{flex-basis:100%;margin:0}
+.ev-burst{width:78px;height:78px;top:8px}.ev-burst b{font-size:17px}.ev-burst small{font-size:7px}
+@media (max-width:640px){
+  .ev-hero{padding:12px 0 12px}
+  .ev-hero h1{font-size:20px}
+  .ev-hero-in{gap:5px 8px}
+  .ev-time{flex-wrap:wrap;justify-content:center;gap:4px 8px}
+  .ev-cd>div{min-width:40px}.ev-cd b{font-size:16px}
+  .ev-burst{width:52px;height:52px;top:4px;right:4px}.ev-burst b{font-size:11px}.ev-burst small{font-size:5px}
+}
+
+/* bandeau événement : encore plus bas (ordinateur, tablette, mobile) */
+.ev-hero{padding:10px 0 9px;border-bottom-width:5px}
+.ev-hero-in{gap:4px 14px}
+.ev-badge{order:1}.ev-hero h1{order:2;flex:0 1 auto;font-size:clamp(18px,2.6vw,26px);margin:0}.ev-time{order:3}.ev-sub{order:4;flex-basis:auto;font-size:13px;margin:0}.ev-period{order:5;font-size:12px;padding:2px 10px}.ev-off{order:6}
+.ev-cd>div{min-width:38px;padding:2px 4px;border-radius:8px;box-shadow:0 2px 0 rgba(0,0,0,.22)}.ev-cd b{font-size:15px}.ev-cd small{font-size:8px}
+.ev-burst{width:58px;height:58px;top:6px}.ev-burst b{font-size:13px}.ev-burst small{font-size:5.5px}
+@media (max-width:1023px){.ev-sub{display:none}}
+@media (max-width:640px){
+  .ev-hero{padding:7px 0 7px}
+  .ev-hero-in{gap:3px 8px}
+  .ev-hero h1{font-size:16px;flex-basis:100%;order:2}
+  .ev-badge{order:1;font-size:9.5px;padding:2px 8px}
+  .ev-period{display:none}
+  .ev-time{flex-wrap:nowrap;gap:6px}.ev-time>span{font-size:11px}
+  .ev-cd{gap:4px}.ev-cd>div{min-width:32px}.ev-cd b{font-size:13px}.ev-cd small{font-size:7px}
+  .ev-burst{width:40px;height:40px;top:3px;right:3px}.ev-burst b{font-size:9px}.ev-burst small{display:none}
+}
+@media (min-width:641px){.ev-hero-in{padding-right:72px;padding-left:72px}}
+
+/* pastille de remise : lisible et mise en valeur (mêmes tailles) */
+.ev-burst{animation:none;top:50%;transform:translateY(-50%);right:max(10px,3%);width:62px;height:62px;filter:drop-shadow(0 0 7px rgba(255,214,102,.85)) drop-shadow(0 2px 3px rgba(0,0,0,.4))}
+.ev-burst::before{animation:evSpin 16s linear infinite;background:linear-gradient(135deg,color-mix(in srgb,var(--ev-rb) 80%,#ff6a3d),var(--ev-rb) 55%,color-mix(in srgb,var(--ev-rb) 75%,#000))}
+.ev-burst span{animation:none;gap:0}
+.ev-burst small{display:none}
+.ev-burst b{font-size:17px;font-weight:900;color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.55);letter-spacing:-.02em}
+.ev-burst span::before{content:"JUSQU’À";font-size:7px;font-weight:800;letter-spacing:.06em;color:#ffe27a;display:block;line-height:1.1}
+@media (max-width:640px){
+  .ev-burst{width:48px;height:48px;right:6px;top:50%}
+  .ev-burst b{font-size:13px}
+  .ev-burst span::before{font-size:5.5px}
+  .ev-hero-in{padding-right:54px;padding-left:8px}
+  .ev-hero h1{font-size:15px;line-height:1.15}
+}
+@media (max-width:640px){
+  .ev-burst{top:3px;transform:none;width:46px;height:46px;right:4px}
+  .ev-hero-in{padding-right:50px}
+  .ev-time{max-width:calc(100% - 4px)}
+}
