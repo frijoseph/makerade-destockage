@@ -305,7 +305,17 @@
       if (stock != null && next > stock) return toast(`Il ne reste que ${stock} en stock.`, null, 'error');
       store.cart[id] = next; store.sync(); renderCart();
     }
-    if (rm) { row.classList.add('out'); setTimeout(() => { delete store.cart[id]; store.sync(); renderCart(); }, 330); }
+    if (rm) {
+      const name = CATALOG[id]?.name || 'ce produit';
+      const confirmed = window.Swal
+        ? Swal.fire({ icon: 'question', title: 'Retirer ce produit ?', text: `« ${name} » sera retiré de votre panier.`, showCancelButton: true, confirmButtonText: 'Oui, retirer', cancelButtonText: 'Non, garder', reverseButtons: true, focusCancel: true, buttonsStyling: false, customClass: { popup: 'mk-swal', confirmButton: 'mk-btn mk-btn-primary', cancelButton: 'mk-btn mk-btn-ghost' } }).then(r => r.isConfirmed)
+        : Promise.resolve(confirm('Retirer ce produit du panier ?'));
+      confirmed.then(ok => {
+        if (!ok) return;
+        row.classList.add('out');
+        setTimeout(() => { delete store.cart[id]; store.sync(); renderCart(); }, 330);
+      });
+    }
   });
 
   /* code promo */
