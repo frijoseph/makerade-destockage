@@ -230,6 +230,10 @@
   function totals() {
     const sub = store.sub(), zone = zoneFor(cityField()?.value);
     const free = zone ? zone.free_threshold : FREE_SHIP, fee = zone ? zone.fee : SHIP_FEE;
+    if (zones.length > 0 && !zone && sub > 0) {
+      const discount = preview && Math.abs(preview.subtotal - sub) < .005 ? preview.discount : 0;
+      return { sub, discount, ship: 0, grand: sub - discount, free, fee, coupon: preview?.coupon ?? null, offers: preview?.offers || [], zone, pending: true };
+    }
     if (preview && Math.abs(preview.subtotal - sub) < .005) return { sub, discount: preview.discount, ship: preview.shipping, grand: preview.total, free, fee, coupon: preview.coupon, offers: preview.offers || [], zone };
     const ship = sub === 0 || (free > 0 && sub >= free) ? 0 : fee;
     return { sub, discount: 0, ship, grand: sub + ship, free, fee, coupon: null, offers: [], zone };
@@ -239,7 +243,7 @@
     if (!$('[data-sub]')) return;
     const t = totals();
     $('[data-sub]').textContent = money(t.sub);
-    $('[data-ship]').textContent = t.sub === 0 ? money(0) : (t.ship ? money(t.ship) : 'Gratuite');
+    $('[data-ship]').textContent = t.sub === 0 ? money(0) : t.pending ? 'À choisir' : (t.ship ? money(t.ship) : 'Gratuite');
     $('[data-grand]').textContent = money(t.grand);
     const row = $('[data-discount-row]');
     if (row) {
@@ -251,7 +255,7 @@
     }
     const left = t.free - t.sub;
     $('#shipBar').style.width = (t.free ? Math.min(100, t.sub / t.free * 100) : 0) + '%';
-    $('#shipNote').textContent = t.sub === 0 || !t.free ? '' : left <= 0 ? '🎉 Livraison gratuite débloquée !' : `Ajoutez ${money(left)} pour la livraison gratuite.`;
+    $('#shipNote').textContent = t.sub === 0 ? '' : t.pending ? 'Choisissez votre zone de livraison pour connaître les frais.' : !t.free ? '' : left <= 0 ? '🎉 Livraison gratuite débloquée !' : `Ajoutez ${money(left)} pour la livraison gratuite.`;
     const info = $('#zoneInfo');
     if (info) info.textContent = t.zone ? `Livraison à ${t.zone.name}${t.zone.delay ? ' · ' + t.zone.delay : ''}` : '';
   }
