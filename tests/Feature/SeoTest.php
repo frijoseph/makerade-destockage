@@ -118,5 +118,9 @@ class SeoTest extends TestCase
 
         $this->get(route('sites'))->assertOk()->assertSee('Hubmox')->assertSee('https://hubmox.com', false)->assertSee('Notre autre site');
         $this->get(route('home'))->assertSee('href="'.route('sites').'"', false);
+
+        Setting::putMany(['sites_list' => [['name' => 'Treichville', 'address' => 'En face de l\'Ivosep', 'description' => 'Lundi au samedi, 8h à 18h30', 'url' => '', 'image' => '']]]);
+
+        $this->get(route('sites'))->assertOk()->assertSee('Treichville')->assertSee('Ivosep', false)->assertSee('Lundi au samedi')->assertDontSee('Visiter le site');
     }
 }

@@ -203,9 +203,9 @@ class ShopSettings
     }
 
     /**
-     * Sites listed on the « Nos sites » page (only those with a name and an address).
+     * Sites listed on the « Nos sites » page (every site with a name; the web address is optional).
      *
-     * @return list<array{name: string, url: string, description: string, image: string|null, host: string}>
+     * @return list<array{name: string, address: string, url: string, description: string, image: string|null, host: string}>
      */
     public function sites(): array
     {
@@ -214,11 +214,17 @@ class ShopSettings
         }
 
         return collect((array) Setting::get('sites_list'))
-            ->filter(fn (array $site): bool => trim((string) ($site['name'] ?? '')) !== '' && filter_var($site['url'] ?? '', FILTER_VALIDATE_URL) && in_array(parse_url($site['url'], PHP_URL_SCHEME), ['http', 'https'], true))
-            ->map(fn (array $site): array => [
-                'name' => (string) $site['name'], 'url' => (string) $site['url'], 'description' => (string) ($site['description'] ?? ''),
-                'image' => Setting::imageUrl($site['image'] ?? null), 'host' => (string) preg_replace('/^www\./', '', (string) parse_url($site['url'], PHP_URL_HOST)),
-            ])->values()->all();
+            ->filter(fn (array $site): bool => trim((string) ($site['name'] ?? '')) !== '')
+            ->map(function (array $site): array {
+                $url = (string) ($site['url'] ?? '');
+                $validUrl = filter_var($url, FILTER_VALIDATE_URL) && in_array(parse_url($url, PHP_URL_SCHEME), ['http', 'https'], true);
+
+                return [
+                    'name' => (string) $site['name'], 'address' => (string) ($site['address'] ?? ''), 'url' => $validUrl ? $url : '',
+                    'description' => (string) ($site['description'] ?? ''), 'image' => Setting::imageUrl($site['image'] ?? null),
+                    'host' => $validUrl ? (string) preg_replace('/^www\\./', '', (string) parse_url($url, PHP_URL_HOST)) : '',
+                ];
+            })->values()->all();
     }
 
     /**

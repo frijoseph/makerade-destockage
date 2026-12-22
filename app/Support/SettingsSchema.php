@@ -43,7 +43,7 @@ class SettingsSchema
                 'fields' => [
                     'shop_name' => ['type' => 'text', 'label' => 'Nom de la boutique', 'default' => 'Makerade Destockage', 'rules' => ['required', 'max:120']],
                     'shop_tagline' => ['type' => 'textarea', 'label' => 'Présentation courte (pied de page)', 'default' => 'Produits d’entretien et de bien-être pour une maison saine et une vie sereine.'],
-                    'meta_description' => ['type' => 'textarea', 'label' => 'Description pour les moteurs de recherche', 'default' => '{shop_name} — le déstockage au meilleur prix : tous vos produits du quotidien à prix cassés. Livraison rapide, retours faciles.'],
+                    'meta_description' => ['type' => 'textarea', 'label' => 'Description pour les moteurs de recherche', 'default' => '{shop_name} — le déstockage au meilleur prix : tous vos produits du quotidien à prix cassés. Livraison rapide et paiement à la livraison.'],
                     'logo' => ['type' => 'image', 'label' => 'Logo', 'default' => 'img/logo.png'],
                     'favicon' => ['type' => 'image', 'label' => 'Icône d’onglet (favicon)', 'default' => 'img/favicon.png'],
                     'theme_color' => ['type' => 'color', 'label' => 'Couleur principale', 'help' => 'Appliquée aux boutons, liens, notifications (messages), assistant et à la barre du navigateur mobile.', 'default' => '#0f6a26', 'rules' => ['required', 'regex:/^#[0-9a-fA-F]{6}$/']],
@@ -130,10 +130,9 @@ class SettingsSchema
                     'checkout_hint' => ['type' => 'textarea', 'label' => 'Message sous le formulaire de commande', 'default' => 'Nous vous appelons pour confirmer la commande avant la livraison.'],
                     'product_perks' => ['type' => 'list', 'label' => 'Garanties affichées sur la fiche produit', 'default' => [
                         ['icon' => 'truck', 'text' => 'Livraison gratuite dès {free_shipping_threshold} d’achat'],
-                        ['icon' => 'return', 'text' => 'Retours faciles sous {return_days} jours'],
                         ['icon' => 'shield', 'text' => 'Paiement 100 % sécurisé'],
                     ], 'fields' => ['icon' => ['type' => 'select', 'label' => 'Icône', 'options' => $icons], 'text' => ['type' => 'text', 'label' => 'Texte']]],
-                    'product_default_description' => ['type' => 'textarea', 'label' => 'Description par défaut d’un produit', 'help' => 'Utilisée quand le produit n’a pas de description.', 'default' => 'Une qualité de confiance pour le quotidien. Sélectionné avec soin par {shop_name}, livré rapidement et couvert par notre politique de retour sous {return_days} jours.'],
+                    'product_default_description' => ['type' => 'textarea', 'label' => 'Description par défaut d’un produit', 'help' => 'Utilisée quand le produit n’a pas de description.', 'default' => 'Une qualité de confiance pour le quotidien. Sélectionné avec soin par {shop_name}, livré rapidement.'],
                 ],
             ],
             'home' => [
@@ -413,10 +412,11 @@ class SettingsSchema
                     'sites_title' => ['type' => 'text', 'label' => 'Titre de la page', 'default' => 'Nos sites', 'rules' => ['required', 'max:120']],
                     'sites_intro' => ['type' => 'textarea', 'label' => 'Texte d’introduction', 'default' => 'Retrouvez l’ensemble de nos boutiques et services en ligne.'],
                     'sites_button' => ['type' => 'text', 'label' => 'Texte du bouton', 'default' => 'Visiter le site', 'rules' => ['required', 'max:40']],
-                    'sites_list' => ['type' => 'list', 'label' => 'Liste des sites', 'help' => 'Un bloc par site : nom, adresse, description et image (logo ou capture).', 'default' => [], 'fields' => [
+                    'sites_list' => ['type' => 'list', 'label' => 'Liste des sites', 'help' => 'Un bloc par site (boutique, entrepôt, point de retrait ou site web) : nom, emplacement, détails, adresse web facultative et image.', 'default' => [], 'fields' => [
                         'name' => ['type' => 'text', 'label' => 'Nom du site'],
-                        'url' => ['type' => 'url', 'label' => 'Adresse (https://…)'],
-                        'description' => ['type' => 'textarea', 'label' => 'Description'],
+                        'address' => ['type' => 'text', 'label' => 'Emplacement (adresse, repère)'],
+                        'description' => ['type' => 'textarea', 'label' => 'Détails (horaires, téléphone, services…)'],
+                        'url' => ['type' => 'url', 'label' => 'Adresse web ou lien de la carte (facultatif)'],
                         'image' => ['type' => 'image', 'label' => 'Image ou logo'],
                     ]],
                 ],

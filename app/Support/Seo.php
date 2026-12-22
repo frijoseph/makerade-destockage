@@ -134,8 +134,11 @@ class Seo
         $title = trim(strtr(Setting::interpolate((string) Setting::get('seo_product_title')), $replacements), ' —-');
         $description = trim((string) strip_tags((string) ($product['description'] ?? '')));
 
-        $this->title($title ?: $product['name'])
-            ->description($description !== '' ? $description : strtr(Setting::interpolate((string) Setting::get('seo_product_description')), $replacements))
+        $customTitle = trim((string) ($product['meta_title'] ?? ''));
+        $customDescription = trim((string) ($product['meta_description'] ?? ''));
+
+        $this->title($customTitle !== '' ? $customTitle : ($title ?: $product['name']))
+            ->description($customDescription !== '' ? $customDescription : ($description !== '' ? $description : strtr(Setting::interpolate((string) Setting::get('seo_product_description')), $replacements)))
             ->image($product['image'] ?? ($product['images'][0] ?? null));
         $this->type = 'product';
 

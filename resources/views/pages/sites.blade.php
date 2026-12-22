@@ -16,9 +16,9 @@
                     @endif
                 </div>
                 <h3>{{ $site['name'] }}</h3>
-                <small>{{ $site['host'] }}</small>
-                @if ($site['description'])<p>{{ $site['description'] }}</p>@endif
-                <a class="btn" href="{{ $site['url'] }}" target="_blank" rel="noopener">{{ $shop->text('sites_button') }} <x-icon name="arrow-right" :size="16" /></a>
+                @if ($site['address'])<small class="site-address"><x-icon name="pin" :size="14" /> {{ $site['address'] }}</small>@elseif ($site['host'])<small>{{ $site['host'] }}</small>@endif
+                @if ($site['description'])<p style="white-space:pre-line">{{ $site['description'] }}</p>@endif
+                @if ($site['url'])<a class="btn" href="{{ $site['url'] }}" target="_blank" rel="noopener">{{ $shop->text('sites_button') }} <x-icon name="arrow-right" :size="16" /></a>@endif
             </article>
         @endforeach
     </div>

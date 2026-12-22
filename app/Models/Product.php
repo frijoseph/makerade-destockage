@@ -15,7 +15,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Facades\Storage;
 
 #[Fillable([
-    'category_id', 'brand_id', 'slug', 'sku', 'name', 'variant', 'option_names', 'description',
+    'category_id', 'brand_id', 'slug', 'sku', 'name', 'variant', 'option_names', 'description', 'meta_title', 'meta_description',
     'price', 'old_price', 'cost_price', 'stock', 'low_stock_threshold',
     'rating', 'reviews', 'kind', 'c1', 'c2', 'label', 'image',
     'is_new', 'is_hot', 'is_active', 'pack_only',
@@ -222,6 +222,8 @@ class Product extends Model
             'stock' => $this->sellableStock(),
             'sold' => (int) ($this->sold ?? 0),
             'description' => $this->description,
+            'meta_title' => $this->meta_title,
+            'meta_description' => $this->meta_description,
         ];
 
         if ($this->pack_only) {

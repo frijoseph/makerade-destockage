@@ -74,6 +74,8 @@
                     <textarea name="description" rows="8" data-rich placeholder="Décrivez le produit : usage, avantages, conseils…">{{ old('description', $product->editorDescription()) }}</textarea>
                     @error('description')<small class="err">{{ $message }}</small>@enderror
                 </div>
+                <label class="field span-2"><span>Titre Google <em>(facultatif, 60 caractères idéalement)</em></span><input type="text" name="meta_title" value="{{ old('meta_title', $product->meta_title) }}" maxlength="160" placeholder="Généré depuis le nom, le format et la marque" @error('meta_title') aria-invalid="true" @enderror>@error('meta_title')<small class="err">{{ $message }}</small>@enderror</label>
+                <label class="field span-2"><span>Description Google <em>(facultatif, 155 caractères idéalement)</em></span><textarea name="meta_description" rows="2" maxlength="320" placeholder="Reprend le début de la description du produit">{{ old('meta_description', $product->meta_description) }}</textarea>@error('meta_description')<small class="err">{{ $message }}</small>@enderror</label>
             </div>
         </section>
 
