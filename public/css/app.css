@@ -830,3 +830,8 @@ body.menu-open{overflow:hidden}
 
 .site-address{display:flex;gap:6px;align-items:flex-start;line-height:1.4}
 .site-address svg{flex:none;margin-top:2px}
+
+.drawer .dcat{flex:none;width:40px;height:40px;border-radius:50%;overflow:hidden;display:grid;place-items:center;background:var(--g-xl,#eef6ee)}
+.drawer .dcat img{width:100%;height:100%;object-fit:cover}
+.drawer .dcat-all{color:var(--g)}
+.drawer .drawer-cats li a{justify-content:flex-start;gap:12px;font-weight:500}

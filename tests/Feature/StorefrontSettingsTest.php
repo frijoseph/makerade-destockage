@@ -28,7 +28,7 @@ class StorefrontSettingsTest extends TestCase
 
     public function test_the_mobile_menu_starts_with_a_shop_link_listing_every_product(): void
     {
-        $this->get('/')->assertOk()->assertSee('<li class="drawer-all"><a href="'.route('shop').'">Boutique</a></li>', false);
+        $this->get('/')->assertOk()->assertSee('<li class="drawer-all"><a href="'.route('shop').'"><span class="dcat dcat-all">', false)->assertSee('<span class="dcat" style="background:', false);
     }
 
     public function test_small_homepage_labels_can_be_edited(): void
