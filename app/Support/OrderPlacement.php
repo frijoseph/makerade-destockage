@@ -123,7 +123,9 @@ class OrderPlacement
                 'shipping_phone' => $buyer->phone,
                 'shipping_city' => $city,
                 'shipping_address' => $customer['address'] ?? $buyer->address,
-                'notes' => $notes,
+                'notes' => static::isDeliveryFeeToConfirm($city)
+                    ? trim('[Zone hors liste : frais de livraison à confirmer au client avant l’envoi, non inclus dans le total.] '.(string) $notes)
+                    : $notes,
                 'placed_at' => now(),
             ]);
 
@@ -222,11 +224,25 @@ class OrderPlacement
             return 0.0;
         }
 
+        if (static::isDeliveryFeeToConfirm($city)) {
+            return 0.0;
+        }
+
         $zone = DeliveryZone::forCity($city);
         $threshold = (float) ($zone?->free_threshold ?? Setting::get('free_shipping_threshold', 0));
         $fee = (float) ($zone?->fee ?? Setting::get('shipping_fee', 0));
 
         return $threshold > 0 && $subtotal >= $threshold ? 0.0 : $fee;
+    }
+
+    /**
+     * True when delivery zones are configured but the typed city matches none: the team confirms the fee with the customer.
+     */
+    public static function isDeliveryFeeToConfirm(?string $city): bool
+    {
+        return trim((string) $city) !== ''
+            && DeliveryZone::query()->active()->exists()
+            && DeliveryZone::forCity($city) === null;
     }
 
     /**

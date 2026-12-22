@@ -232,7 +232,7 @@
     const free = zone ? zone.free_threshold : FREE_SHIP, fee = zone ? zone.fee : SHIP_FEE;
     if (zones.length > 0 && !zone && sub > 0) {
       const discount = preview && Math.abs(preview.subtotal - sub) < .005 ? preview.discount : 0;
-      return { sub, discount, ship: 0, grand: sub - discount, free, fee, coupon: preview?.coupon ?? null, offers: preview?.offers || [], zone, pending: true };
+      return { sub, discount, ship: 0, grand: sub - discount, free, fee, coupon: preview?.coupon ?? null, offers: preview?.offers || [], zone, pending: true, unknown: String(cityField()?.value || '').trim() !== '' };
     }
     if (preview && Math.abs(preview.subtotal - sub) < .005) return { sub, discount: preview.discount, ship: preview.shipping, grand: preview.total, free, fee, coupon: preview.coupon, offers: preview.offers || [], zone };
     const ship = sub === 0 || (free > 0 && sub >= free) ? 0 : fee;
@@ -243,7 +243,7 @@
     if (!$('[data-sub]')) return;
     const t = totals();
     $('[data-sub]').textContent = money(t.sub);
-    $('[data-ship]').textContent = t.sub === 0 ? money(0) : t.pending ? 'À choisir' : (t.ship ? money(t.ship) : 'Gratuite');
+    $('[data-ship]').textContent = t.sub === 0 ? money(0) : t.pending ? (t.unknown ? 'À confirmer' : 'À choisir') : (t.ship ? money(t.ship) : 'Gratuite');
     $('[data-grand]').textContent = money(t.grand);
     const row = $('[data-discount-row]');
     if (row) {
@@ -255,7 +255,7 @@
     }
     const left = t.free - t.sub;
     $('#shipBar').style.width = (t.free ? Math.min(100, t.sub / t.free * 100) : 0) + '%';
-    $('#shipNote').textContent = t.sub === 0 ? '' : t.pending ? `Les frais dépendent de votre quartier (zone de livraison)\u00a0: par exemple ${zones.slice(0, 3).map(z => z.name).join(', ')}. Cliquez sur « Passer la commande » puis choisissez le vôtre dans la liste pour voir le tarif exact.` : !t.free ? '' : left <= 0 ? '🎉 Livraison gratuite débloquée !' : `Ajoutez ${money(left)} pour la livraison gratuite.`;
+    $('#shipNote').textContent = t.sub === 0 ? '' : t.pending && t.unknown ? 'Cette zone n’est pas dans notre liste : l’équipe Makerade vous confirmera le prix de la livraison avant l’envoi. Il n’est pas inclus dans le total de la commande.' : t.pending ? `Les frais dépendent de votre quartier (zone de livraison)\u00a0: par exemple ${zones.slice(0, 3).map(z => z.name).join(', ')}. Cliquez sur « Passer la commande » puis choisissez le vôtre dans la liste pour voir le tarif exact.` : !t.free ? '' : left <= 0 ? '🎉 Livraison gratuite débloquée !' : `Ajoutez ${money(left)} pour la livraison gratuite.`;
     const info = $('#zoneInfo');
     if (info) info.textContent = t.zone ? `Livraison à ${t.zone.name}${t.zone.delay ? ' · ' + t.zone.delay : ''}` : '';
   }

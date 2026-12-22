@@ -57,7 +57,10 @@ class DeliveryZoneTest extends TestCase
         $this->assertSame(2.0, OrderPlacement::shippingFeeFor(20, ' abidjan '));
         $this->assertSame(0.0, OrderPlacement::shippingFeeFor(35, 'Abidjan'));
         $this->assertSame(5.0, OrderPlacement::shippingFeeFor(35, 'Man'));
-        $this->assertSame(5.0, OrderPlacement::shippingFeeFor(20, 'Fermée'));
+        $this->assertSame(0.0, OrderPlacement::shippingFeeFor(20, 'Fermée'));
+        $this->assertTrue(OrderPlacement::isDeliveryFeeToConfirm('Fermée'));
+        $this->assertFalse(OrderPlacement::isDeliveryFeeToConfirm('Man'));
+        $this->assertFalse(OrderPlacement::isDeliveryFeeToConfirm(null));
         $this->assertSame(5.0, OrderPlacement::shippingFeeFor(20));
         $this->assertSame(0.0, OrderPlacement::shippingFeeFor(0, 'Abidjan'));
     }
@@ -72,6 +75,10 @@ class DeliveryZoneTest extends TestCase
         $this->assertEquals(12.5, Order::query()->firstOrFail()->total);
 
         $this->postJson(route('checkout.store'), ['city' => 'Tombouctou'] + $payload)->assertCreated();
+        $unknown = Order::query()->latest('id')->firstOrFail();
+        $this->assertEquals(10, $unknown->total);
+        $this->assertEquals(0, $unknown->shipping_fee);
+        $this->assertStringContainsString('Zone hors liste', (string) $unknown->notes);
 
         Setting::putMany(['restrict_to_zones' => true]);
         $this->postJson(route('checkout.store'), ['city' => 'Tombouctou'] + $payload)->assertUnprocessable()->assertJsonValidationErrors('city');
