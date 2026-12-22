@@ -70,6 +70,21 @@ class PopupWheelTest extends TestCase
         $this->assertSame(1, WheelSpin::query()->count());
     }
 
+    public function test_a_sector_whose_code_is_expired_never_comes_up(): void
+    {
+        Coupon::factory()->create(['code' => 'GONE20', 'ends_at' => now()->subDay()]);
+        Coupon::factory()->create(['code' => 'OK10']);
+        $wheel = Popup::factory()->wheel()->create(['segments' => [
+            ['label' => '-20 %', 'coupon_code' => 'GONE20', 'weight' => 1000, 'color' => '#237a32'],
+            ['label' => '-10 %', 'coupon_code' => 'OK10', 'weight' => 1, 'color' => '#237a32'],
+        ]]);
+
+        $this->postJson(route('wheel.spin'), ['popup_id' => $wheel->id, 'email' => 'cy@example.com'])
+            ->assertOk()
+            ->assertJsonPath('index', 1)
+            ->assertJsonPath('won', true);
+    }
+
     public function test_a_prize_whose_code_no_longer_exists_is_not_awarded(): void
     {
         $wheel = Popup::factory()->wheel()->create();

@@ -201,27 +201,48 @@ class PromoController extends Controller
     }
 
     /**
-     * Weighted random draw; segments with a zero weight never win unless every weight is zero.
+     * Weighted random draw among the prizes that can still be given: a sector whose code is expired, disabled or
+     * out of stock never comes up, so the wheel does not announce a prize and then give nothing. Segments with a
+     * zero weight never win unless every available weight is zero.
      *
      * @param  list<array<string, mixed>>  $segments
      */
     private function drawSegment(array $segments): int
     {
-        $weights = array_map(fn (array $segment): int => max(0, (int) ($segment['weight'] ?? 0)), $segments);
+        $codes = array_values(array_filter(array_map(fn (array $segment): string => Coupon::normalize($segment['coupon_code'] ?? ''), $segments)));
+        $usable = Coupon::query()->usable()->whereIn('code', $codes)->pluck('code')->all();
+        $available = array_keys(array_filter($segments, function (array $segment) use ($usable): bool {
+            $code = Coupon::normalize($segment['coupon_code'] ?? '');
+
+            return $code === '' || in_array($code, $usable, true);
+        }));
+
+        if ($available === []) {
+            $available = array_keys($segments);
+        }
+
+        $weights = [];
+
+        foreach ($available as $index) {
+            $weights[$index] = max(0, (int) ($segments[$index]['weight'] ?? 0));
+        }
+
         $total = array_sum($weights);
 
         if ($total === 0) {
-            return random_int(0, count($segments) - 1);
+            return $available[random_int(0, count($available) - 1)];
         }
 
         $pick = random_int(1, $total);
+
         foreach ($weights as $index => $weight) {
             $pick -= $weight;
+
             if ($pick <= 0) {
                 return $index;
             }
         }
 
-        return count($segments) - 1;
+        return array_key_last($weights);
     }
 }
