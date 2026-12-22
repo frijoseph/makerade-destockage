@@ -7,6 +7,7 @@ use App\Http\Requests\SettingsRequest;
 use App\Mail\ShopMail;
 use App\Models\DeliveryZone;
 use App\Models\Setting;
+use App\Support\Inventory;
 use App\Support\SettingsSchema;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -22,6 +23,11 @@ class SettingController extends Controller
     {
         $groups = SettingsSchema::groups();
         abort_unless(isset($groups[$group]), 404);
+
+        if (! Inventory::isOwner(auth()->user())) {
+            abort_if($group === 'inventory', 403);
+            unset($groups['inventory']);
+        }
 
         return view('admin.settings.edit', [
             'groups' => $groups,

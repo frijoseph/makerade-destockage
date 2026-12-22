@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests;
 
+use App\Support\Inventory;
 use App\Support\SettingsSchema;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
@@ -17,7 +18,7 @@ class SettingsRequest extends FormRequest
      */
     public function authorize(): bool
     {
-        return true;
+        return $this->route('group') !== 'inventory' || Inventory::isOwner($this->user());
     }
 
     /**

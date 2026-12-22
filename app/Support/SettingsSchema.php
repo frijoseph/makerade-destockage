@@ -420,6 +420,15 @@ class SettingsSchema
                     ]],
                 ],
             ],
+            'inventory' => [
+                'label' => 'Inventaires',
+                'icon' => 'settings',
+                'fields' => [
+                    'inventory_access' => ['type' => 'select', 'label' => 'Qui peut utiliser les inventaires groupés', 'help' => 'Inventaire par catégorie, saisie en liste et quantités fictives. Cet onglet n’est visible que de l’administrateur principal.', 'default' => 'owner', 'options' => ['owner' => 'Réservé : administrateur principal et comptes autorisés ci-dessous', 'all' => 'Tous les utilisateurs de l’administration']],
+                    'inventory_allowed_emails' => ['type' => 'textarea', 'label' => 'Comptes autorisés (une adresse e-mail par ligne)', 'help' => 'Ces utilisateurs pourront utiliser les inventaires même quand l’accès est réservé.', 'default' => ''],
+                    'inventory_owner_email' => ['type' => 'email', 'label' => 'Administrateur principal (à contacter)', 'help' => 'Seul ce compte voit cet onglet. Son adresse est affichée aux utilisateurs refusés.', 'default' => 'sivatech.ci@gmail.com', 'rules' => ['required', 'email', 'max:255']],
+                ],
+            ],
             'maintenance' => [
                 'label' => 'Maintenance',
                 'icon' => 'settings',

@@ -17,6 +17,78 @@ use Illuminate\Support\Facades\DB;
  */
 class Inventory
 {
+    public const DEFAULT_OWNER_EMAIL = 'sivatech.ci@gmail.com';
+
+    /**
+     * The administrator people are told to contact when a feature is reserved.
+     */
+    public static function ownerEmail(): string
+    {
+        return strtolower(trim((string) Setting::get('inventory_owner_email'))) ?: self::DEFAULT_OWNER_EMAIL;
+    }
+
+    public static function isOwner(?User $user): bool
+    {
+        return $user !== null && strtolower((string) $user->email) === self::ownerEmail();
+    }
+
+    /**
+     * Grouped inventories are reserved: the owner and the accounts he lists, unless he opens them to every staff member.
+     */
+    public static function canCount(?User $user): bool
+    {
+        if ($user === null || ! $user->role->canAccessAdmin()) {
+            return false;
+        }
+
+        if (static::isOwner($user) || Setting::get('inventory_access') === 'all') {
+            return true;
+        }
+
+        $allowed = preg_split('/[\s,;]+/', strtolower((string) Setting::get('inventory_allowed_emails')), -1, PREG_SPLIT_NO_EMPTY) ?: [];
+
+        return in_array(strtolower((string) $user->email), $allowed, true);
+    }
+
+    /**
+     * Applies many quantities at once. Keys are "productId" or "productId:variantId".
+     * Mode "count" fixes the stock to the counted value, "add" adds the quantity to the current stock.
+     *
+     * @param  array<string, int>  $lines
+     * @return array{changed: int, unchanged: int, errors: list<string>}
+     */
+    public static function applyBatch(array $lines, string $mode, ?string $reason, ?User $user): array
+    {
+        $result = ['changed' => 0, 'unchanged' => 0, 'errors' => []];
+        $products = Product::query()->with('variants')->whereIn('id', collect(array_keys($lines))->map(fn ($key): int => (int) explode(':', (string) $key)[0])->unique())->get()->keyBy('id');
+
+        foreach ($lines as $key => $quantity) {
+            [$productId, $variantId] = array_pad(explode(':', (string) $key, 2), 2, null);
+            $product = $products->get((int) $productId);
+            $variant = $variantId !== null ? $product?->variants->firstWhere('id', (int) $variantId) : null;
+
+            if (! $product || ($variantId !== null && ! $variant) || ($variant === null && $product->hasVariants())) {
+                $result['errors'][] = "Ligne ignorée ({$key}) : produit ou variante introuvable.";
+
+                continue;
+            }
+
+            try {
+                $movement = $mode === 'add'
+                    ? ($quantity === 0 ? null : static::move($product, StockMovementType::Restock, $quantity, $reason ?? 'Ajout groupé', user: $user, variant: $variant))
+                    : static::setTo($product, $quantity, $reason ?? 'Inventaire groupé', $user, $variant);
+            } catch (DomainException $exception) {
+                $result['errors'][] = $exception->getMessage();
+
+                continue;
+            }
+
+            $movement ? $result['changed']++ : $result['unchanged']++;
+        }
+
+        return $result;
+    }
+
     /**
      * Whether the shop counts its stock (one switch for every product). Off: nothing is deducted and nothing runs out.
      */

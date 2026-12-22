@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\UserRequest;
 use App\Models\Customer;
 use App\Models\User;
+use App\Support\Inventory;
 use App\Support\Mail\AccountMailer;
 use App\UserRole;
 use Illuminate\Http\JsonResponse;
@@ -66,6 +67,10 @@ class UserController extends Controller
     {
         $data = $request->validated();
 
+        if (Inventory::isOwner($user) && ! $user->is($request->user())) {
+            throw ValidationException::withMessages(['name' => 'Ce compte est protégé : lui seul peut modifier ses informations et son mot de passe.']);
+        }
+
         if ($user->is_super_admin) {
             if (! $user->is($request->user())) {
                 throw ValidationException::withMessages(['name' => 'Le compte super administrateur ne peut être modifié que par son titulaire.']);
@@ -109,6 +114,9 @@ class UserController extends Controller
 
     public function destroy(Request $request, User $user): JsonResponse
     {
+        if (Inventory::isOwner($user)) {
+            return response()->json(['message' => 'Ce compte est protégé : il ne peut pas être supprimé.'], 422);
+        }
         if ($user->is_super_admin) {
             return response()->json(['message' => 'Le compte super administrateur ne peut pas être supprimé.'], 422);
         }

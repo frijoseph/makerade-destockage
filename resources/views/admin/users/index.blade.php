@@ -68,7 +68,8 @@
                         'city' => $profile?->city, 'address' => $profile?->address, 'send_access' => '',
                     ];
                 @endphp
-                <tr data-record='@json($record)' class="is-clickable">
+                @php $locked = \App\Support\Inventory::isOwner($item) && ! $item->is(auth()->user()); @endphp
+                <tr @unless ($locked) data-record='@json($record)' class="is-clickable" @endunless>
                     <td><b class="strong">{{ $item->name }}</b>@if ($item->is(auth()->user()))<small>Vous</small>@endif @if ($item->is_super_admin)<x-admin.badge tone="amber">Super admin</x-admin.badge>@endif @if ($item->must_change_password)<small>Mot de passe provisoire</small>@endif</td>
                     <td><small style="display:block;color:inherit">{{ $item->email ?? '—' }}</small><small>{{ $item->phone ?? '—' }}</small></td>
                     <td><x-admin.badge :tone="$tones[$item->role->value]">{{ $item->role->label() }}</x-admin.badge></td>
@@ -77,10 +78,12 @@
                     <td class="nowrap">{{ $item->last_login_at?->translatedFormat('j M Y, H:i') ?? 'Jamais' }}</td>
                     <td>@if ($item->is_active)<x-admin.badge tone="green">Actif</x-admin.badge>@else<x-admin.badge tone="slate">Désactivé</x-admin.badge>@endif</td>
                     <td class="actions">
+                        @if ($locked)<x-admin.badge tone="slate">Protégé</x-admin.badge>@else
                         <button type="button" class="icon-btn" data-crud-edit data-record='@json($record)' aria-label="Modifier {{ $item->name }}"><x-admin.icon name="edit" :size="17" /></button>
                         @unless ($item->is(auth()->user()) || $item->is_super_admin)
                             <button type="button" class="icon-btn" data-crud-delete data-record='@json($record)' aria-label="Supprimer {{ $item->name }}"><x-admin.icon name="trash" :size="17" /></button>
                         @endunless
+                        @endif
                     </td>
                 </tr>
             @empty

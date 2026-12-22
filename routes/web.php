@@ -154,6 +154,8 @@ Route::prefix('admin')->name('admin.')->group(function () {
 
         Route::get('/stock', [Admin\StockController::class, 'index'])->name('stock.index');
         Route::post('/stock', [Admin\StockController::class, 'store'])->name('stock.store');
+        Route::get('/stock/inventaire', [Admin\InventoryController::class, 'index'])->name('stock.inventory');
+        Route::post('/stock/inventaire', [Admin\InventoryController::class, 'store'])->name('stock.inventory.store');
 
         Route::resource('pages', Admin\PageController::class)->except('show');
         Route::resource('popups', Admin\PopupController::class)->except('show');

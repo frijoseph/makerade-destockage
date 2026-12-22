@@ -6,6 +6,7 @@
 @section('subheading', 'Arrivages, inventaires et pertes. Les ventes et annulations sont enregistrées automatiquement.')
 
 @section('content')
+<p style="margin: 0 0 14px"><a class="btn btn-light" href="{{ route('admin.stock.inventory') }}">Inventaire groupé</a></p>
 @unless (\App\Support\Inventory::tracking())
 <section class="card" role="status">
     <p class="empty" style="margin: 0; text-align: left"><b>La gestion de stock est désactivée.</b> Les ventes ne décomptent plus rien et aucun produit n’est en rupture ; les quantités ci-dessous restent celles saisies. Réactivez-la dans Réglages → Boutique.</p>
