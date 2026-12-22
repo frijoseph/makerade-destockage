@@ -77,6 +77,8 @@ class VisitTracker
             'browser' => UserAgent::browser($agent),
             'os' => UserAgent::os($agent),
             'country' => self::country($request),
+            'city' => self::place($request, 'CF-IPCity', 'X-City'),
+            'region' => self::place($request, 'CF-Region', 'X-Region'),
         ]);
 
         $request->session()->put(self::SESSION_KEY, $visit->id);
@@ -144,6 +146,23 @@ class VisitTracker
         $value = trim(strip_tags((string) $value));
 
         return $value === '' ? null : Str::limit($value, $max, '');
+    }
+
+    /**
+     * Approximate place (city or region) from the CDN header when the host provides it; empty otherwise.
+     * It comes from the visitor's connection and never asks the browser for its position, so nothing is shown to the visitor.
+     */
+    private static function place(Request $request, string ...$headers): ?string
+    {
+        foreach ($headers as $header) {
+            $value = trim(strip_tags(rawurldecode((string) $request->header($header))));
+
+            if ($value !== '' && mb_check_encoding($value, 'UTF-8') && preg_match('/^[\p{L}\p{M}\s\'’.\-]{2,80}$/u', $value)) {
+                return $value;
+            }
+        }
+
+        return null;
     }
 
     /**

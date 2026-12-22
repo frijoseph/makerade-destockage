@@ -114,13 +114,13 @@ class VisitorReport
     }
 
     /**
-     * @param  'source'|'device'|'browser'|'os'|'country'  $column
+     * @param  'source'|'device'|'browser'|'os'|'country'|'city'|'region'  $column
      * @param  array<string, string>  $labels
      * @return Collection<int, array{name: string, count: int, share: float}>
      */
     public function share(string $column, array $labels = [], int $limit = 8): Collection
     {
-        abort_unless(in_array($column, ['source', 'device', 'browser', 'os', 'country'], true), 500);
+        abort_unless(in_array($column, ['source', 'device', 'browser', 'os', 'country', 'city', 'region'], true), 500);
 
         $rows = $this->visits()->groupBy(fn (Visit $visit): string => (string) ($visit->{$column} ?? ''))->map->count()->sortDesc();
         $total = max(1, $rows->sum());

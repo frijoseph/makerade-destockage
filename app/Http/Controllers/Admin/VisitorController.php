@@ -29,6 +29,8 @@ class VisitorController extends Controller
             'browsers' => $report->share('browser'),
             'systems' => $report->share('os'),
             'countries' => $report->share('country'),
+            'visitorCities' => $report->share('city', [], 10),
+            'visitorRegions' => $report->share('region', [], 10),
             'campaigns' => $report->campaigns(),
             'topPages' => $report->topPages(),
             'landing' => $report->topLanding(),

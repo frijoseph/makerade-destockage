@@ -99,6 +99,17 @@
 
 <section class="grid-2">
     <article class="card">
+        <header class="card-head"><h2>Villes des visiteurs</h2><span class="chip">position approximative</span></header>
+        @include('admin.visitors.partials.counts', ['rows' => $visitorCities, 'empty' => 'Aucune ville pour l’instant. Elle est lue silencieusement depuis la connexion du visiteur par l’hébergeur : sur Cloudflare, activez « Ajouter les en-têtes de localisation du visiteur » (Règles → Transformer → Transformations gérées).'])
+    </article>
+    <article class="card">
+        <header class="card-head"><h2>Régions des visiteurs</h2><span class="chip">position approximative</span></header>
+        @include('admin.visitors.partials.counts', ['rows' => $visitorRegions, 'empty' => 'Aucune région pour l’instant : même réglage que pour les villes.'])
+    </article>
+</section>
+
+<section class="grid-2">
+    <article class="card">
         <header class="card-head"><h2>Produits les plus consultés</h2><span class="chip">vus → panier → achetés</span></header>
         @if ($products->isEmpty())
             <p class="empty">Aucune fiche produit consultée sur la période.</p>

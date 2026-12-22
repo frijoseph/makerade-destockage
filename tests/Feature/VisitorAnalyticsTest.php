@@ -28,6 +28,20 @@ class VisitorAnalyticsTest extends TestCase
         $this->assertStringNotContainsString('127.0.0.1', json_encode($visit->getAttributes()));
     }
 
+    public function test_the_visitor_city_and_region_come_silently_from_the_host_headers(): void
+    {
+        $this->withHeaders(['User-Agent' => self::PHONE, 'CF-IPCountry' => 'CI', 'CF-IPCity' => 'Abidjan', 'CF-Region' => 'Lagunes'])->get('/')->assertOk();
+        $this->flushSession();
+        $this->withHeaders(['User-Agent' => self::PHONE, 'CF-IPCity' => '<script>x</script>'])->get('/')->assertOk();
+        $this->assertSame(2, Visit::query()->count());
+
+        $visit = Visit::query()->oldest('id')->first();
+        $this->assertSame(['CI', 'Abidjan', 'Lagunes'], [$visit->country, $visit->city, $visit->region]);
+        $this->assertNull(Visit::query()->latest('id')->first()->city);
+
+        $this->actingAs(User::factory()->admin()->create())->get(route('admin.visitors.index'))->assertOk()->assertSee('Villes des visiteurs')->assertSee('Abidjan')->assertSee('Lagunes');
+    }
+
     public function test_robots_admin_staff_and_do_not_track_are_ignored(): void
     {
         $this->withHeaders(['User-Agent' => 'Googlebot/2.1'])->get('/')->assertOk();

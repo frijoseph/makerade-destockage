@@ -14,7 +14,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  */
 #[Fillable([
     'visitor_key', 'is_returning', 'started_at', 'last_seen_at', 'landing_path', 'referrer_host', 'source', 'utm_source', 'utm_medium', 'utm_campaign',
-    'device', 'browser', 'os', 'country', 'pages_count', 'events_count', 'order_id', 'order_total',
+    'device', 'browser', 'os', 'country', 'city', 'region', 'pages_count', 'events_count', 'order_id', 'order_total',
 ])]
 class Visit extends Model
 {
