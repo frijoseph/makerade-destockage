@@ -140,9 +140,9 @@ class SettingsSchema
                 'icon' => 'grid',
                 'fields' => [
                     'hero_slides' => ['type' => 'list', 'label' => 'Diaporama', 'default' => [
-                        ['layout' => 'promo', 'theme' => 'fs1', 'bg' => '#5bbf09', 'tone' => 'dark', 'tag' => 'Lessives de grandes marques', 'eyebrow' => 'Skip · Le Chat · Ariel · Gama', 'title' => 'Du linge', 'highlight' => 'propre|parfumé|éclatant', 'text' => 'Chargez, lavez, c’est prêt. Livraison rapide en {delivery_zone}.', 'price_prefix' => 'À partir de', 'price' => '1 500 FCFA', 'button_label' => 'J’achète', 'button_url' => '/shop?cat=lessive', 'image' => 'img/home/hero-lessive.jpg', 'badge' => '', 'script' => ''],
-                        ['layout' => 'promo', 'theme' => 'fs2', 'bg' => '#cf0305', 'tone' => 'light', 'tag' => 'Nouveautés', 'eyebrow' => 'Maison & désinfection', 'title' => 'Une maison', 'highlight' => 'nette et fraîche', 'text' => 'Ambi Pur, Sanytol, Décap Four, Ouragan à prix déstockés.', 'price_prefix' => 'À partir de', 'price' => '2 000 FCFA', 'button_label' => 'J’achète', 'button_url' => '/shop?cat=maison', 'image' => 'img/home/hero-maison.jpg', 'badge' => '', 'script' => ''],
-                        ['layout' => 'promo', 'theme' => 'fs3', 'bg' => '#015e6e', 'tone' => 'light', 'tag' => 'Soins & douceur', 'eyebrow' => 'Le Petit Marseillais', 'title' => 'Prenez soin', 'highlight' => 'de vous', 'text' => 'Laits corps et gels douche pour toute la famille.', 'price_prefix' => 'À partir de', 'price' => '3 500 FCFA', 'button_label' => 'J’achète', 'button_url' => '/shop?cat=soins', 'image' => 'img/home/hero-soins.jpg', 'badge' => '', 'script' => ''],
+                        ['layout' => 'promo', 'theme' => 'fs1', 'bg' => '#5bbf09', 'tone' => 'dark', 'tag' => 'Lessives de grandes marques', 'eyebrow' => 'Skip · Le Chat · Ariel · Gama', 'title' => 'Du linge', 'highlight' => 'propre|parfumé|éclatant', 'text' => 'Chargez, lavez, c’est prêt. Livraison rapide en {delivery_zone}.', 'price_prefix' => 'À partir de', 'price' => '1 500 FCFA', 'button_label' => 'J’achète', 'button_url' => '/shop?cat=lessive-linge', 'image' => 'img/home/hero-lessive.jpg', 'badge' => '', 'script' => ''],
+                        ['layout' => 'promo', 'theme' => 'fs2', 'bg' => '#cf0305', 'tone' => 'light', 'tag' => 'Nouveautés', 'eyebrow' => 'Maison & désinfection', 'title' => 'Une maison', 'highlight' => 'nette et fraîche', 'text' => 'Ambi Pur, Sanytol, Décap Four, Ouragan à prix déstockés.', 'price_prefix' => 'À partir de', 'price' => '2 000 FCFA', 'button_label' => 'J’achète', 'button_url' => '/shop?cat=nettoyants-multi-usages', 'image' => 'img/home/hero-maison.jpg', 'badge' => '', 'script' => ''],
+                        ['layout' => 'promo', 'theme' => 'fs3', 'bg' => '#015e6e', 'tone' => 'light', 'tag' => 'Soins & douceur', 'eyebrow' => 'Le Petit Marseillais', 'title' => 'Prenez soin', 'highlight' => 'de vous', 'text' => 'Laits corps et gels douche pour toute la famille.', 'price_prefix' => 'À partir de', 'price' => '3 500 FCFA', 'button_label' => 'J’achète', 'button_url' => '/shop?cat=soins-du-corps-douche', 'image' => 'img/home/hero-soins.jpg', 'badge' => '', 'script' => ''],
                         ['layout' => 'promo', 'theme' => 'fs1', 'bg' => '#4ea725', 'tone' => 'dark', 'tag' => 'Offre spéciale', 'eyebrow' => 'Vive les fêtes', 'title' => 'Méga déstockage', 'highlight' => 'Tout doit disparaître !', 'text' => 'Stock limité, profitez-en vite.', 'price_prefix' => 'À partir de', 'price' => '1 500 FCFA', 'button_label' => 'J’achète', 'button_url' => '/best-deals', 'image' => 'img/home/hero-fetes.jpg', 'badge' => '', 'script' => ''],
                     ], 'fields' => [
                         'layout' => ['type' => 'select', 'label' => 'Mise en page', 'options' => ['feature' => 'Vedette (pastille + texte manuscrit)', 'promo' => 'Promotion (pastille de remise)']],
@@ -188,8 +188,8 @@ class SettingsSchema
                     'season_tiles' => ['type' => 'list', 'label' => 'Tuiles du bloc thématique', 'default' => [
                         ['label' => 'Ventes flash', 'url' => '/best-deals', 'image' => '', 'bg' => '#15833b'],
                         ['label' => 'Nouveautés', 'url' => '/new-arrivals', 'image' => '', 'bg' => '#e8452c'],
-                        ['label' => 'Entretien', 'url' => '/shop?cat=entretien', 'image' => '', 'bg' => '#0a5226'],
-                        ['label' => 'Bien-être', 'url' => '/shop?cat=bienetre', 'image' => '', 'bg' => '#c9941a'],
+                        ['label' => 'Entretien', 'url' => '/shop?cat=nettoyants-multi-usages', 'image' => '', 'bg' => '#0a5226'],
+                        ['label' => 'Bien-être', 'url' => '/shop?cat=soins-du-corps-douche', 'image' => '', 'bg' => '#c9941a'],
                     ], 'fields' => [
                         'label' => ['type' => 'text', 'label' => 'Libellé'],
                         'url' => ['type' => 'text', 'label' => 'Lien'],
@@ -220,9 +220,9 @@ class SettingsSchema
                     'clean_test_button' => ['type' => 'text', 'label' => 'Test de propreté : bouton', 'default' => 'Voir les produits'],
                     'featured_count' => ['type' => 'number', 'label' => 'Nombre de produits à la une', 'default' => 6, 'rules' => ['required', 'integer', 'min:1', 'max:24']],
                     'home_banners' => ['type' => 'list', 'label' => 'Bannières', 'default' => [
-                        ['style' => 'fb-peach2', 'title' => 'Une maison qui sent bon, à prix déstockés', 'text' => 'Ambi Pur, Febreze, désinfectants et nettoyants.', 'button_label' => 'Acheter', 'url' => '/shop?cat=maison', 'image' => 'img/home/ban-maison.jpg', 'badge' => 'auto:maison'],
-                        ['style' => 'fb-cream', 'title' => 'Soins & bien-être, plus de douceur', 'text' => '', 'button_label' => 'Acheter les soins', 'url' => '/shop?cat=soins', 'image' => 'img/home/ban-soins.jpg', 'badge' => ''],
-                        ['style' => 'fb-pink', 'title' => 'Linge propre, parfum de frais', 'text' => '', 'button_label' => 'Acheter les lessives', 'url' => '/shop?cat=lessive', 'image' => 'img/home/ban-lessive.jpg', 'badge' => ''],
+                        ['style' => 'fb-peach2', 'title' => 'Une maison qui sent bon, à prix déstockés', 'text' => 'Ambi Pur, Febreze, désinfectants et nettoyants.', 'button_label' => 'Acheter', 'url' => '/shop?cat=nettoyants-multi-usages', 'image' => 'img/home/ban-maison.jpg', 'badge' => 'auto:maison'],
+                        ['style' => 'fb-cream', 'title' => 'Soins & bien-être, plus de douceur', 'text' => '', 'button_label' => 'Acheter les soins', 'url' => '/shop?cat=soins-du-corps-douche', 'image' => 'img/home/ban-soins.jpg', 'badge' => ''],
+                        ['style' => 'fb-pink', 'title' => 'Linge propre, parfum de frais', 'text' => '', 'button_label' => 'Acheter les lessives', 'url' => '/shop?cat=lessive-linge', 'image' => 'img/home/ban-lessive.jpg', 'badge' => ''],
                         ['style' => 'fb-gold', 'title' => 'Bons plans du moment', 'text' => 'Nos plus fortes remises', 'button_label' => 'Voir les offres', 'url' => '/best-deals', 'image' => 'img/home/ban-offres.jpg', 'badge' => 'auto:all'],
                         ['style' => 'fb-light', 'title' => 'Propre, net et frais au quotidien', 'text' => 'Des produits d’hygiène et de propreté importés, fiables et abordables.', 'button_label' => 'En savoir plus', 'url' => '/page/about', 'image' => 'img/home/ban-fraicheur-2.jpg', 'badge' => ''],
                     ], 'fields' => [
@@ -249,7 +249,7 @@ class SettingsSchema
                     'clean_test_title' => ['type' => 'text', 'label' => 'Titre du test de propreté', 'default' => 'Le test de propreté ✨'],
                     'clean_test_text' => ['type' => 'textarea', 'label' => 'Texte du test de propreté', 'default' => 'Passez la souris (ou le doigt) sur la vitre sale pour la nettoyer et découvrir nos produits d’entretien.'],
                     'clean_test_image' => ['type' => 'image', 'label' => 'Image du test de propreté', 'default' => 'img/photos/hero-entretien.jpg'],
-                    'clean_test_url' => ['type' => 'text', 'label' => 'Lien du test de propreté', 'default' => '/shop?cat=entretien'],
+                    'clean_test_url' => ['type' => 'text', 'label' => 'Lien du test de propreté', 'default' => '/shop'],
                     'brands_enabled' => ['type' => 'boolean', 'label' => 'Afficher le bandeau des marques', 'default' => true],
                     'brands_title' => ['type' => 'text', 'label' => 'Titre du bandeau des marques', 'default' => 'Nos marques de confiance'],
                     'brands_limit' => ['type' => 'number', 'label' => 'Nombre maximum de marques', 'help' => '0 = toutes les marques mises en avant.', 'default' => 0, 'rules' => ['required', 'integer', 'min:0', 'max:100']],

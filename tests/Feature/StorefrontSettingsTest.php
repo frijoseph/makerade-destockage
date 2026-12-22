@@ -31,6 +31,12 @@ class StorefrontSettingsTest extends TestCase
         $this->get('/')->assertOk()->assertSee('<li class="drawer-all"><a href="'.route('shop').'"><span class="dcat dcat-all">', false)->assertSee('<span class="dcat" style="background:', false);
     }
 
+    public function test_the_clean_test_button_opens_the_whole_shop_not_an_empty_category(): void
+    {
+        $this->get('/')->assertOk()->assertSee('href="'.url('/shop').'" class="fh-btn ct-cta"', false);
+        $this->get('/shop')->assertOk()->assertSee('/product/', false);
+    }
+
     public function test_small_homepage_labels_can_be_edited(): void
     {
         $this->get('/')->assertOk()->assertSee('Essayez !')->assertSee('Voir toutes les marques');
