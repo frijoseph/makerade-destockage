@@ -149,7 +149,7 @@ class OrderPlacement
             $moves = $resolved;
             usort($moves, fn (array $a, array $b): int => [$a['product']->id, $a['variant']?->id ?? 0] <=> [$b['product']->id, $b['variant']?->id ?? 0]);
 
-            foreach ($moves as $line) {
+            foreach (Inventory::tracking() ? $moves : [] as $line) {
                 Inventory::move($line['product'], StockMovementType::Sale, -$line['quantity'], "Commande {$order->number}", $order, $placedBy, $line['variant']);
             }
 
@@ -281,7 +281,7 @@ class OrderPlacement
                 $items = $locked->items()->with(['product', 'variant'])->get()->sortBy(fn ($item): array => [$item->product_id ?? 0, $item->variant_id ?? 0]);
 
                 foreach ($items as $item) {
-                    if (! $item->product) {
+                    if (! $item->product || ! Inventory::tracking()) {
                         continue;
                     }
 

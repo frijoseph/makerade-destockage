@@ -8,6 +8,7 @@ use App\Models\Setting;
 use App\Models\User;
 use App\PageType;
 use App\Support\Catalog;
+use App\Support\Inventory;
 use App\Support\Money;
 use App\Support\RichText;
 use App\Support\ShopSettings;
@@ -463,7 +464,7 @@ class ChatBot
     private static function productsReply(array $products, string $intro = 'Voici ce que j’ai trouvé :', ?string $seeAll = null): array
     {
         $lines = collect($products)->map(function (array $product): string {
-            $stock = (int) ($product['stock'] ?? 0);
+            $stock = Inventory::unitsOf($product);
             $price = ! empty($product['price_from']) ? 'dès '.Money::format($product['price_from']) : Money::format($product['price']);
 
             return "- **{$product['name']}** ".($product['variant'] ? "({$product['variant']}) " : '')."— {$price} — ".($stock <= 0 ? 'en rupture' : ($stock <= 5 ? "plus que {$stock} en stock" : 'en stock'));

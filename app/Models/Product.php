@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Support\EventOffers;
+use App\Support\Inventory;
 use App\Support\RichText;
 use Database\Factories\ProductFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
@@ -115,6 +116,10 @@ class Product extends Model
      */
     public function sellableStock(): int
     {
+        if (! Inventory::tracking()) {
+            return PHP_INT_MAX;
+        }
+
         return $this->hasVariants()
             ? (int) $this->variants->where('is_active', true)->sum('stock')
             : $this->stock;
@@ -219,7 +224,7 @@ class Product extends Model
             'label' => $this->label ?? $this->name,
             'is_new' => $this->is_new,
             'hot' => $this->is_hot,
-            'stock' => $this->sellableStock(),
+            'stock' => Inventory::tracking() ? $this->sellableStock() : null,
             'sold' => (int) ($this->sold ?? 0),
             'description' => $this->description,
             'meta_title' => $this->meta_title,
@@ -250,7 +255,7 @@ class Product extends Model
                 'options' => array_values(array_filter([$variant->option1, $variant->option2, $variant->option3], fn ($option): bool => $option !== null && $option !== '')),
                 'price' => $variant->effectivePrice(),
                 'old_price' => $variant->effectiveOldPrice(),
-                'stock' => $variant->stock,
+                'stock' => Inventory::tracking() ? $variant->stock : null,
                 'image' => $variant->image_url,
             ])->all();
 

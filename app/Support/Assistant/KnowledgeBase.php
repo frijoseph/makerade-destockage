@@ -10,6 +10,7 @@ use App\PageType;
 use App\PaymentMethod;
 use App\Support\Catalog;
 use App\Support\EventOffers;
+use App\Support\Inventory;
 use App\Support\Money;
 use App\Support\Phone;
 use App\Support\RichText;
@@ -268,7 +269,7 @@ class KnowledgeBase
         $lines = ['## Catalogue ('.count(Catalog::products())." produits)\nCatégories : {$categories}\nMarques : {$brands}\nProduits à connaître pour cette conversation (nom — format — prix — disponibilité — lien) :"];
 
         foreach ($products as $product) {
-            $stock = (int) ($product['stock'] ?? 0);
+            $stock = Inventory::unitsOf($product);
             $line = "- {$product['name']} — {$product['variant']} — ".Money::format($product['price'])
                 .($product['old_price'] ? ' (au lieu de '.Money::format($product['old_price']).')' : '')
                 .' — '.($stock <= 0 ? 'en rupture' : ($stock <= 5 ? "plus que {$stock} en stock" : 'en stock'))

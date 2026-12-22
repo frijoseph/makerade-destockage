@@ -6,6 +6,11 @@
 @section('subheading', 'Arrivages, inventaires et pertes. Les ventes et annulations sont enregistrées automatiquement.')
 
 @section('content')
+@unless (\App\Support\Inventory::tracking())
+<section class="card" role="status">
+    <p class="empty" style="margin: 0; text-align: left"><b>La gestion de stock est désactivée.</b> Les ventes ne décomptent plus rien et aucun produit n’est en rupture ; les quantités ci-dessous restent celles saisies. Réactivez-la dans Réglages → Boutique.</p>
+</section>
+@endunless
 <section class="kpis" style="grid-template-columns: repeat(3, minmax(0, 1fr))">
     <x-admin.kpi tone="blue" icon="box" label="Unités en stock" :value="number_format($units, 0, ',', ' ')" :caption="$products->count().' références'" />
     <x-admin.kpi tone="violet" icon="wallet" label="Valeur du stock" :value="Money::format($stockValue)" caption="au prix d’achat (ou de vente à défaut)" />

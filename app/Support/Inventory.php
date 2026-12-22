@@ -5,6 +5,7 @@ namespace App\Support;
 use App\Models\Order;
 use App\Models\Product;
 use App\Models\ProductVariant;
+use App\Models\Setting;
 use App\Models\StockMovement;
 use App\Models\User;
 use App\StockMovementType;
@@ -16,6 +17,24 @@ use Illuminate\Support\Facades\DB;
  */
 class Inventory
 {
+    /**
+     * Whether the shop counts its stock (one switch for every product). Off: nothing is deducted and nothing runs out.
+     */
+    public static function tracking(): bool
+    {
+        return (bool) Setting::get('stock_management_enabled');
+    }
+
+    /**
+     * Units available according to a storefront product array; unlimited when stock management is off.
+     *
+     * @param  array<string, mixed>  $product
+     */
+    public static function unitsOf(array $product): int
+    {
+        return static::tracking() ? (int) ($product['stock'] ?? 0) : PHP_INT_MAX;
+    }
+
     /**
      * Applies a signed quantity to a product's stock and records the movement.
      *

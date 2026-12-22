@@ -147,7 +147,7 @@ class Seo
             'url' => route('product', $product['slug']),
             'priceCurrency' => (string) Setting::get('currency_code'),
             'price' => number_format((float) $product['price'], 2, '.', ''),
-            'availability' => ($product['stock'] ?? 0) > 0 ? 'https://schema.org/InStock' : 'https://schema.org/OutOfStock',
+            'availability' => Inventory::unitsOf($product) > 0 ? 'https://schema.org/InStock' : 'https://schema.org/OutOfStock',
             'itemCondition' => 'https://schema.org/NewCondition',
             'seller' => ['@type' => 'Organization', 'name' => (string) Setting::get('shop_name')],
         ];

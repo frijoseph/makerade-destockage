@@ -6,6 +6,7 @@ use App\Models\AiConversation;
 use App\Models\AiMessage;
 use App\Models\Setting;
 use App\Models\User;
+use App\Support\Inventory;
 use App\Support\Money;
 use Illuminate\Support\Str;
 use RuntimeException;
@@ -176,7 +177,7 @@ class Assistant
                 'image' => $product['image'] ?? null,
                 'url' => route('product', $product['slug']),
                 'has_variants' => ! empty($product['variants']),
-                'in_stock' => (int) ($product['stock'] ?? 0) > 0,
+                'in_stock' => Inventory::unitsOf($product) > 0,
             ])->values()->all();
     }
 

@@ -144,6 +144,10 @@ class SalesInsights
      */
     private function stockRisks(): array
     {
+        if (! Inventory::tracking()) {
+            return [];
+        }
+
         $coverLimit = max(1, (int) Setting::get('report_cover_days'));
         $days = max(1, $this->report->days());
 

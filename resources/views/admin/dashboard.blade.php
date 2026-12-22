@@ -65,8 +65,12 @@
                  :change="$totals['orders_change']" caption="vs période précédente" :spark="$dailyOrders->values()->all()" />
     <x-admin.kpi tone="orange" icon="pie" label="Panier moyen" :value="Money::format($totals['average_basket'])"
                  :change="$totals['average_basket_change']" caption="vs période précédente" :spark="$dailyRevenue->values()->all()" />
+    @if ($stockTracking)
     <x-admin.kpi tone="blue" icon="box" label="Stock sain" :value="$stockHealth['healthy_rate'].' %'" :progress="$stockHealth['healthy_rate']"
                  :caption="$stockHealth['low'].' en alerte · '.$stockHealth['out'].' en rupture sur '.$stockHealth['active']" />
+    @else
+    <x-admin.kpi tone="blue" icon="box" label="Gestion de stock" value="Désactivée" caption="Produits toujours disponibles" />
+    @endif
 </section>
 
 <section class="quick">
@@ -198,6 +202,7 @@
     </div>
 </section>
 
+@if ($stockTracking)
 <section class="banner">
     <span class="banner-ic"><x-admin.icon :name="$lowStockProducts->isEmpty() ? 'trend-up' : 'alert'" :size="30" :stroke="2" /></span>
     <div>
@@ -213,4 +218,5 @@
     </div>
     <div class="banner-art" aria-hidden="true"><i></i><i></i><i></i><span></span></div>
 </section>
+@endif
 @endsection
