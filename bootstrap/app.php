@@ -3,6 +3,7 @@
 use App\Http\Middleware\EnsureUserCanAccessAdmin;
 use App\Http\Middleware\ForcePasswordChange;
 use App\Http\Middleware\LogoutDeactivatedUser;
+use App\Http\Middleware\MaintenanceMode;
 use App\Http\Middleware\SecurityHeaders;
 use App\Http\Middleware\TrackVisit;
 use Illuminate\Foundation\Application;
@@ -27,7 +28,7 @@ return Application::configure(basePath: dirname(__DIR__))
             'password.fresh' => ForcePasswordChange::class,
         ]);
 
-        $middleware->web(append: [SecurityHeaders::class, LogoutDeactivatedUser::class, TrackVisit::class]);
+        $middleware->web(append: [MaintenanceMode::class, SecurityHeaders::class, LogoutDeactivatedUser::class, TrackVisit::class]);
 
         $middleware->redirectGuestsTo(fn (Request $request) => $request->is('admin*') ? route('admin.login') : route('account'));
         $middleware->redirectUsersTo(fn () => route('account'));

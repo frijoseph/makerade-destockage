@@ -7,6 +7,7 @@ use App\Http\Controllers\Auth;
 use App\Http\Controllers\CheckoutController;
 use App\Http\Controllers\ContactController;
 use App\Http\Controllers\EventController;
+use App\Http\Controllers\MaintenanceAccessController;
 use App\Http\Controllers\PaymentController;
 use App\Http\Controllers\PromoController;
 use App\Http\Controllers\PushController;
@@ -16,6 +17,8 @@ use App\Http\Controllers\ShopController;
 use App\Http\Controllers\TrackController;
 use Illuminate\Routing\RedirectController;
 use Illuminate\Support\Facades\Route;
+
+Route::post('/acces-maintenance', MaintenanceAccessController::class)->middleware('throttle:6,1')->name('maintenance.access');
 
 Route::get('/', [ShopController::class, 'home'])->name('home');
 Route::get('/shop', [ShopController::class, 'shop'])->name('shop');

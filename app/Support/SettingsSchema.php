@@ -419,6 +419,19 @@ class SettingsSchema
                     ]],
                 ],
             ],
+            'maintenance' => [
+                'label' => 'Maintenance',
+                'icon' => 'settings',
+                'fields' => [
+                    'maintenance_enabled' => ['type' => 'boolean', 'label' => 'Activer la page de maintenance', 'help' => 'Activée : les visiteurs voient la page « bientôt disponible » à la place de la boutique. L’équipe connectée au back-office et les personnes qui saisissent le mot de passe d’accès voient le site normalement.', 'default' => false],
+                    'maintenance_title' => ['type' => 'text', 'label' => 'Titre de la page', 'default' => 'Site en maintenance', 'rules' => ['required', 'max:120']],
+                    'maintenance_message' => ['type' => 'textarea', 'label' => 'Message', 'default' => 'Nous mettons la boutique à jour : produits, prix et livraison. Elle sera bientôt de nouveau disponible. Merci de votre patience !', 'rules' => ['required', 'max:600']],
+                    'maintenance_eta' => ['type' => 'text', 'label' => 'Retour prévu (facultatif)', 'help' => 'Ex. : Retour prévu lundi à 8h00. Laissez vide pour ne rien afficher.', 'default' => '', 'rules' => ['nullable', 'max:120']],
+                    'maintenance_show_contact' => ['type' => 'boolean', 'label' => 'Afficher le téléphone et l’e-mail de la boutique', 'default' => true],
+                    'maintenance_access_label' => ['type' => 'text', 'label' => 'Lien d’accès (en haut à droite)', 'default' => 'Accéder au site', 'rules' => ['required', 'max:40']],
+                    'maintenance_password' => ['type' => 'secret', 'label' => 'Mot de passe d’accès au site', 'help' => 'Demandé quand on clique sur le lien d’accès. Stocké chiffré, jamais réaffiché. Sans mot de passe, le lien d’accès n’apparaît pas.', 'default' => ''],
+                ],
+            ],
             'security' => [
                 'label' => 'Sécurité des comptes',
                 'icon' => 'settings',
