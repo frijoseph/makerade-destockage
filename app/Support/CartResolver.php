@@ -69,6 +69,18 @@ class CartResolver
     }
 
     /**
+     * Part of the cart already sold at a reduced price, which promo codes must not discount again.
+     *
+     * @param  array<string, int|string>  $items
+     */
+    public static function reducedAmount(array $items): float
+    {
+        $lines = static::lines($items);
+
+        return $lines === null ? 0.0 : Promotions::reducedAmount(OrderPlacement::resolveLines($lines));
+    }
+
+    /**
      * Server-side subtotal of a cart (used by the promotion preview).
      *
      * @param  array<string, int|string>  $items

@@ -28,6 +28,14 @@
     <div class="bubbles" data-bubbles="14" aria-hidden="true"></div>
     <div class="hero-track" id="heroTrack">
         @foreach ($slides as $i => $slide)
+            @if (($slide['layout'] ?? '') === 'banner' && ($bannerImage = $shop->imageUrl($slide['image'] ?? null)))
+                <div class="slide fs banner {{ $i === 0 ? 'is-active' : '' }}" data-fx="{{ $shop->hero_text_effect }}">
+                    <a href="{{ $shop->link($slide['button_url'] ?? '/shop') }}" aria-label="{{ $shop->interpolate($slide['title'] ?? '') }}">
+                        <img src="{{ $bannerImage }}" alt="{{ $shop->interpolate($slide['title'] ?? '') }}" width="2048" height="768" @if ($i === 0) fetchpriority="high" @else loading="lazy" @endif>
+                    </a>
+                </div>
+                @continue
+            @endif
             @php
                 $words = array_values(array_filter(array_map('trim', explode('|', $shop->interpolate($slide['highlight'] ?? '')))));
                 $badge = Catalog::badge($slide['badge'] ?? null);

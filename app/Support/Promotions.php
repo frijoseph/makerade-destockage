@@ -16,6 +16,35 @@ use DomainException;
 class Promotions
 {
     /**
+     * Amount of the cart lines already sold at a reduced price (crossed-out price), which a promo code must not discount a second time.
+     * Zero when the shop allows codes on reduced products (setting « coupon_exclude_reduced »).
+     *
+     * @param  list<array<string, mixed>>  $resolved  lines from OrderPlacement::resolveLines()
+     */
+    public static function reducedAmount(array $resolved): float
+    {
+        if (! Setting::get('coupon_exclude_reduced')) {
+            return 0.0;
+        }
+
+        $amount = 0.0;
+
+        foreach ($resolved as $line) {
+            if (! empty($line['pack']) || ! isset($line['product'])) {
+                continue;
+            }
+
+            $old = ($line['variant'] ?? null) ? $line['variant']->effectiveOldPrice() : $line['product']->old_price;
+
+            if ($old !== null && (float) $old > (float) $line['unit_price']) {
+                $amount += $line['unit_price'] * $line['quantity'];
+            }
+        }
+
+        return $amount;
+    }
+
+    /**
      * Resolves the promotion for a cart: the typed code, or else the best automatic promotion.
      *
      * @return array{coupon: Coupon|null, discount: float, free_shipping: bool, auto: bool}

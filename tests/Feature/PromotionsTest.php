@@ -109,6 +109,20 @@ class PromotionsTest extends TestCase
         $this->assertSame(0, Coupon::query()->first()->used_count);
     }
 
+    public function test_a_promo_code_does_not_discount_products_that_are_already_reduced(): void
+    {
+        Product::factory()->create(['slug' => 'savon-promo', 'price' => 20, 'old_price' => 30, 'stock' => 50]);
+        Coupon::factory()->create(['code' => 'BIENVENUE10', 'value' => 10]);
+
+        $preview = $this->postJson(route('promo.coupon'), ['code' => 'BIENVENUE10', 'items' => ['savon-test' => 1, 'savon-promo' => 1]])->assertOk();
+        $this->assertEquals(2, $preview->json('discount'));
+
+        Setting::putMany(['coupon_exclude_reduced' => false]);
+
+        $preview = $this->postJson(route('promo.coupon'), ['code' => 'BIENVENUE10', 'items' => ['savon-test' => 1, 'savon-promo' => 1]])->assertOk();
+        $this->assertEquals(4, $preview->json('discount'));
+    }
+
     public function test_admin_manages_coupons_from_the_modal(): void
     {
         $this->actingAs(User::factory()->admin()->create());

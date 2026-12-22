@@ -98,7 +98,7 @@ class OrderPlacement
             $offers = $channel === OrderChannel::Web ? EventOffers::discountFor($resolved) : ['amount' => 0.0];
             $hasPack = array_filter($resolved, fn (array $line): bool => ! empty($line['pack'])) !== [];
             $promotion = $channel === OrderChannel::Web
-                ? Promotions::resolveWithOffers($subtotal, $offers['amount'], $hasPack, $couponCode, $buyer->phone)
+                ? Promotions::resolveWithOffers($subtotal - Promotions::reducedAmount($resolved), $offers['amount'], $hasPack, $couponCode, $buyer->phone)
                 : ['coupon' => null, 'discount' => 0.0, 'free_shipping' => false];
             $coupon = $promotion['coupon'] ? static::consumeCoupon($promotion['coupon'], $subtotal, $buyer->phone) : null;
 

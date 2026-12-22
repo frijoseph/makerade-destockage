@@ -51,7 +51,7 @@ class PromoController extends Controller
         $offers = CartResolver::offerDiscount($data['items']);
 
         try {
-            $promotion = Promotions::resolveWithOffers($subtotal, $offers['amount'], CartResolver::hasPack($data['items']), $data['code'] ?? null, $data['phone'] ?? null);
+            $promotion = Promotions::resolveWithOffers($subtotal - CartResolver::reducedAmount($data['items']), $offers['amount'], CartResolver::hasPack($data['items']), $data['code'] ?? null, $data['phone'] ?? null);
         } catch (DomainException $exception) {
             return response()->json(['message' => $exception->getMessage()], 422);
         }
