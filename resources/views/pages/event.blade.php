@@ -51,7 +51,8 @@
                     @if ($offer['badge'] || $offer['percent'])
                         <span class="ev-tag ev-fx-{{ $event->effect }}">{{ $offer['badge'] ?: '-'.$offer['percent'].' %' }}</span>
                     @endif
-                    @if ($offer['mode'] === 'pack')<a class="ev-media" href="{{ $offer['url'] }}" aria-label="{{ $offer['title'] }} : voir le détail">@endif
+                    @php $detailUrl = $offer['mode'] === 'pack' ? $offer['url'] : (count($offer['items']) === 1 ? route('product', $offer['items'][0]['slug']) : null); @endphp
+                    @if ($detailUrl)<a class="ev-media" href="{{ $detailUrl }}" aria-label="{{ $offer['title'] }} : voir le détail">@endif
                     @if ($offer['image'])
                         <div class="ev-photo"><img src="{{ $offer['image'] }}" alt="{{ $offer['title'] }}" width="600" height="600" loading="lazy" decoding="async"></div>
                     @else
@@ -67,9 +68,9 @@
                             <span class="ev-front"><i></i></span>
                         </div>
                     @endif
-                    @if ($offer['mode'] === 'pack')</a>@endif
+                    @if ($detailUrl)</a>@endif
                     <div class="ev-body">
-                        <h3>@if ($offer['mode'] === 'pack')<a href="{{ $offer['url'] }}">{{ $offer['title'] }}</a>@else{{ $offer['title'] }}@endif</h3>
+                        <h3>@if ($detailUrl)<a href="{{ $detailUrl }}">{{ $offer['title'] }}</a>@else{{ $offer['title'] }}@endif</h3>
                         @if ($offer['text'])<p>{{ $offer['text'] }}</p>@endif
                         <ul class="ev-items">@foreach ($offer['items'] as $item)<li>{{ $item['qty'] > 1 ? $item['qty'].' × ' : '' }}@if ($offer['mode'] === 'pack'){{ $item['name'] }}@else<a href="{{ route('product', $item['slug']) }}">{{ $item['name'] }}</a>@endif</li>@endforeach</ul>
                         <div class="ev-price"><b>{{ $shop->money($offer['price']) }}</b>@if ($offer['old_price'])<s>{{ $shop->money($offer['old_price']) }}</s>@endif</div>

@@ -393,7 +393,7 @@ body{background:#fdfdfd;color:var(--ink)}
 .ev-burst span{position:relative;display:grid;text-align:center;color:#fff;line-height:1.05;animation:evSpin 14s linear infinite reverse}
 .ev-burst small{font-size:10px;font-weight:800;letter-spacing:.04em}.ev-burst b{font-size:25px;font-weight:900;color:#ffe27a}
 .ev-ticker{overflow:hidden;background:var(--ev-rb);color:#fff;font-weight:800;font-size:14px;white-space:nowrap}
-.ev-ticker-track{display:flex;width:max-content;animation:evMarquee 26s linear infinite}
+.ev-ticker-track{display:flex;width:max-content;animation:evMarquee 90s linear infinite}
 .ev-ticker-track>div{display:flex;flex:none}.ev-ticker span{padding:9px 26px;display:inline-flex;gap:8px;align-items:center}.ev-ticker i{font-style:normal;color:#ffe27a}.ev-ticker b{color:#ffe27a}
 @keyframes evMarquee{to{transform:translateX(-50%)}}
 .ev-slider-wrap{background:color-mix(in srgb,var(--ev-ac) 14%,#fff7ec);padding:14px 0}
