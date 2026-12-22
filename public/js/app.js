@@ -255,7 +255,7 @@
     }
     const left = t.free - t.sub;
     $('#shipBar').style.width = (t.free ? Math.min(100, t.sub / t.free * 100) : 0) + '%';
-    $('#shipNote').textContent = t.sub === 0 ? '' : t.pending ? 'Choisissez votre zone de livraison pour connaître les frais.' : !t.free ? '' : left <= 0 ? '🎉 Livraison gratuite débloquée !' : `Ajoutez ${money(left)} pour la livraison gratuite.`;
+    $('#shipNote').textContent = t.sub === 0 ? '' : t.pending ? `Les frais dépendent de votre quartier (zone de livraison)\u00a0: par exemple ${zones.slice(0, 3).map(z => z.name).join(', ')}. Cliquez sur « Passer la commande » puis choisissez le vôtre dans la liste pour voir le tarif exact.` : !t.free ? '' : left <= 0 ? '🎉 Livraison gratuite débloquée !' : `Ajoutez ${money(left)} pour la livraison gratuite.`;
     const info = $('#zoneInfo');
     if (info) info.textContent = t.zone ? `Livraison à ${t.zone.name}${t.zone.delay ? ' · ' + t.zone.delay : ''}` : '';
   }

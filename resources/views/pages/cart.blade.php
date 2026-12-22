@@ -12,7 +12,7 @@
                 <h3>Livraison</h3>
                 <label>Nom complet<input name="name" required autocomplete="name" placeholder="Prénom et nom"></label>
                 <label>Téléphone <x-phone-input name="phone" required /></label>
-                <label>Ville<input name="city" required autocomplete="address-level2" value="" placeholder="Choisissez votre zone" list="deliveryCities"></label>
+                <label>Votre quartier (zone de livraison)<input name="city" required autocomplete="address-level2" value="" placeholder="Tapez puis choisissez dans la liste" list="deliveryCities"></label>
                 <datalist id="deliveryCities">@foreach ($shop->zones() as $zone)<option value="{{ $zone['name'] }}">@endforeach</datalist>
                 <label>Adresse / point de repère<input name="address" required autocomplete="street-address" placeholder="Quartier, rue, repère"></label>
                 <fieldset class="pay-field">
