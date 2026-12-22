@@ -26,6 +26,11 @@ class StorefrontSettingsTest extends TestCase
         $this->seed([CatalogSeeder::class, PageSeeder::class]);
     }
 
+    public function test_the_mobile_menu_starts_with_a_shop_link_listing_every_product(): void
+    {
+        $this->get('/')->assertOk()->assertSee('<li class="drawer-all"><a href="'.route('shop').'">Boutique</a></li>', false);
+    }
+
     public function test_small_homepage_labels_can_be_edited(): void
     {
         $this->get('/')->assertOk()->assertSee('Essayez !')->assertSee('Voir toutes les marques');

@@ -68,6 +68,7 @@
     <div class="drawer-head">@include('partials.logo')<button class="icon-btn" id="drawerClose" aria-label="Fermer"><x-icon name="x" :size="22" /></button></div>
     <h4>Catégories</h4>
     <ul class="drawer-cats">
+        <li class="drawer-all"><a href="{{ route('shop') }}">Boutique</a></li>
         @foreach ($shop->eventLinks() as $ev)
             <li class="ev-drawer"><a href="{{ $ev['url'] }}" class="ev-fx-{{ $ev['effect'] }}" style="color: {{ $ev['ribbon'] }}">★ {{ $ev['label'] }}@if ($ev['badge'])<small class="ev-dbadge" style="background: {{ $ev['accent'] }}">{{ $ev['badge'] }}</small>@endif</a></li>
         @endforeach
