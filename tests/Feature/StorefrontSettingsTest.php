@@ -12,6 +12,7 @@ use App\Support\OrderPlacement;
 use Database\Seeders\CatalogSeeder;
 use Database\Seeders\PageSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Once;
 use Tests\TestCase;
 
 class StorefrontSettingsTest extends TestCase
@@ -161,5 +162,25 @@ class StorefrontSettingsTest extends TestCase
             ->assertSee('<h4>Aide</h4>', false)
             ->assertSee('FAQ')
             ->assertSee('Entretien ménager');
+    }
+
+    public function test_the_free_delivery_mention_can_be_hidden_without_removing_the_free_delivery_itself(): void
+    {
+        $product = Product::factory()->create();
+        Setting::putMany(['free_shipping_threshold' => 25000, 'free_shipping_show' => true]);
+
+        $this->get(route('home'))->assertSee('Livraison offerte dès');
+        $this->get(route('product', $product->slug))->assertSee('Livraison gratuite dès');
+
+        Setting::putMany(['free_shipping_show' => false]);
+        Once::flush();
+
+        $home = $this->get(route('home'))->assertOk();
+        $this->assertStringNotContainsString('Livraison offerte dès', $home->getContent());
+        $home->assertSee('"showFree":false', false)->assertSee('"freeFrom":25000', false);
+
+        $page = $this->get(route('product', $product->slug))->assertOk();
+        $this->assertStringNotContainsString('Livraison gratuite dès', $page->getContent());
+        $page->assertSee('Paiement 100 % sécurisé');
     }
 }

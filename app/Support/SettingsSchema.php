@@ -122,6 +122,7 @@ class SettingsSchema
                 'fields' => [
                     'shipping_fee' => ['type' => 'number', 'label' => 'Frais de livraison', 'default' => 1500, 'rules' => ['required', 'numeric', 'min:0']],
                     'free_shipping_threshold' => ['type' => 'number', 'label' => 'Livraison offerte dès', 'help' => '0 = jamais offerte. Montant en FCFA.', 'default' => 25000, 'rules' => ['required', 'numeric', 'min:0']],
+                    'free_shipping_show' => ['type' => 'boolean', 'label' => 'Afficher « livraison offerte dès… » sur le site', 'help' => 'Activé : la mention apparaît dans la barre d’annonces, sur les fiches produit et dans la barre de progression du panier. Désactivé : toutes ces mentions disparaissent, mais la livraison reste offerte au-delà du montant ci-dessus.', 'default' => true],
                     'delivery_delay' => ['type' => 'text', 'label' => 'Délai de livraison standard', 'default' => '2 à 4 jours ouvrés'],
                     'return_days' => ['type' => 'number', 'label' => 'Délai de retour (jours)', 'default' => 30, 'rules' => ['required', 'integer', 'min:0']],
                     'restrict_to_zones' => ['type' => 'boolean', 'label' => 'Livrer uniquement les villes du tableau ci-dessus', 'help' => 'Si activé, une commande vers une ville absente du tableau est refusée.', 'default' => false],

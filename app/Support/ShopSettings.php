@@ -384,12 +384,28 @@ class ShopSettings
      */
     public function announcements(): array
     {
+        return $this->announcementsFor((bool) Setting::get('free_shipping_show'));
+    }
+
+    /**
+     * Whether a message is a « free delivery from … » mention (hidden when the shop switches those off).
+     */
+    public function mentionsFreeShipping(string $text): bool
+    {
+        return str_contains($text, '{free_shipping_threshold}') || preg_match('/livraison\s+(offerte|gratuite)/iu', $text) === 1;
+    }
+
+    /**
+     * @return list<array{icon: string, text: string, url: string, image: string|null}>
+     */
+    private function announcementsFor(bool $withFreeShipping): array
+    {
         if (! Setting::get('announcement_enabled')) {
             return [];
         }
 
         return collect((array) Setting::get('announcement_items'))
-            ->filter(fn (array $item): bool => ($item['text'] ?? '') !== '')
+            ->filter(fn (array $item): bool => ($item['text'] ?? '') !== '' && ($withFreeShipping || ! $this->mentionsFreeShipping((string) $item['text'])))
             ->map(fn (array $item): array => [
                 'icon' => $item['icon'] ?? 'tag',
                 'text' => Setting::interpolate($item['text']),
@@ -412,7 +428,7 @@ class ShopSettings
             'primary' => (string) Setting::get('theme_color'),
             'assistant' => $this->assistantConfig(),
             'whatsapp' => WhatsApp::config(),
-            'shipping' => ['fee' => (float) Setting::get('shipping_fee'), 'freeFrom' => (float) Setting::get('free_shipping_threshold')],
+            'shipping' => ['fee' => (float) Setting::get('shipping_fee'), 'freeFrom' => (float) Setting::get('free_shipping_threshold'), 'showFree' => (bool) Setting::get('free_shipping_show')],
             'zones' => $this->zones(),
             'phone' => [
                 'default' => Phone::defaultIso(),

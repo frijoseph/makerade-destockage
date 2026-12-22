@@ -6,7 +6,7 @@
   const $$ = (s, c = document) => [...c.querySelectorAll(s)];
   const SHOP = window.MK_SHOP || {};
   const money = window.mkMoney || (n => Number(n).toFixed(2));
-  const FREE_SHIP = SHOP.shipping?.freeFrom ?? 0, SHIP_FEE = SHOP.shipping?.fee ?? 0;
+  const FREE_SHIP = SHOP.shipping?.freeFrom ?? 0, SHIP_FEE = SHOP.shipping?.fee ?? 0, SHOW_FREE = SHOP.shipping?.showFree !== false;
   const safe = (fn, d) => { try { return fn(); } catch (e) { return d; } };
   const load = (k, d) => safe(() => JSON.parse(localStorage.getItem(k)) ?? d, d);
   const save = (k, v) => safe(() => localStorage.setItem(k, JSON.stringify(v)));
@@ -254,8 +254,9 @@
       }
     }
     const left = t.free - t.sub;
+    $('#shipBar').parentElement.style.display = SHOW_FREE ? '' : 'none';
     $('#shipBar').style.width = (t.free ? Math.min(100, t.sub / t.free * 100) : 0) + '%';
-    $('#shipNote').textContent = t.sub === 0 ? '' : t.pending && t.unknown ? 'Cette zone n’est pas dans notre liste : l’équipe Makerade vous confirmera le prix de la livraison avant l’envoi. Il n’est pas inclus dans le total de la commande.' : t.pending ? `Les frais dépendent de votre quartier (zone de livraison)\u00a0: par exemple ${zones.slice(0, 3).map(z => z.name).join(', ')}. Cliquez sur « Passer la commande » puis choisissez le vôtre dans la liste pour voir le tarif exact.` : !t.free ? '' : left <= 0 ? '🎉 Livraison gratuite débloquée !' : `Ajoutez ${money(left)} pour la livraison gratuite.`;
+    $('#shipNote').textContent = t.sub === 0 ? '' : t.pending && t.unknown ? 'Cette zone n’est pas dans notre liste : l’équipe Makerade vous confirmera le prix de la livraison avant l’envoi. Il n’est pas inclus dans le total de la commande.' : t.pending ? `Les frais dépendent de votre quartier (zone de livraison)\u00a0: par exemple ${zones.slice(0, 3).map(z => z.name).join(', ')}. Cliquez sur « Passer la commande » puis choisissez le vôtre dans la liste pour voir le tarif exact.` : !t.free || !SHOW_FREE ? '' : left <= 0 ? '🎉 Livraison gratuite débloquée !' : `Ajoutez ${money(left)} pour la livraison gratuite.`;
     const info = $('#zoneInfo');
     if (info) info.textContent = t.zone ? `Livraison à ${t.zone.name}${t.zone.delay ? ' · ' + t.zone.delay : ''}` : '';
   }

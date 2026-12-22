@@ -71,7 +71,7 @@
             @endif
             <ul class="pd-perks">
                 @foreach ((array) $shop->product_perks as $perk)
-                    @continue(str_contains($perk['text'] ?? '', '{free_shipping_threshold}') && (float) $shop->free_shipping_threshold <= 0)
+                    @continue($shop->mentionsFreeShipping($perk['text'] ?? '') && ((float) $shop->free_shipping_threshold <= 0 || ! $shop->free_shipping_show))
                     <li><x-icon :name="$perk['icon'] ?? 'leaf'" :size="18" /> {{ $shop->interpolate($perk['text'] ?? '') }}</li>
                 @endforeach
             </ul>

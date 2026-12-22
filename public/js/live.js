@@ -71,7 +71,8 @@
         <div class="mi-r"><div class="mi-q"><button data-ms="-1" aria-label="Moins">−</button><span>${q}</span><button data-ms="1" aria-label="Plus">+</button></div><button class="mi-x" data-mrm>Retirer</button></div></div>`;
     }).join('') : '<div class="mini-empty"><span class="big">🧴</span>Votre panier est vide.<br>Ajoutez des produits pour commencer.</div>';
     const sub = st.sub(); $('#miniTotal').textContent = money(sub);
-    const FREE = SHOP.shipping?.freeFrom ?? 0;
+    const FREE = SHOP.shipping?.showFree === false ? 0 : (SHOP.shipping?.freeFrom ?? 0);
+    $('#miniBar').parentElement.style.display = SHOP.shipping?.showFree === false ? 'none' : '';
     $('#miniBar').style.width = (FREE ? Math.min(100, sub / FREE * 100) : 0) + '%';
     $('#miniNote').textContent = !sub || !FREE ? '' : sub >= FREE ? '🎉 Livraison gratuite débloquée !' : `Ajoutez ${money(FREE - sub)} pour la livraison gratuite.`;
   };
