@@ -284,7 +284,6 @@ class SettingsSchema
                         ['icon' => 'grid', 'title' => 'Large choix', 'text' => 'Entretien et bien-être au même endroit'],
                         ['icon' => 'leaf', 'title' => 'Qualité garantie', 'text' => 'Des marques reconnues et authentiques'],
                         ['icon' => 'truck', 'title' => 'Livraison rapide', 'text' => 'Partout en {delivery_zone}'],
-                        ['icon' => 'refresh', 'title' => 'Retours faciles', 'text' => 'Sous {return_days} jours'],
                         ['icon' => 'chat', 'title' => 'À votre écoute', 'text' => 'Réponse sous {response_time}'],
                     ], 'fields' => ['icon' => ['type' => 'select', 'label' => 'Icône', 'options' => $icons], 'title' => ['type' => 'text', 'label' => 'Titre'], 'text' => ['type' => 'text', 'label' => 'Texte']]],
                 ],
@@ -307,8 +306,7 @@ class SettingsSchema
                     'special_link_label' => ['type' => 'text', 'label' => 'Lien mis en avant (en-tête)', 'default' => 'Offres spéciales'],
                     'special_link_url' => ['type' => 'text', 'label' => 'Adresse du lien mis en avant', 'default' => '/best-deals'],
                     'footer_columns' => ['type' => 'list', 'label' => 'Colonnes du pied de page', 'help' => 'Un lien par ligne au format « Libellé | /adresse ». Le mot catégories seul liste les catégories actives.', 'default' => [
-                        ['title' => 'Boutique', 'links' => "catégories\nOffres spéciales | /best-deals"],
-                        ['title' => 'Service client', 'links' => "Suivre ma commande | /track-order\nRetours & remboursements | /page/returns\nLivraison | /page/shipping\nConditions générales | /page/terms\nContact | /contact"],
+                        ['title' => 'Service client', 'links' => "Suivre ma commande | /track-order\nLivraison | /page/shipping\nConditions générales | /page/terms\nContact | /contact"],
                         ['title' => 'Entreprise', 'links' => "À propos | /page/about\nMarques | /brands\nNos sites | /nos-sites\nBlog | /blogs\nConfidentialité | /page/privacy"],
                     ], 'fields' => ['title' => ['type' => 'text', 'label' => 'Titre'], 'links' => ['type' => 'textarea', 'label' => 'Liens']]],
                     'footer_script' => ['type' => 'text', 'label' => 'Texte manuscrit du pied de page', 'default' => 'Maison propre, vie sereine'],
@@ -331,7 +329,7 @@ class SettingsSchema
                     'print_signatures_enabled' => ['type' => 'boolean', 'label' => 'Cadres de signature', 'default' => true],
                     'print_signature_left' => ['type' => 'text', 'label' => 'Libellé de la signature de gauche', 'default' => 'Le livreur'],
                     'print_signature_right' => ['type' => 'text', 'label' => 'Libellé de la signature de droite', 'default' => 'Le client'],
-                    'print_footer' => ['type' => 'textarea', 'label' => 'Pied de page', 'help' => 'Valeurs automatiques possibles : {return_days}, {contact_phone}, {contact_email}, {shop_name}.', 'default' => 'Merci de votre confiance ! Retours sous {return_days} jours · {contact_phone}'],
+                    'print_footer' => ['type' => 'textarea', 'label' => 'Pied de page', 'help' => 'Valeurs automatiques possibles : {return_days}, {contact_phone}, {contact_email}, {shop_name}.', 'default' => 'Merci de votre confiance ! · {contact_phone}'],
                     'print_ticket_width' => ['type' => 'select', 'label' => 'Largeur du ticket de caisse', 'default' => '80mm', 'options' => ['58mm' => '58 mm (petite imprimante)', '80mm' => '80 mm (standard)']],
                     'print_auto_open' => ['type' => 'boolean', 'label' => 'Ouvrir la fenêtre d’impression automatiquement', 'default' => true],
                 ],
@@ -550,7 +548,7 @@ Jeux et surprises : des codes promo, une roue de la chance et des offres peuvent
                     'bot_sales_closing' => ['type' => 'textarea', 'label' => 'Phrase de conclusion après une recommandation (mode robot)', 'help' => 'Ajoutée après les produits proposés pour pousser vers la commande.', 'default' => 'Dites-moi « je commande » et je prends votre commande ici, en une minute : paiement à la livraison possible.'],
                     'bot_sales_objections' => ['type' => 'list', 'label' => 'Réponses aux hésitations (mode robot)', 'help' => 'Si le client écrit un de ces mots-clés, le robot rassure comme un vendeur.', 'default' => [
                         ['keywords' => 'cher, trop cher, budget, moins cher, reduction', 'reply' => 'Je comprends, le budget compte. C’est justement l’intérêt du déstockage : des produits de qualité à prix réduits. Regardez les bons plans sur /best-deals, et la livraison est offerte dès {free_shipping_threshold}. Je peux vous orienter vers l’option la plus économique ?'],
-                        ['keywords' => 'confiance, arnaque, fiable, securite, serieux, peur', 'reply' => 'Votre prudence est normale. Chez {shop_name}, vous pouvez payer à la livraison si ce moyen est proposé : vous ne payez qu’en recevant votre colis. Nos retours sont possibles et notre équipe vous répond sous {response_time}. Voulez-vous que je vous aide à commander en toute sérénité ?'],
+                        ['keywords' => 'confiance, arnaque, fiable, securite, serieux, peur', 'reply' => 'Votre prudence est normale. Chez {shop_name}, vous pouvez payer à la livraison si ce moyen est proposé : vous ne payez qu’en recevant votre colis. Notre équipe vous répond sous {response_time}. Voulez-vous que je vous aide à commander en toute sérénité ?'],
                         ['keywords' => 'hesite, reflechir, plus tard, pas sur, pas encore', 'reply' => 'Prenez le temps qu’il faut. Sachez simplement que le stock de certains produits est limité. Je peux garder votre panier prêt : dites-moi ce qui vous retient (prix, délai, qualité ?) et je vous réponds franchement.'],
                     ], 'fields' => [
                         'keywords' => ['type' => 'text', 'label' => 'Mots-clés (séparés par des virgules)'],

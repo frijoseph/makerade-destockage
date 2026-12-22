@@ -63,7 +63,7 @@ class StorefrontSettingsTest extends TestCase
             ->assertDontSee('Makerade Destockage');
 
         $this->get('/contact')->assertOk()->assertSee('+221 77 000 00 00')->assertSee('bonjour@boutique.test');
-        $this->get('/page/returns')->assertOk()->assertSee('30 jours')->assertSee('bonjour@boutique.test');
+        $this->get('/page/returns')->assertOk()->assertSee('bonjour@boutique.test')->assertDontSee('30 jours');
     }
 
     public function test_prices_use_the_configured_currency(): void

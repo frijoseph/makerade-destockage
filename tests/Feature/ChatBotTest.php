@@ -55,7 +55,7 @@ class ChatBotTest extends TestCase
 
         $this->ask('Quels sont vos délais de livraison ?')->assertOk()->assertSee('livraison');
         $this->ask('Comment puis-je payer ?')->assertOk()->assertSee('paiement');
-        $this->ask('Puis-je retourner un article ?')->assertOk()->assertSee('14 jours');
+        $this->ask('Puis-je retourner un article ?')->assertOk()->assertDontSee('14 jours');
         $this->ask('Comment vous contacter ?')->assertOk()->assertSee('07 00 00 00 00');
     }
 

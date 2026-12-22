@@ -405,10 +405,7 @@ class ChatBot
 
     private static function returns(ShopSettings $shop): string
     {
-        $days = (int) Setting::get('return_days');
-
-        return ($days > 0 ? "Vous pouvez retourner un article sous **{$days} jours**." : 'Contactez-nous pour toute demande de retour.')
-            .' Les conditions détaillées sont sur '.url('/page/returns').'. En cas de souci, écrivez-nous : '.($shop->contact_email ?: $shop->contact_phone).'.';
+        return 'Pour toute question ou tout souci avec une commande, écrivez-nous : '.($shop->contact_email ?: $shop->contact_phone).'.';
     }
 
     private static function contact(ShopSettings $shop): string

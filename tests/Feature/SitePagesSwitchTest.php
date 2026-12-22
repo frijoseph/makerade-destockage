@@ -27,10 +27,10 @@ class SitePagesSwitchTest extends TestCase
 
     public function test_an_unpublished_information_page_is_hidden_from_the_footer(): void
     {
-        Page::factory()->create(['type' => PageType::Page, 'slug' => 'returns', 'title' => 'Retours', 'is_published' => true]);
-        $this->get(route('home'))->assertSee('/page/returns', false);
+        Page::factory()->create(['type' => PageType::Page, 'slug' => 'shipping', 'title' => 'Livraison', 'is_published' => true]);
+        $this->get(route('home'))->assertSee('/page/shipping', false);
 
-        Page::query()->where('slug', 'returns')->update(['is_published' => false]);
-        $this->get(route('home'))->assertDontSee('/page/returns', false);
+        Page::query()->where('slug', 'shipping')->update(['is_published' => false]);
+        $this->get(route('home'))->assertDontSee('/page/shipping', false);
     }
 }
