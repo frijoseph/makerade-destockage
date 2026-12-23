@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Http\Requests\ProfileRequest;
 use App\Models\Customer;
+use App\Models\InboxMessage;
 use App\Models\Order;
 use App\OrderStatus;
 use App\Support\AccountLinker;
@@ -38,8 +39,18 @@ class AccountController extends Controller
             'member' => $user,
             'orders' => $orders,
             'profile' => $profile,
+            'inbox' => InboxMessage::query()->whereIn('customer_id', Customer::query()->where('user_id', $user->id)->select('id'))->latest()->limit(30)->get(),
             'spent' => (float) $orders->filter(fn (Order $order): bool => in_array($order->status, OrderStatus::billable(), true))->sum('total'),
         ]);
+    }
+
+    public function readMessage(Request $request, InboxMessage $message): RedirectResponse
+    {
+        abort_unless(Customer::query()->where('user_id', $request->user()->id)->whereKey($message->customer_id)->exists(), 404);
+
+        $message->update(['read_at' => $message->read_at ?? now()]);
+
+        return back();
     }
 
     public function profile(ProfileRequest $request): RedirectResponse

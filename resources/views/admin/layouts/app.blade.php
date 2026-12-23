@@ -6,7 +6,7 @@
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <meta name="robots" content="noindex, nofollow">
     @include('partials.pwa-head')
-    <title>@yield('title', 'Tableau de bord') — Admin {{ $shopName }}</title>
+    <title>@yield('title', 'Tableau de bord') Ã¢â‚¬â€ Admin {{ $shopName }}</title>
     <link rel="icon" href="{{ \App\Models\Setting::imageUrl(\App\Models\Setting::get('favicon')) }}">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -23,7 +23,7 @@
     $user = auth()->user();
     $groups = [
         ['label' => null, 'links' => [
-            ['admin.dashboard', 'admin.dashboard', 'home', 'Vue d’ensemble', null],
+            ['admin.dashboard', 'admin.dashboard', 'home', 'Vue dÃ¢â‚¬â„¢ensemble', null],
         ]],
         ['label' => 'Ventes', 'links' => [
             ['admin.orders.index', 'admin.orders.*', 'orders', 'Commandes', $pendingOrders ?: null],
@@ -33,15 +33,16 @@
         ]],
         ['label' => 'Catalogue', 'links' => [
             ['admin.products.index', 'admin.products.*', 'box', 'Produits', null],
-            ['admin.categories.index', 'admin.categories.*', 'grid', 'Catégories', null],
+            ['admin.categories.index', 'admin.categories.*', 'grid', 'CatÃƒÂ©gories', null],
             ['admin.brands.index', 'admin.brands.*', 'tag', 'Marques', null],
-            ['admin.media.index', 'admin.media.*', 'image', 'Médiathèque', null],
+            ['admin.media.index', 'admin.media.*', 'image', 'MÃƒÂ©diathÃƒÂ¨que', null],
             ['admin.stock.index', 'admin.stock.*', 'stock', 'Stock', $lowStockCount ?: null],
         ]],
         ['label' => 'Marketing', 'links' => [
             ['admin.coupons.index', 'admin.coupons.*', 'percent', 'Codes promo', null],
             ['admin.events.index', 'admin.events.*', 'sparkles', 'Pages offres', null],
             ['admin.popups.index', 'admin.popups.*', 'gift', 'Popups & roue', null],
+            ['admin.campaigns.index', 'admin.campaigns.*', 'rocket', 'Envois aux clients', null],
             ['admin.messages.index', 'admin.messages.*|admin.subscribers.*', 'mail', 'Messages', $unreadMessages ?: null],
             ['admin.assistant.index', 'admin.assistant.*', 'sparkles', 'Assistant IA', null],
             ['admin.pages.index', 'admin.pages.*', 'edit', 'Pages & blog', null],
@@ -50,7 +51,7 @@
     if ($user->isAdmin()) {
         $groups[] = ['label' => 'Boutique', 'links' => [
             ['admin.users.index', 'admin.users.*', 'users', 'Utilisateurs', null],
-            ['admin.settings.edit', 'admin.settings.*', 'settings', 'Paramètres', null],
+            ['admin.settings.edit', 'admin.settings.*', 'settings', 'ParamÃƒÂ¨tres', null],
         ]];
     }
     $notifications = array_values(array_filter([
@@ -109,15 +110,15 @@
             <div class="user-panel" role="menu" hidden>
                 <div class="user-panel-head"><b>{{ $user->name }}</b><small>{{ $user->email }}</small></div>
                 <a href="{{ route('admin.profile.edit') }}" role="menuitem"><x-admin.icon name="users" :size="18" /> Mon profil</a>
-                <form method="POST" action="{{ route('admin.logout') }}" data-confirm="Vous allez être déconnecté de l’administration." data-confirm-title="Se déconnecter ?" data-confirm-button="Me déconnecter">
+                <form method="POST" action="{{ route('admin.logout') }}" data-confirm="Vous allez ÃƒÂªtre dÃƒÂ©connectÃƒÂ© de lÃ¢â‚¬â„¢administration." data-confirm-title="Se dÃƒÂ©connecter ?" data-confirm-button="Me dÃƒÂ©connecter">
                     @csrf
-                    <button role="menuitem" class="user-logout"><x-admin.icon name="logout" :size="18" /> Déconnexion</button>
+                    <button role="menuitem" class="user-logout"><x-admin.icon name="logout" :size="18" /> DÃƒÂ©connexion</button>
                 </form>
             </div>
         </div>
         <div class="top-actions">
-            <button type="button" class="searchbtn" data-cmdk-open aria-label="Rechercher ou aller à… (Ctrl+K)">
-                <x-admin.icon name="search" :size="18" /><span>Rechercher…</span><kbd>Ctrl K</kbd>
+            <button type="button" class="searchbtn" data-cmdk-open aria-label="Rechercher ou aller ÃƒÂ Ã¢â‚¬Â¦ (Ctrl+K)">
+                <x-admin.icon name="search" :size="18" /><span>RechercherÃ¢â‚¬Â¦</span><kbd>Ctrl K</kbd>
             </button>
             @yield('actions')
             <div class="notif" data-notif>
@@ -130,7 +131,7 @@
                     @forelse ($notifications as $n)
                         <a href="{{ $n['url'] }}" role="menuitem" class="notif-item tone-{{ $n['tone'] }}"><span class="notif-ic"><x-admin.icon :name="$n['icon']" :size="18" /></span><span>{{ $n['text'] }}</span><x-admin.icon name="chev-right" :size="16" /></a>
                     @empty
-                        <p class="notif-empty"><x-admin.icon name="check" :size="20" :stroke="2.4" /> Tout est à jour.</p>
+                        <p class="notif-empty"><x-admin.icon name="check" :size="20" :stroke="2.4" /> Tout est ÃƒÂ  jour.</p>
                     @endforelse
                     @if (\App\Support\Push::enabled())
                         <button type="button" class="push-toggle" data-push-admin hidden><x-admin.icon name="bell" :size="18" /><span data-push-label>Activer les alertes de commande</span></button>
@@ -148,10 +149,10 @@
 
 {{-- Palette de commandes (Ctrl+K) --}}
 <div class="cmdk" id="cmdk" data-search-url="{{ route('admin.search') }}" hidden>
-    <div class="cmdk-box" role="dialog" aria-modal="true" aria-label="Rechercher ou aller à">
-        <div class="cmdk-input"><x-admin.icon name="search" :size="20" /><input type="text" id="cmdkInput" placeholder="Aller à… commandes, produits, codes promo, paramètres" autocomplete="off" aria-label="Rechercher"><kbd>Échap</kbd></div>
+    <div class="cmdk-box" role="dialog" aria-modal="true" aria-label="Rechercher ou aller ÃƒÂ ">
+        <div class="cmdk-input"><x-admin.icon name="search" :size="20" /><input type="text" id="cmdkInput" placeholder="Aller ÃƒÂ Ã¢â‚¬Â¦ commandes, produits, codes promo, paramÃƒÂ¨tres" autocomplete="off" aria-label="Rechercher"><kbd>Ãƒâ€°chap</kbd></div>
         <ul class="cmdk-list" id="cmdkList" role="listbox"></ul>
-        <p class="cmdk-foot"><span><kbd>↑</kbd><kbd>↓</kbd> naviguer</span><span><kbd>↵</kbd> ouvrir</span></p>
+        <p class="cmdk-foot"><span><kbd>Ã¢â€ â€˜</kbd><kbd>Ã¢â€ â€œ</kbd> naviguer</span><span><kbd>Ã¢â€ Âµ</kbd> ouvrir</span></p>
     </div>
 </div>
 <script type="application/json" id="cmdkQuick">{!! json_encode(array_values(array_filter([
@@ -159,9 +160,9 @@
     ['label' => 'Nouveau produit', 'url' => route('admin.products.create'), 'hint' => 'Action'],
     ['label' => 'Nouvel article de blog', 'url' => route('admin.pages.create', ['type' => 'article']), 'hint' => 'Action'],
     ['label' => 'Nouveau popup / roue de la chance', 'url' => route('admin.popups.create'), 'hint' => 'Action'],
-    $user->isAdmin() ? ['label' => 'Paramètres › Livraison et zones', 'url' => route('admin.settings.edit', 'delivery'), 'hint' => 'Réglages'] : null,
-    $user->isAdmin() ? ['label' => 'Paramètres › Page d’accueil', 'url' => route('admin.settings.edit', 'home'), 'hint' => 'Réglages'] : null,
-    $user->isAdmin() ? ['label' => 'Paramètres › Promotions et animations', 'url' => route('admin.settings.edit', 'marketing'), 'hint' => 'Réglages'] : null,
+    $user->isAdmin() ? ['label' => 'ParamÃƒÂ¨tres Ã¢â‚¬Âº Livraison et zones', 'url' => route('admin.settings.edit', 'delivery'), 'hint' => 'RÃƒÂ©glages'] : null,
+    $user->isAdmin() ? ['label' => 'ParamÃƒÂ¨tres Ã¢â‚¬Âº Page dÃ¢â‚¬â„¢accueil', 'url' => route('admin.settings.edit', 'home'), 'hint' => 'RÃƒÂ©glages'] : null,
+    $user->isAdmin() ? ['label' => 'ParamÃƒÂ¨tres Ã¢â‚¬Âº Promotions et animations', 'url' => route('admin.settings.edit', 'marketing'), 'hint' => 'RÃƒÂ©glages'] : null,
 ])), JSON_HEX_TAG | JSON_UNESCAPED_UNICODE) !!}</script>
 
 @include('partials.flash', ['showErrors' => true])

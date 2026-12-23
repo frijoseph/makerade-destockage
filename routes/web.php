@@ -52,6 +52,7 @@ Route::prefix('account')->group(function () {
     Route::middleware('auth')->group(function () {
         Route::post('/logout', [Auth\CustomerAuthController::class, 'logout'])->name('account.logout');
         Route::put('/profile', [AccountController::class, 'profile'])->name('account.profile');
+        Route::post('/inbox/{message}/read', [AccountController::class, 'readMessage'])->name('account.inbox.read');
         Route::put('/password', [AccountController::class, 'password'])->name('account.password');
         Route::post('/claim-order', [AccountController::class, 'claim'])->name('account.claim');
     });
@@ -151,6 +152,7 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::get('/customers', [Admin\CustomerController::class, 'index'])->name('customers.index');
         Route::post('/customers', [Admin\CustomerController::class, 'store'])->name('customers.store');
         Route::get('/customers/{customer}', [Admin\CustomerController::class, 'show'])->name('customers.show');
+        Route::resource('campaigns', Admin\CampaignController::class)->only(['index', 'create', 'store', 'show', 'destroy']);
 
         Route::get('/stock', [Admin\StockController::class, 'index'])->name('stock.index');
         Route::post('/stock', [Admin\StockController::class, 'store'])->name('stock.store');

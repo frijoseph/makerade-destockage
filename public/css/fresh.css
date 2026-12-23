@@ -542,3 +542,5 @@ a.pgb:hover{border-color:var(--g,#0f6a26);color:var(--g,#0f6a26);transform:trans
 .slide.banner{min-height:0;display:block;background:#0b3d1c}.slide.banner a{display:block}.slide.banner img{display:block;width:100%;height:auto}
 
 .co-warn,.ok-warn{margin:10px 0 0;padding:10px 12px;border-radius:10px;background:#fff7e0;border:1px solid #f2c94c;color:#7a5600;font-size:13px;line-height:1.45;text-align:left}
+
+.acc-tabs.four{grid-template-columns:repeat(4,1fr)}.acc-badge{font-style:normal;background:#cf0305;color:#fff;border-radius:999px;padding:1px 7px;font-size:11px;margin-left:4px}.acc-msg{border:1px solid var(--line,#e5e5e5);border-radius:14px;padding:14px 16px;margin-bottom:12px;background:#fff}.acc-msg.is-new{border-color:#237a32;box-shadow:0 0 0 3px #e6f4e8}.acc-msg header{display:flex;justify-content:space-between;gap:10px;margin-bottom:6px}.acc-msg p{margin:0 0 10px;line-height:1.5}

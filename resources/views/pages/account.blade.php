@@ -77,8 +77,9 @@
         <div><small>Dernière commande</small><b>{{ $orders->first()?->placed_at->translatedFormat('j M Y') ?? '—' }}</b></div>
     </div>
 
-    <div class="tabs acc-tabs three" role="tablist">
+    <div class="tabs acc-tabs {{ $inbox->isNotEmpty() ? 'four' : 'three' }}" role="tablist">
         <button type="button" class="on" data-tab="orders">Mes commandes</button>
+        @if ($inbox->isNotEmpty())<button type="button" data-tab="inbox">Messages @if ($inbox->whereNull('read_at')->count())<em class="acc-badge">{{ $inbox->whereNull('read_at')->count() }}</em>@endif</button>@endif
         <button type="button" data-tab="profile">Mes informations</button>
         <button type="button" data-tab="security">Mot de passe</button>
     </div>
@@ -118,6 +119,21 @@
             </form>
         </details>
     </div>
+
+    @if ($inbox->isNotEmpty())
+    <div data-pane="inbox" class="acc-pane" hidden>
+        @foreach ($inbox as $message)
+            <article class="acc-msg {{ $message->read_at ? '' : 'is-new' }}">
+                <header><b>{{ $message->subject }}</b><small>{{ $message->created_at->translatedFormat('j M Y') }}</small></header>
+                <p>{!! nl2br(e($message->body)) !!}</p>
+                @if ($message->url)<a href="{{ $message->url }}" class="btn btn-primary btn-sm">{{ $message->button_label ?: 'Voir' }}</a>@endif
+                @unless ($message->read_at)
+                    <form method="POST" action="{{ route('account.inbox.read', $message) }}">@csrf<button class="btn btn-ghost btn-sm">Marquer comme lu</button></form>
+                @endunless
+            </article>
+        @endforeach
+    </div>
+    @endif
 
     <form method="POST" action="{{ route('account.profile') }}" class="cform acc-pane" data-pane="profile" data-validate novalidate hidden>
         @csrf @method('PUT')
