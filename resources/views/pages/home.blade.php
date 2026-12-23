@@ -18,8 +18,16 @@
 @endphp
 
 {{-- ===== COMMANDE PAR APPEL (mobile) ===== --}}
-@if ($shop->call_order_enabled && $shop->contact_phone)
-<a class="callorder" href="tel:{{ preg_replace('/\\s+/', '', $shop->contact_phone) }}"><x-icon name="phone" :size="16" :stroke="2" /> {{ str_replace('{phone}', $shop->phone($shop->contact_phone), $shop->call_order_text) }}</a>
+@php
+    $quickByWhatsApp = $shop->call_order_channel !== 'phone';
+    $quickDigits = preg_replace('/\D/', '', (string) $shop->call_order_number)
+        ?: preg_replace('/\D/', '', (string) ($quickByWhatsApp ? $shop->whatsapp_number : $shop->contact_phone));
+    $quickUrl = ! $quickDigits ? null : ($quickByWhatsApp
+        ? 'https://wa.me/'.$quickDigits.'?text='.rawurlencode(\App\Models\Setting::interpolate((string) $shop->call_order_message))
+        : 'tel:+'.$quickDigits);
+@endphp
+@if ($shop->call_order_enabled && $quickUrl)
+<a class="callorder" href="{{ $quickUrl }}" @if ($quickByWhatsApp) target="_blank" rel="noopener" @endif><x-icon :name="$quickByWhatsApp ? 'whatsapp' : 'phone'" :size="16" :stroke="2" /> {{ str_replace('{phone}', $shop->phone('+'.$quickDigits), $shop->call_order_text) }}</a>
 @endif
 
 {{-- ===== HERO ===== --}}
