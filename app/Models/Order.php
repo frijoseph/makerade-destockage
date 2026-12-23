@@ -21,7 +21,7 @@ use Illuminate\Support\Facades\URL;
     'number', 'customer_id', 'user_id', 'status', 'payment_status', 'payment_method', 'channel',
     'subtotal', 'shipping_fee', 'discount', 'coupon_id', 'coupon_code', 'total', 'amount_paid',
     'shipping_name', 'shipping_phone', 'shipping_city', 'shipping_address', 'notes',
-    'placed_at', 'paid_at', 'delivered_at',
+    'placed_at', 'paid_at', 'delivered_at', 'promotions_applied',
 ])]
 class Order extends Model
 {
@@ -35,6 +35,7 @@ class Order extends Model
     {
         return [
             'status' => OrderStatus::class,
+            'promotions_applied' => 'array',
             'payment_status' => PaymentStatus::class,
             'payment_method' => PaymentMethod::class,
             'channel' => OrderChannel::class,

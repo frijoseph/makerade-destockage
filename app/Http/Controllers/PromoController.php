@@ -43,26 +43,32 @@ class PromoController extends Controller
         ]);
 
         try {
-            $subtotal = CartResolver::subtotal($data['items']);
+            ['subtotal' => $subtotal, 'deal' => $deal, 'offers' => $offers, 'code_base' => $codeBase] = CartResolver::pricing($data['items']);
         } catch (DomainException $exception) {
             return response()->json(['message' => $exception->getMessage()], 422);
         }
-
-        $offers = CartResolver::offerDiscount($data['items']);
 
         try {
-            $promotion = Promotions::resolveWithOffers($subtotal - CartResolver::reducedAmount($data['items']), $offers['amount'], CartResolver::hasPack($data['items']), $data['code'] ?? null, $data['phone'] ?? null);
+            $promotion = Promotions::resolveWithOffers($codeBase, $offers['amount'], CartResolver::hasPack($data['items']), $data['code'] ?? null, $data['phone'] ?? null);
         } catch (DomainException $exception) {
             return response()->json(['message' => $exception->getMessage()], 422);
         }
-        $discount = min($promotion['discount'] + $offers['amount'], $subtotal);
-        $shipping = $promotion['free_shipping'] ? 0.0 : OrderPlacement::shippingFeeFor($subtotal, $data['city'] ?? null);
+        $discount = min($promotion['discount'] + $offers['amount'] + $deal['amount'], $subtotal);
+        $shipping = $promotion['free_shipping'] || $deal['free_shipping'] ? 0.0 : OrderPlacement::shippingFeeFor($subtotal, $data['city'] ?? null);
         $coupon = $promotion['coupon'];
 
         return response()->json([
             'subtotal' => $subtotal,
             'discount' => $discount,
             'offers' => $offers['applied'],
+            'promotions' => $deal['applied'],
+            'gifts' => array_map(fn (array $line): array => [
+                'name' => trim($line['product']->name.($line['variant'] ? " ({$line['variant']->name})" : '')),
+                'qty' => $line['quantity'],
+                'image' => $line['variant']?->image_url ?: $line['product']->image_url,
+            ], $deal['gifts']),
+            'hints' => $deal['hints'],
+            'free_shipping' => $promotion['free_shipping'] || $deal['free_shipping'],
             'shipping' => $shipping,
             'total' => $subtotal - $discount + $shipping,
             'coupon' => $coupon ? [

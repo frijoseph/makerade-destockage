@@ -23,6 +23,7 @@ Route::post('/acces-maintenance', MaintenanceAccessController::class)->middlewar
 
 Route::get('/', [ShopController::class, 'home'])->name('home');
 Route::get('/shop', [ShopController::class, 'shop'])->name('shop');
+Route::get('/promotions', [ShopController::class, 'promotions'])->name('promotions');
 Route::get('/best-deals', [ShopController::class, 'deals'])->name('deals');
 Route::get('/new-arrivals', [ShopController::class, 'arrivals'])->name('arrivals');
 Route::get('/brands', [ShopController::class, 'brands'])->name('brands');
@@ -181,6 +182,9 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::resource('popups', Admin\PopupController::class)->except('show');
         Route::resource('events', Admin\EventPageController::class)->except('show');
         Route::patch('/events/{event}/toggle', [Admin\EventPageController::class, 'toggle'])->name('events.toggle');
+        Route::patch('/promotions/{promotion}/toggle', [Admin\PromotionController::class, 'toggle'])->name('promotions.toggle');
+        Route::post('/promotions/{promotion}/duplicate', [Admin\PromotionController::class, 'duplicate'])->name('promotions.duplicate');
+        Route::resource('promotions', Admin\PromotionController::class)->except('show');
         Route::get('/coupons', [Admin\CouponController::class, 'index'])->name('coupons.index');
         Route::post('/coupons', [Admin\CouponController::class, 'store'])->name('coupons.store');
         Route::put('/coupons/{coupon}', [Admin\CouponController::class, 'update'])->name('coupons.update');

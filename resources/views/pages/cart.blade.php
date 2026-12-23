@@ -8,6 +8,7 @@
     <div class="cart-wrap">
         <div class="cart-main">
             <div class="cart-list" id="cartList"></div>
+            <div class="cart-deals" id="cartDeals" hidden></div>
             <form class="checkout-form" id="checkoutForm" hidden novalidate>
                 <h3>Livraison</h3>
                 <label>Nom complet<input name="name" required autocomplete="name" placeholder="Prénom et nom"></label>

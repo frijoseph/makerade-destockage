@@ -35,6 +35,17 @@
                 <div class="stars">@for ($i = 1; $i <= 5; $i++)<x-icon name="star" :size="16" class="{{ $i <= floor($product['rating']) ? 'on' : '' }}" />@endfor <small>{{ $product['rating'] }} · {{ $shop->number($product['reviews']) }} avis</small></div>
             @endif
             <div class="price big" id="pdPrice"><b>{{ $shop->money($product['price']) }}</b>@if ($product['old_price'])<s>{{ $shop->money($product['old_price']) }}</s><em>Économisez {{ $shop->money($product['old_price'] - $product['price']) }}</em>@endif</div>
+            @if (! empty($product['promo']))
+                <div class="promo-box-pd" role="note">
+                    <b><x-icon name="tag" :size="16" :stroke="2" /> {{ $product['promo']['name'] }}</b>
+                    <ul>
+                        @foreach ($product['promo']['rules'] as $rule)
+                            <li><span>{{ $rule['text'] }}</span>@if ($rule['qty'] > 1 && empty($product['pack_only']))<button type="button" class="promo-qty" data-set-qty="{{ $rule['qty'] }}">Prendre {{ $rule['qty'] }}</button>@endif</li>
+                        @endforeach
+                    </ul>
+                    <small>L’avantage s’applique automatiquement dans le panier{{ $product['promo']['ends_at'] ? ' · jusqu’au '.$product['promo']['ends_at'] : '' }}.</small>
+                </div>
+            @endif
             @if ($variants)
                 <div class="pd-variants" data-pd-variants data-slug="{{ $product['slug'] }}" data-variants='@json($variants)'>
                     @for ($axis = 0; $axis < $axisCount; $axis++)

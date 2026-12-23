@@ -40,6 +40,7 @@
             ['admin.stock.index', 'admin.stock.*', 'stock', 'Stock', $lowStockCount ?: null],
         ]],
         ['label' => 'Marketing', 'links' => [
+            ['admin.promotions.index', 'admin.promotions.*', 'bolt', 'Promotions', null],
             ['admin.coupons.index', 'admin.coupons.*', 'percent', 'Codes promo', null],
             ['admin.events.index', 'admin.events.*', 'sparkles', 'Pages offres', null],
             ['admin.popups.index', 'admin.popups.*', 'gift', 'Popups & roue', null],
