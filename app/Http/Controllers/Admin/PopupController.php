@@ -61,6 +61,15 @@ class PopupController extends Controller
         return redirect()->route('admin.popups.index')->with('status', "Popup « {$popup->name} » mis à jour.");
     }
 
+    public function toggle(Popup $popup): RedirectResponse
+    {
+        $popup->update(['is_active' => ! $popup->is_active]);
+
+        return back()->with('status', $popup->is_active
+            ? "Popup « {$popup->name} » réactivé."
+            : "Popup « {$popup->name} » désactivé : il n'est plus affiché, sa configuration est conservée.");
+    }
+
     public function destroy(Popup $popup): RedirectResponse
     {
         if ($popup->image && ! str_starts_with($popup->image, 'img/')) {

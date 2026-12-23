@@ -39,6 +39,10 @@
                     <td>@if ($live)<x-admin.badge tone="green">En ligne</x-admin.badge>@elseif ($popup->is_active)<x-admin.badge tone="amber">Programmé / expiré</x-admin.badge>@else<x-admin.badge tone="slate">Désactivé</x-admin.badge>@endif</td>
                     <td class="actions">
                         <a href="{{ route('admin.popups.edit', $popup) }}" class="icon-btn" aria-label="Modifier {{ $popup->name }}"><x-admin.icon name="edit" :size="17" /></a>
+                        <form method="POST" action="{{ route('admin.popups.toggle', $popup) }}">
+                            @csrf @method('PATCH')
+                            <button class="btn btn-sm {{ $popup->is_active ? 'btn-light' : 'btn-primary' }}" title="{{ $popup->is_active ? 'Retire le popup de la boutique sans perdre sa configuration' : 'Remet le popup en ligne' }}">{{ $popup->is_active ? 'Désactiver' : 'Activer' }}</button>
+                        </form>
                         <form method="POST" action="{{ route('admin.popups.destroy', $popup) }}" data-confirm="« {{ $popup->name }} » ne sera plus affiché sur la boutique.">
                             @csrf @method('DELETE')
                             <button class="icon-btn" aria-label="Supprimer {{ $popup->name }}"><x-admin.icon name="trash" :size="17" /></button>

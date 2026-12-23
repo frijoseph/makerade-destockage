@@ -166,6 +166,7 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::post('/stock/inventaire', [Admin\InventoryController::class, 'store'])->name('stock.inventory.store');
 
         Route::resource('pages', Admin\PageController::class)->except('show');
+        Route::patch('popups/{popup}/toggle', [Admin\PopupController::class, 'toggle'])->name('popups.toggle');
         Route::resource('popups', Admin\PopupController::class)->except('show');
         Route::resource('events', Admin\EventPageController::class)->except('show');
         Route::patch('/events/{event}/toggle', [Admin\EventPageController::class, 'toggle'])->name('events.toggle');
