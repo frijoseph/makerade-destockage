@@ -1,4 +1,4 @@
-# À faire après (bilan du 17/12/2026)
+# À faire après (bilan du 17/12/2026, mis à jour le 23/12/2026)
 
 État : site en production sur makerade-destockage.com, environ 85–90 % terminé. 331 tests sur 331 passent (suite complète : environ 8 minutes).
 
@@ -25,7 +25,7 @@
 - [ ] Rendu desktop de l'admin après les ajustements mobiles.
 
 ## 4. Fonctions manquantes
-- [ ] Relance de panier abandonné.
+- [x] Relance de panier abandonné (fait le 23/12/2026 : messages automatiques + écran Paniers abandonnés ; à activer et contrôler en production).
 - [ ] E-mail de bienvenue newsletter.
 - [ ] Balise `og:image` par produit (aperçu dans WhatsApp).
 - [ ] Métadonnées SEO propres à chaque produit et page.
@@ -46,9 +46,17 @@
 - [ ] Logo trop lourd (174 Ko / 600 px pour 56 px) : copie réduite pour le site.
 - [ ] Pas de fichier de verrouillage npm (bibliothèques via CDN avec SRI).
 - [ ] Images restantes de l'admin et des bannières sans `width`/`height`.
-- [ ] Boutons flottants (roue, panier, chat, retour en haut) pas regroupés.
+- [x] Boutons flottants mobiles rangés sans chevauchement (23/12/2026) ; à tester sur un vrai téléphone.
 - [ ] Limite d'envoi PHP à 2 Mo (PDF non compressés).
 - [ ] Abonnements push d'un admin déconnecté toujours actifs.
 - [ ] Suite de tests lente (environ 8 min contre 40 s annoncées) : chercher la cause.
-- [ ] Aucune pull request ouverte : tout est sur `feat/back-office`.
+- [x] Pull requests #1 à #6 fusionnées dans `main` ; aucune pull request ouverte.
 - [ ] Surveiller la charge du serveur mutualisé (Hubmox + Makerade).
+
+## 7. Ajouts du 23/12/2026
+- [ ] Activer et contrôler les 6 messages automatiques (bienvenue, panier abandonné, commande en attente, merci après livraison, clients inactifs, anniversaire) et relire leurs textes ; vérifier le cron `schedule:run`.
+- [ ] Tester sur un vrai téléphone (boutons flottants, ligne WhatsApp, messages du compte, push).
+- [ ] Cloudflare : en-têtes de localisation des visiteurs.
+- [ ] Compléter les ~604 produits inactifs et les ~250 produits sans format.
+- [ ] Reconstruire les anciens contenus des pages offres.
+- [ ] Vérification SMS (OTP) non branchée.

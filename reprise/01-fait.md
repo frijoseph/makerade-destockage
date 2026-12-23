@@ -425,3 +425,31 @@ Inspiration : analyse de jumia.ci (web et mobile), mécaniques seulement (pas de
 ## Bouton événement : éclat rouge moderne (commit `c95b490`, 2026-12-17)
 - Menu desktop : le bouton événement (.ev-link) prend la forme du modèle fourni par le client (éclat irrégulier rouge, contour sombre), redessinée aux proportions du bouton (SVG en fond de ::before, pointes courtes), dégradé rouge, contour 1,3 px, pulsation légère, main 👆 retirée, badge blanc sur rouge (fin de fresh.css).
 - Non vérifié sur mobile (le bouton n'apparaît que sur écran large). Déploiement en attente d'une nouvelle session cPanel.
+
+
+## Messages aux clients (commit `c673677`, 2026-12-23)
+- Admin → Marketing → « Envois aux clients » (`/admin/campaigns`, `Admin\CampaignController`) : un message écrit par la boutique (objet, texte, bouton + lien) envoyé à un groupe ou à un client. Modèles `Campaign` et `InboxMessage`, logique d'envoi dans `App\Support\Messaging\CustomerMessenger`.
+- Canaux (plusieurs possibles) : e-mail (seulement si le réglage `mail_enabled` est actif), **espace client** (boîte de réception : onglet « Messages » du compte, avec « Marquer comme lu ») et notification push.
+- Audiences : tous les clients, clients ayant déjà commandé, sans commande, inactifs depuis X jours, clients choisis dans une liste.
+- Envoi immédiat, ou programmé à une date : la commande `campaigns:dispatch` (planifiée chaque minute dans `routes/console.php`) envoie les messages dont l'heure est arrivée (statut `scheduled` → `sending` → `sent`, pas de double envoi). Un message envoyé ne se supprime pas ; un message programmé s'annule.
+- Bouton « Envoyer un message » sur la fiche client (`admin.campaigns.create?customer=`).
+- Modèles de messages dans le formulaire : vente flash, bons plans, retours en stock, merci.
+
+## Messages automatiques et paniers abandonnés (commits `fdf7615` et `0355e07`, 2026-12-23)
+- Admin → Marketing → « Messages automatiques » (`/admin/automations`, `Admin\AutomationController`) : 6 règles décrites dans `AutomationCatalog` : bienvenue, panier abandonné, commande en attente, merci après livraison, clients inactifs, anniversaire de la première commande. Chaque règle a son interrupteur, son délai, ses canaux, son texte (placeholders `{prenom}`, `{boutique}`, `{commande}`, `{panier}`, `{code}`) et un code promo facultatif. **Les règles sont créées désactivées** (`Automation::ensureAll`).
+- `AutomationRunner` (commande `automations:run`, toutes les 10 minutes) : aucun envoi entre 21 h et 8 h ; au plus **1 message automatique par client et par jour** ; la table `automation_logs` (unique `(automation_key, customer_id, subject_id)`) évite les doublons.
+- **Le cron cPanel `schedule:run` (chaque minute) doit tourner**, sinon ni les envois programmés ni les automatisations ne partent.
+- Paniers abandonnés (`AbandonedCart`) : clients connectés via `POST /account/cart/sync`, visiteurs sans compte via `POST /cart/capture` (téléphone, nom, e-mail saisis au paiement). Écran Admin → « Paniers abandonnés » (`/admin/abandoned-carts`). Les visiteurs sans compte ne reçoivent la relance que par e-mail (s'ils ont laissé une adresse). Le panier est supprimé une fois la commande passée (`OrderPlacement`).
+- Migrations du 23/12/2026 : `campaigns`, `inbox_messages`, `abandoned_carts`, `automations`, `automation_logs`, champs visiteur des paniers.
+
+## Roue de la chance, codes promo et livraison (2026-12-22 / 23)
+- Roue : le tirage ignore les secteurs dont le code est expiré, épuisé ou inutilisable (`4dce42c`). Bouton Activer/Désactiver dans Admin → Popups & roue (`PATCH admin/popups/{popup}/toggle`, `PopupController::toggle`) ; une roue désactivée n'est plus affichée ni jouable (`b1e2f43`, PR #3).
+- Montants des codes de la roue **en production** (état de la base, pas du code) : LIVRAISON min 25 000 FCFA, ROUE15 plafond 20 000, FLASH20 min 50 000 plafond 15 000, REMISE5 5 000 dès 80 000.
+- Codes promo sans double réduction (`c19bf1f`) : réglage `coupon_exclude_reduced` (actif par défaut) = le code ne réduit pas les produits déjà au prix barré (`Promotions::reducedAmount`) ; réglage `coupon_offer_rule` (`after` / `block` / `free`) pour le cumul avec les offres spéciales (`resolveWithOffers`). Test : `PromotionsTest`.
+- Livraison : ville hors liste → « Livraison non incluse / À confirmer », montant confirmé par la boutique (`Order::shippingFeeToConfirm()`, `shippingLabel()`, `OrderPlacement::isDeliveryFeeToConfirm`). Seuil de livraison offerte global `free_shipping_threshold` (0 = jamais) et par zone ; `free_shipping_show` ne masque que les mentions.
+
+## WhatsApp unique et mobile (2026-12-23, PR #2 à #6)
+- Le réglage `whatsapp_number` (Réglages → Contact, défaut 2250100341215) est le numéro unique de tout le site. La ligne de commande rapide du mobile (sous la recherche, `home.blade.php`) affiche « Commande par WhatsApp : {phone} » ; réglages `call_order_enabled`, `call_order_channel` (whatsapp|phone), `call_order_number` (vide = numéro WhatsApp du site), `call_order_text`, `call_order_message` (`SettingsSchema`).
+- Boutons flottants mobiles rangés sans chevauchement (`public/css/promo.css`, variable `--fab0`) : WhatsApp et assistant à droite, flèche « retour en haut » en bas à gauche, bulle des ventes récentes au-dessus de la flèche.
+- Correction de l'espace insécable avant la devise dans le script de formatage des prix (`layouts/app.blade.php`) : « 0 FCFA » ne s'affiche plus « 0A FCFA ».
+- Pièges de déploiement découverts : voir `DOCUMENTATION_TECHNIQUE.md` §9.2 (terminal cPanel sans accents, `!` entre guillemets doubles) et §9.3 (cache Cloudflare de l'accueil).

@@ -44,7 +44,10 @@ Back-office sur `/admin` (identifiants du premier compte : `ADMIN_EMAIL` / `ADMI
 - **Produits, catégories, marques** : CRUD avec photo, prix barré, visibilité.
 - **Stock** : réapprovisionnement, inventaire, pertes ; chaque mouvement est tracé (les ventes et annulations sont automatiques).
 - **Clients** : créés à la commande, reconnus par leur téléphone.
-- **Paramètres** (administrateurs) : monnaie, frais et seuil de livraison, contacts.
+- **Messages aux clients** : envois groupés ou individuels (e-mail, espace client, notification push) à tous les clients, ceux avec ou sans commande, les inactifs ou une sélection, immédiats ou programmés ; modèles prêts à l'emploi ; bouton « Envoyer un message » sur la fiche client.
+- **Messages automatiques** : 6 règles désactivées par défaut (bienvenue, panier abandonné, commande en attente, merci après livraison, clients inactifs, anniversaire), pas d'envoi entre 21 h et 8 h, 1 message automatique par client et par jour ; écran « Paniers abandonnés ». Le cron `php artisan schedule:run` (chaque minute) doit tourner pour les envois programmés et automatiques.
+- **Marketing** : codes promo (sans double réduction sur les produits déjà en promotion), popups et roue de la chance (activables/désactivables), pages offres.
+- **Paramètres** (administrateurs) : monnaie, frais et seuil de livraison (livraison « à confirmer » hors zones listées), contacts ; le numéro WhatsApp du réglage Contact est le numéro unique de tout le site (bouton flottant, ligne de commande rapide du mobile, pied de page).
 
 Rôles : `admin` (tout), `manager` (tout sauf paramètres), `customer` (pas d'accès).
 
@@ -57,6 +60,8 @@ Rôles : `admin` (tout), `manager` (tout sauf paramètres), `customer` (pas d'ac
 - `app/Http/Controllers/Admin` et `resources/views/admin` — back-office (`public/css/admin.css`, `public/js/admin.js`)
 - `resources/views` — pages Blade (accueil, boutique, fiche produit, panier…)
 - `public/css` (`app.css`, `fresh.css`, `fx.css`, `live.css`) et `public/js` (`app.js`, `fx.js`, `live.js`)
+
+Documentation détaillée : [`DOCUMENTATION_TECHNIQUE.md`](DOCUMENTATION_TECHNIQUE.md) (mise à jour le 23/12/2026) et dossier [`reprise/`](reprise/README.md) (historique et reste à faire).
 
 ## Tests
 

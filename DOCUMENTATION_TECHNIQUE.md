@@ -1,7 +1,7 @@
 # Documentation technique — Makerade Destockage
 
 > Boutique e-commerce de produits d'entretien et de bien-être (déstockage), Côte d'Ivoire.
-> Ce document sert à la maintenance et aux prochaines évolutions. Il décrit le code tel qu'il est au moment de la rédaction (branche `feat/back-office`, 22/12/2026).
+> Ce document sert à la maintenance et aux prochaines évolutions. Il décrit le code tel qu'il est au moment de la rédaction (branche `feat/back-office`, 23/12/2026 ; `main` est à jour : pull requests #1 à #6 fusionnées).
 > Aucun secret n'y figure : seuls les **noms** des variables d'environnement sont cités.
 >
 > Les notes du dossier `reprise/` (historique de travail) sont utiles mais parfois périmées : en cas de doute, **le code fait foi**. Les écarts constatés sont listés en section 11.
@@ -13,6 +13,8 @@
 3. [Architecture applicative](#3-architecture-applicative)
 4. [Modèle de données](#4-modèle-de-données)
 5. [Fonctionnalités](#5-fonctionnalités)
+   - 5.1 Catalogue · 5.2 Panier et commande · 5.3 Livraison · 5.4 Paiement · 5.5 Stock · 5.6 Promotions · 5.7 Comptes clients et droits · 5.8 Contenu · 5.9 SEO · 5.10 Suivi des visiteurs · 5.11 Assistant · 5.12 PWA et push · 5.13 Maintenance · 5.14 Import/export · 5.15 E-mails · 5.16 Autres
+   - [5.17 Messages clients et automatisations](#517-messages-clients-et-automatisations) (envois, messages automatiques, paniers abandonnés)
 6. [Système de réglages](#6-système-de-réglages)
 7. [Back-office : écrans et droits](#7-back-office--écrans-et-droits)
 8. [Sécurité](#8-sécurité)
@@ -59,11 +61,11 @@ app/
                              EnsureUserCanAccessAdmin, ForcePasswordChange
   Http/Requests/             validation (CheckoutRequest, ProductRequest, SettingsRequest…)
   Mail/ShopMail.php          mailable générique (vue resources/views/emails/shop.blade.php)
-  Models/                    27 modèles Eloquent
+  Models/                    31 modèles Eloquent
   Providers/AppServiceProvider.php   partages de vues, limiteur « assistant », directive @nonce, e-mail de reset
   Support/                   logique métier (voir 3.5) : Catalog, OrderPlacement, Inventory, Promotions,
                              EventOffers, SettingsSchema, ShopSettings, Seo, Push, WhatsApp, SalesReport…
-  Support/Analytics|Assistant|Content|Mail|Media|Spreadsheet/   sous-domaines
+  Support/Analytics|Assistant|Content|Mail|Media|Messaging|Spreadsheet/   sous-domaines
 bootstrap/app.php            routage, alias de middlewares, pile web, TRUSTED_HOSTS
 config/                      app, auth, cache, content (banques de phrases du rédacteur), database,
                              filesystems, logging, mail, phone, queue, services, session, shop
@@ -72,7 +74,7 @@ public/                      index.php, sw.js, .htaccess, css/, js/, img/ (image
 reprise/                     notes d'historique et de reprise (01 à 08 + README)
 resources/views/             pages publiques (pages/, partials/, components/), admin/, documents/ (impressions), emails/
 routes/web.php               toutes les routes (aucun fichier api.php) ; routes/console.php = planification
-tests/Feature, tests/Unit    ~60 fichiers de tests (annexe 12.3)
+tests/Feature, tests/Unit    ~63 fichiers de tests (annexe 12.3)
 CLAUDE.md / AGENTS.md        règles Laravel Boost pour les assistants de code
 ```
 
@@ -169,6 +171,8 @@ Un seul fichier de routes web (pas d'API). `bootstrap/app.php` déclare aussi `/
 | `POST /t` (suivi visiteurs) | 120 / minute |
 | `POST /assistant/message` | limiteur nommé `assistant` : réglage `ai_rate_limit` (défaut 10) par minute et par IP (`AppServiceProvider`) |
 | `POST /acces-maintenance` | 6 / minute |
+| `POST /cart/capture` (panier d'un visiteur sans compte) | 20 / minute |
+| `POST /account/cart/sync` (panier d'un client connecté) | 30 / minute |
 | `POST /push/unsubscribe` 20/min, `POST /push/commande/{order}` 10/min | |
 | Admin : `media.upload` 60/min, `media.optimize` 6/min, `content.generate` 40/min, `assistant.test` 20/min, `reports.mail` 6/min, `settings.mail-test` 6/min, import produits : aperçu 20/min, application 10/min | |
 
@@ -192,7 +196,12 @@ Un seul fichier de routes web (pas d'API). `bootstrap/app.php` déclare aussi `/
 | `/manifest.webmanifest`, `/pwa/icon/{size}.png`, `/offline` | `pwa.*` | `PwaController` |
 | `/push/key`, `POST /push/unsubscribe`, `POST /push/commande/{order}` | `push.*` | `PushController` |
 | `POST /acces-maintenance` | `maintenance.access` | `MaintenanceAccessController` |
+| `POST /cart/capture` | `cart.capture` | `CartSyncController@guest` (visiteur sans compte, voir 5.17) |
+| `POST /account/cart/sync` (connecté) | `cart.sync` | `CartSyncController` |
+| `POST /account/inbox/{message}/read` (connecté) | `account.inbox.read` | `AccountController@readMessage` |
 | `/account` et sous-routes | `account*`, `password.*` | `AccountController`, `Auth\CustomerAuthController`, `Auth\PasswordResetController` |
+
+**Routes d'administration ajoutées pour les messages** (préfixe `admin/`, middlewares `auth`, `admin`, `password.fresh`) : `campaigns` (ressource `index/create/store/show/destroy`, `admin.campaigns.*`, `Admin\CampaignController`), `GET /automations` (`admin.automations.index`), `PUT /automations/{automation}` (`admin.automations.update`), `GET /abandoned-carts` (`admin.carts.index`) — ces trois dans `Admin\AutomationController` — et `PATCH popups/{popup}/toggle` (`admin.popups.toggle`, `PopupController::toggle`, active ou désactive un popup ou une roue).
 
 `GET /account/login` et `/account/register` redirigent vers `/account` (le formulaire est sur cette page).
 
@@ -249,7 +258,7 @@ Voir section 7 pour la liste écran par écran.
 | `OrderPlacement` | Création de commande (transaction), calcul serveur des prix, remises, frais de livraison, mouvements de stock ; `changeStatus` (verrou + remise en stock à l'annulation + coupon rendu) ; `changePaymentStatus` |
 | `Inventory` | Seul point d'entrée des mouvements de stock (`move`, `setTo`) |
 | `CartResolver` | Traduit le panier navigateur (`slug` ou `slug~variantId` ⇒ quantité) en lignes de commande, calcule sous-total et remises d'offres |
-| `Promotions` | Règles des codes promo et promotions automatiques ; `resolveWithOffers` applique le réglage `coupon_offer_rule` ; `assertUsable` |
+| `Promotions` | Règles des codes promo et promotions automatiques ; `resolveWithOffers` applique le réglage `coupon_offer_rule` ; `reducedAmount` exclut les produits déjà au prix barré (réglage `coupon_exclude_reduced`) ; `assertUsable` |
 | `EventOffers` | Offres des pages événement : lecture du texte saisi, prix en direct, packs (stock, lignes de commande), remise de panier |
 | `ProductVariants` | Enregistrement des variantes et de la galerie depuis le formulaire produit (écarts de stock tracés) |
 | `OrderPayments` | Déclaration d'un paiement par le client, validation/refus par le gestionnaire, recalcul du montant payé et de l'état de paiement |
@@ -259,7 +268,9 @@ Voir section 7 pour la liste écran par écran.
 | `PasswordPolicy` | Règle de mot de passe commune (longueur mini et complexité réglables) |
 | `RichText` | Nettoyage par liste blanche du HTML de l'éditeur riche, rendu sûr, texte brut |
 | `Seo` | Titre, description, canonique, robots, cartes sociales, JSON-LD (singleton, partagé aux vues en `$seo`) |
-| `WhatsApp` | Liens `wa.me` (question produit, commande, preuve de paiement) |
+| `WhatsApp` | Liens `wa.me` (question produit, commande, preuve de paiement) vers le numéro unique `whatsapp_number` |
+| `Messaging\CustomerMessenger` | Audiences d'un message (`audience`), envoi d'une campagne (`send`) et d'un message à un client (`deliverMessage`) sur les canaux e-mail, espace client (`inbox`) et push |
+| `Messaging\AutomationCatalog`, `Messaging\AutomationRunner` | Les 6 messages automatiques (textes par défaut) et leur exécution (commande `automations:run`) |
 | `Push` | Notifications Web Push (clés VAPID dans `storage/app/vapid.json`, créées au premier usage) |
 | `SalesReport`, `SalesInsights` | Chiffres du tableau de bord et des rapports ; constats en langage clair |
 | `Analytics\VisitTracker`, `VisitorReport`, `UserAgent` | Suivi anonyme des visiteurs et rapport |
@@ -271,7 +282,7 @@ Voir section 7 pour la liste écran par écran.
 
 ### 3.6 Modèles (`app/Models`)
 
-`User`, `Customer`, `Category`, `Brand`, `Product`, `ProductVariant`, `ProductImage`, `Order`, `OrderItem`, `OrderPayment`, `StockMovement`, `Coupon`, `Popup`, `WheelSpin`, `EventPage`, `Page`, `ContactMessage`, `NewsletterSubscriber`, `DeliveryZone`, `Setting`, `MediaFolder`, `MediaFile`, `PushSubscription`, `AiConversation`, `AiMessage`, `Visit`, `VisitEvent`.
+`User`, `Customer`, `Campaign`, `InboxMessage`, `Automation`, `AbandonedCart`, `Category`, `Brand`, `Product`, `ProductVariant`, `ProductImage`, `Order`, `OrderItem`, `OrderPayment`, `StockMovement`, `Coupon`, `Popup`, `WheelSpin`, `EventPage`, `Page`, `ContactMessage`, `NewsletterSubscriber`, `DeliveryZone`, `Setting`, `MediaFolder`, `MediaFile`, `PushSubscription`, `AiConversation`, `AiMessage`, `Visit`, `VisitEvent`.
 
 Conventions : attribut `#[Fillable([...])]` (pas de `$fillable`), `casts()` en méthode, scopes `active()`, `live()`, `published()`, `usable()`, `billable()`, `lowStock()`. `Product` écoute `saved/deleted` dans `AppServiceProvider` (avec `Category`, `Brand`, `ProductVariant`, `ProductImage`) pour appeler `Catalog::flush()`.
 
@@ -308,6 +319,11 @@ Sauf mention contraire, chaque table a `id` et `created_at/updated_at`. Les noms
 | `delivery_zones` | `name` (unique), `fee`, `free_threshold`, `delay`, `position`, `is_active` (frais/seuil null = valeurs par défaut des réglages) | |
 | `coupons` | `code` (unique), `customer_phone` (indexé), `label`, `type`, `value`, `min_subtotal`, `max_discount`, `usage_limit`, `used_count`, `once_per_customer`, `auto_apply`, `starts_at`, `ends_at`, `is_active` | |
 | `popups` | `name`, `kind` (`promo|newsletter|wheel`), `title`, `body`, `image`, `coupon_code`, boutons, `trigger`/`trigger_value`, `frequency`, `pages` (JSON), `devices`, `accent`, `segments` (JSON, segments de la roue), `priority`, dates, `is_active`, `impressions`, `clicks` | |
+| `campaigns` | `subject` (150), `body`, `button_label`, `url`, `audience` (`all|with_orders|no_orders|inactive|selected`, indexé), `audience_days`, `customer_ids` (JSON), `channels` (JSON : `mail|inbox|push`), `status` (`draft|scheduled|sending|sent`, indexé), `scheduled_at` (indexé), `sent_at`, `recipients_count`, `delivered` (JSON : compteurs par canal), `user_id` (→ users, null à la suppression) | |
+| `inbox_messages` | `customer_id` (cascade), `campaign_id` (null à la suppression), `subject`, `body`, `button_label`, `url`, `read_at` | index `(customer_id, read_at)` |
+| `abandoned_carts` | `customer_id` (nullable, cascade ; client connecté), `phone` (nullable, **unique** ; visiteur sans compte), `name`, `email`, `items` (JSON `{clé panier: quantité}`), `subtotal`, `reminded_at` | `customer_id` unique ; index `updated_at` |
+| `automations` | `key` (**unique**), `is_enabled` (défaut faux), `delay`, `channels` (JSON), `subject`, `body`, `button_label`, `url`, `coupon_code` | |
+| `automation_logs` | `automation_key`, `customer_id` (cascade), `subject_id` (commande, panier… ; 0 sinon), `sent_at` (pas de `created_at`) | unique `(automation_key, customer_id, subject_id)` ; index `(customer_id, sent_at)` |
 | `wheel_spins` | `popup_id` (cascade), `email`, `phone`, `prize`, `coupon_code`, `ip` | uniques `(popup_id, email)` et `(popup_id, phone)` |
 | `event_pages` | `name`, `slug` (unique), `title`, `subtitle`, `intro`, `badge`, `countdown_label`, couleurs, `effect`, `pattern`, `ribbon_color`, `is_active`, `show_in_menu`, `position`, `starts_at`, `ends_at`, `offers` (JSON) | |
 | `media_folders` | `name`, `product_id` (null) | |
@@ -336,6 +352,10 @@ erDiagram
     PRODUCTS ||--o{ STOCK_MOVEMENTS : mouvements
     PRODUCTS ||--o{ ORDER_ITEMS : "product_id (copie du nom/prix)"
     POPUPS ||--o{ WHEEL_SPINS : tours
+    CUSTOMERS ||--o{ INBOX_MESSAGES : "customer_id"
+    CAMPAIGNS ||--o{ INBOX_MESSAGES : "campaign_id"
+    CUSTOMERS ||--o| ABANDONED_CARTS : "customer_id (ou téléphone visiteur)"
+    CUSTOMERS ||--o{ AUTOMATION_LOGS : "anti-doublons"
     VISITS ||--o{ VISIT_EVENTS : evenements
     VISITS }o--o| ORDERS : "achat"
     MEDIA_FOLDERS ||--o{ MEDIA_FILES : fichiers
@@ -388,6 +408,8 @@ Points d'attention :
 - Une zone = nom de ville (unique, comparaison insensible à la casse), frais, seuil de livraison offerte, délai, position, activation. Frais ou seuil vides ⇒ valeurs des réglages `shipping_fee` / `free_shipping_threshold`.
 - `shippingFeeFor($sous_total, $ville)` : 0 si le sous-total est nul ; **0 si la ville est « à confirmer »** ; sinon frais de la zone (ou du réglage), offerts si sous-total ≥ seuil (> 0).
 - **Règle « zone hors liste »** : `isDeliveryFeeToConfirm($ville)` est vrai quand une ville est saisie, qu'il existe au moins une zone active, et qu'aucune zone ne correspond. Dans ce cas les frais ne sont **pas inclus dans le total**, et la commande reçoit en tête de ses notes `[Zone hors liste : frais de livraison à confirmer au client avant l’envoi, non inclus dans le total.]`. L'équipe confirme les frais au client avant l'envoi.
+- Le seuil de livraison offerte est **global** (`free_shipping_threshold`, 0 = jamais offerte) et **par zone** (`free_threshold`, prioritaire quand il est renseigné). Le réglage `free_shipping_show` ne masque que les **mentions** « livraison offerte dès… » (barre d'annonces, fiches produit, barre de progression), jamais le calcul.
+- Affichage : `Order::shippingFeeToConfirm()` (frais nuls et zone hors liste) et `Order::shippingLabel()` donnent « À confirmer » (ou « Livraison non incluse ») à la place de « Offerte » dans le panier, la confirmation, les documents et l'admin ; le montant est confirmé par la boutique au client.
 - Le réglage `restrict_to_zones` (défaut faux) transforme cette tolérance en refus (validation `CheckoutRequest`).
 - Réglages liés (groupe `delivery`) : `delivery_delay`, `return_days`, `default_city`, `checkout_*`, garanties `product_perks`.
 
@@ -399,7 +421,7 @@ Points d'attention :
   - limite de preuves en attente par commande : réglage `payment_proof_max_per_order` ; capture obligatoire ou non : `payment_proof_image_required` ; formulaire activable : `payment_form_enabled`.
   - Le gestionnaire valide ou refuse dans la commande (`OrderController@reviewPayment`, `proof` pour voir l'image) ⇒ `OrderPayments::review` (montant confirmé total ou partiel) ⇒ `recalculate` : `amount_paid` = somme des paiements confirmés ; état `unpaid|partial|paid` ; une commande `refunded` le reste.
   - Notifications associées : e-mail et push à l'équipe (preuve reçue) et au client (décision).
-- **WhatsApp** (`app/Support/WhatsApp.php`) : liens `wa.me` vers le numéro `whatsapp_number` pour une question produit, la commande (`orderUrl`) et l'envoi d'une capture (`proofUrl`, réglage `payment_proof_enabled`). Aucun envoi automatique : le client ouvre WhatsApp et envoie lui-même.
+- **WhatsApp** (`app/Support/WhatsApp.php`) : liens `wa.me` vers le numéro `whatsapp_number` (Réglages → Contact, défaut `2250100341215`) — **numéro unique de tout le site** (bouton flottant, pied de page, page Contact, ligne de commande rapide) pour une question produit, la commande (`orderUrl`) et l'envoi d'une capture (`proofUrl`, réglage `payment_proof_enabled`). Aucun envoi automatique : le client ouvre WhatsApp et envoie lui-même.
 - `PaymentController@store` renvoie 404 si le formulaire est désactivé (`payment_form_enabled`) ; validation : référence ≥ 4 caractères, montant ≥ 1, capture image `jpg|jpeg|png|webp` ≤ 5 Mo. Les règles métier (limite de preuves en attente, etc.) sont dans `OrderPayments::declare` (qui lève une `DomainException` affichée en erreur du champ référence). `Order::acceptsPayment()` (mode en ligne et reste à payer > 0) sert aux vues.
 
 ### 5.5 Stock
@@ -439,11 +461,15 @@ Points d'attention :
 - À la commande, l'usage est compté sous verrou de ligne (`consumeCoupon`) ; à l'annulation il est restitué.
 - `coupons:prune` (planifiée chaque jour) supprime les codes personnels expirés et jamais utilisés.
 
+**Règle anti-double-réduction** (commit `c19bf1f`, `PromotionsTest::test_a_promo_code_does_not_discount_products_that_are_already_reduced`) :
+- Réglage `coupon_exclude_reduced` (actif par défaut) : `Promotions::reducedAmount` additionne les lignes de produits **déjà vendues à prix réduit** (prix barré `old_price` supérieur au prix, variante comprise ; les packs sont ignorés) et ce montant est **retiré de la base de calcul du code** (`$subtotal - reducedAmount`, dans `OrderPlacement::place` et `PromoController@coupon` via `CartResolver::reducedAmount`). Exemple du test : un produit à 20 + un produit à 20 déjà barré (ancien prix 30), code −10 % ⇒ remise de 2 (seul le produit non réduit compte), et 4 une fois le réglage désactivé.
+- Réglage `coupon_offer_rule` : un code ne se cumule pas avec une offre spéciale déjà appliquée selon la règle ci-dessous (`after`, `block`, `free`). Un code refusé renvoie « Ce code promo ne se cumule pas avec les offres spéciales de votre panier. »
+
 **Cumul avec les offres événement** : réglage `coupon_offer_rule` (`after` : le code s'applique après les offres ; `block` : pas de code avec une offre ; `free` : les deux sur le sous-total plein), via `Promotions::resolveWithOffers`.
 
 **Popups (`popups`, `Admin\PopupController`, `public/js/promo.js`)** : types `promo`, `newsletter`, `wheel` ; déclencheurs (délai, défilement, sortie de page) ; fréquence (une fois, par visite, par jour, toujours) ; pages ciblées ; appareils ; priorité ; dates ; compteurs `impressions`/`clicks` alimentés par `POST /popups/{popup}/event` (**non authentifié**, limité à 60/min).
 
-**Roue de la chance (`PromoController@spin`, table `wheel_spins`)** : le lot est tiré **côté serveur** parmi les `segments` du popup ; une participation par roue pour un même téléphone **ou** e-mail (contraintes d'unicité en base sur `(popup_id, email)` et `(popup_id, phone)`, vérification préalable, verrou de cache de 15 s par identité) ; refus si un cookie `mk_spun_<id>` existe ou si l'IP a dépassé le plafond journalier `wheel_max_per_ip_day` (réglage, groupe `marketing`) ; lot gagnant = coupon personnel dérivé d'un modèle de coupon (verrou de ligne) ; suivi `wheel_spin`.
+**Roue de la chance (`PromoController@spin`, table `wheel_spins`)** : le lot est tiré **côté serveur** parmi les `segments` du popup ; une participation par roue pour un même téléphone **ou** e-mail (contraintes d'unicité en base sur `(popup_id, email)` et `(popup_id, phone)`, vérification préalable, verrou de cache de 15 s par identité) ; refus si un cookie `mk_spun_<id>` existe ou si l'IP a dépassé le plafond journalier `wheel_max_per_ip_day` (réglage, groupe `marketing`) ; lot gagnant = coupon personnel dérivé d'un modèle de coupon (verrou de ligne) ; suivi `wheel_spin`. Le tirage (`drawSegment`) **ignore les secteurs dont le code est expiré, épuisé ou inutilisable** (si aucun secteur n'est utilisable, tous restent tirables). Une roue (ou un popup) peut être **activée/désactivée** depuis la liste Admin → Popups & roue (`PopupController::toggle`) : une roue désactivée n'est plus affichée et `spin` répond 404 (« Cette animation n'est plus disponible », scope `live()`). *Montants des codes de la roue en production (état de la base, pas du code)* : `LIVRAISON` minimum 25 000 FCFA, `ROUE15` plafond de remise 20 000, `FLASH20` minimum 50 000 et plafond 15 000, `REMISE5` 5 000 dès 80 000 d'achat.
 
 **Pages « offres » et packs (`event_pages`, `EventOffers`, `EventController`, `Admin\EventPageController`)** : page événement thématique (couleurs, effet, motif, ruban, compte à rebours, présence dans le menu) dont le champ JSON `offers` contient des offres saisies en texte (parsées par `EventOffers::parseItems`). Deux modes d'offre (`EventOffers::mode`) : remise de panier quand le client réunit tous les produits de l'offre ; **pack** = lot vendu à prix unique (clé panier `pack~<offerId>`), dont les produits sont décomptés à leurs quantités réelles et dont le prix est réparti sur les lignes (`packLines`). Le stock d'un pack est limité par le produit le plus contraint (`packStock`). Une page est « en direct » (`live` scope) selon `is_active` et ses dates.
 
@@ -537,8 +563,46 @@ Points d'attention :
 - **Rapports** (`Admin\ReportController`, `SalesReport`, vues `documents/report*.blade.php`) : tableau de bord, rapport détaillé, PDF (vue imprimable), Excel, comparaison de périodes, envoi par e-mail. Un chiffre d'affaires « facturable » ne compte que les commandes `Confirmed` à `Delivered`.
 - **Documents imprimables** : bon de livraison, reçu, ticket (`admin.orders.print`, vue `documents/order.blade.php`) et reçu client signé.
 - **Recherche globale admin** (`Admin\SearchController`, palette de commandes `Ctrl+K` dans la mise en page).
-- **Notifications d'achat** de la page d'accueil : `Catalog::recentSales()` (ville + produit, jamais le nom du client).
+- **Notifications d'achat** de la page d'accueil : `Catalog::recentSales()` (ville + produit, jamais le nom du client). Sur mobile, la bulle des ventes récentes (`.sale`) se place **au-dessus de la flèche « retour en haut »**.
+- **Ligne de commande rapide (mobile)** : sous la recherche de l'accueil (`home.blade.php`), « Commande par WhatsApp : {phone} ». Réglages (groupe d'accueil, `SettingsSchema`) : `call_order_enabled`, `call_order_channel` (`whatsapp` | `phone`), `call_order_number` (vide = numéro WhatsApp du site), `call_order_text` (`{phone}` = numéro affiché avec espaces), `call_order_message` (message WhatsApp pré-rempli, `{shop_name}`).
+- **Boutons flottants mobiles** (`public/css/promo.css`, variable `--fab0` = 18 px du bas, plus haut au-dessus du menu mobile, de la barre sticky ou de la barre panier) : WhatsApp et assistant à droite (l'assistant 62 px au-dessus du WhatsApp), flèche « retour en haut » en bas à gauche, bulle des ventes juste au-dessus de la flèche — sans chevauchement.
+- **Formatage des prix** : le script de `layouts/app.blade.php` utilise une vraie espace insécable avant la devise (un échappement mal encodé affichait « 0A FCFA »).
 - **Export statique** : `php artisan site:export` génère des pages HTML dans `dist/`.
+
+### 5.17 Messages clients et automatisations
+
+Vue d'ensemble : la boutique peut écrire à ses clients (envois ponctuels), leur envoyer des messages automatiques selon leur comportement et relancer les paniers abandonnés. Tout passe par `App\Support\Messaging\CustomerMessenger::deliverMessage`, sur trois canaux au choix (constante `Campaign::CHANNELS`) :
+- **E-mail** (`mail`) : gabarit `ShopMail`, envoyé seulement si le réglage `mail_enabled` est actif et si l'adresse du client est valide ; une erreur d'envoi est journalisée (`report`) sans bloquer les autres.
+- **Espace client** (`inbox`) : une ligne `inbox_messages` ; le client la lit dans l'onglet **« Messages »** de `/account` (l'onglet n'apparaît que s'il existe au moins un message, 30 derniers messages, badge « non lus », bouton « Marquer comme lu » = `POST /account/inbox/{message}/read`, limité à ses propres messages).
+- **Notification push** (`push`) : seulement si `Push::enabled()` ; abonnements non administrateurs rattachés au compte (`user_id`) ou aux commandes du client.
+
+**Envois aux clients** (Admin → Marketing → « Envois aux clients », `/admin/campaigns`, `Admin\CampaignController`, `CampaignRequest`, modèle `Campaign`)
+- Un message = objet, texte, bouton (libellé + lien commençant par `/` ou `https://`), canaux, **audience** (`Campaign::AUDIENCES`) : `all` (tous), `with_orders` (ont déjà commandé), `no_orders` (sans commande), `inactive` (aucune commande facturable depuis X jours, `audience_days`), `selected` (clients choisis, `customer_ids`). `CustomerMessenger::audience` construit la requête.
+- Sans date, le message part **immédiatement** (`CustomerMessenger::send`, par paquets de 100) et la fiche affiche les compteurs par canal (`delivered`). Avec une date, statut `scheduled` ; la commande **`campaigns:dispatch`** (planifiée **chaque minute**, `withoutOverlapping`) réserve chaque message (`scheduled` → `sending`, mise à jour conditionnelle : jamais deux envois) puis l'envoie. Un message programmé peut être annulé (suppression) ; un message envoyé ne peut pas être supprimé.
+- Le formulaire propose des **modèles prêts à l'emploi** (vente flash, bons plans de la semaine, retours en stock, merci) et la liste des pages offres actives pour le lien.
+- Raccourci : bouton **« Envoyer un message »** sur la fiche client (`admin.campaigns.create?customer=<id>`) qui préselectionne le client.
+
+**Messages automatiques** (Admin → Marketing → « Messages automatiques », `/admin/automations`, `Admin\AutomationController`, modèle `Automation`, textes par défaut dans `AutomationCatalog`)
+| Clé | Déclencheur (délai par défaut) | Canaux par défaut |
+|---|---|---|
+| `welcome` | nouveau client inscrit depuis moins de 7 jours (1 h après l'inscription) | espace client, e-mail |
+| `abandoned_cart` | panier non commandé (3 h après le dernier ajout, panier vieux de moins de 7 jours) | espace client, e-mail, push |
+| `pending_order` | commande toujours `Pending` (24 h après la commande) | espace client, e-mail |
+| `after_delivery` | commande `Delivered` (48 h après la livraison) | espace client, e-mail |
+| `reactivation` | client sans commande facturable depuis 60 jours, au plus une fois par trimestre | espace client, e-mail, push |
+| `anniversary` | jour anniversaire de la première commande, chaque année | espace client, e-mail |
+
+- Chaque règle se règle dans l'écran : interrupteur, délai, canaux, objet, texte, bouton, lien, **code promo à joindre** (`{code}`). Placeholders : `{prenom}`, `{boutique}`, `{commande}`, `{panier}`, `{code}`.
+- **Les règles sont créées désactivées** (`Automation::ensureAll`, au premier affichage de l'écran ou à la première exécution) : rien ne part tant qu'un administrateur ne les a pas activées.
+- `AutomationRunner::run` (commande **`automations:run`**, **toutes les 10 minutes**, sans chevauchement) : **aucun envoi entre 21 h et 8 h** ; **au plus 1 message automatique par client et par jour** ; la table `automation_logs` (clé unique `(automation_key, customer_id, subject_id)`) garantit qu'un même événement (commande, panier, trimestre, année) n'est traité qu'une fois. L'écran affiche le nombre d'envois des 30 derniers jours par règle.
+- **Le cron `schedule:run` (chaque minute) doit tourner** en production, faute de quoi ni les envois programmés ni les automatismes ne partent (9.1).
+
+**Paniers abandonnés** (`AbandonedCart`, `CartSyncController`, écran Admin → Messages automatiques → bouton « Paniers abandonnés », `/admin/abandoned-carts`, `AutomationController@carts` ; pas d'entrée propre dans le menu)
+- Client connecté : le navigateur envoie son panier à `POST /account/cart/sync` (clé `cartSync` de `MK_SHOP.endpoints`, temporisé) ; un panier vide supprime la ligne.
+- Visiteur sans compte : au paiement, `POST /cart/capture` (clé `cartCapture`) mémorise le panier sous son **téléphone** (obligatoire) avec nom et e-mail s'ils sont saisis ; si le téléphone appartient déjà à un client, le panier est rattaché à ce client. Les visiteurs sans compte ne reçoivent que la relance **par e-mail** (et seulement s'ils ont laissé une adresse).
+- Un panier modifié redevient relançable (`reminded_at` remis à zéro). Le panier est **supprimé quand la commande est passée** (`OrderPlacement::place`, par client ou par téléphone). Les totaux passent par `CartResolver::subtotal`.
+
+Tests : `CampaignTest`, `AutomationTest`.
 
 ---
 
@@ -606,7 +670,7 @@ Menu latéral défini dans `resources/views/admin/layouts/app.blade.php`. « Ges
 |---|---|---|---|---|
 | — | Vue d'ensemble | `/admin` (`admin.dashboard`) | `DashboardController` | Adm. + Gest. |
 | Ventes | Commandes (liste, détail, saisie manuelle, statut, paiement, impressions) | `admin.orders.*`, `admin.payments.*` | `OrderController` | Adm. + Gest. |
-| Ventes | Clients | `admin.customers.*` | `CustomerController` | Adm. + Gest. |
+| Ventes | Clients (fiche avec bouton « Envoyer un message ») | `admin.customers.*` | `CustomerController` | Adm. + Gest. |
 | Ventes | Visiteurs | `admin.visitors.index` | `VisitorController` | Adm. + Gest. |
 | Ventes | Rapports (PDF, Excel, comparaison, envoi mail) | `admin.reports.*` | `ReportController` | Adm. + Gest. |
 | Catalogue | Produits (+ import/export) | `admin.products.*` | `ProductController`, `ProductImportController` | Adm. + Gest. |
@@ -616,7 +680,10 @@ Menu latéral défini dans `resources/views/admin/layouts/app.blade.php`. « Ges
 | Catalogue | Stock | `admin.stock.*` | `StockController` | Adm. + Gest. |
 | Marketing | Codes promo | `admin.coupons.*` | `CouponController` | Adm. + Gest. |
 | Marketing | Pages offres | `admin.events.*` | `EventPageController` | Adm. + Gest. |
-| Marketing | Popups & roue | `admin.popups.*` | `PopupController` | Adm. + Gest. |
+| Marketing | Popups & roue (liste avec bouton Activer/Désactiver : `admin.popups.toggle`) | `admin.popups.*` | `PopupController` | Adm. + Gest. |
+| Marketing | Envois aux clients (messages groupés ou individuels, programmation) | `admin.campaigns.*` | `CampaignController` | Adm. + Gest. |
+| Marketing | Messages automatiques (6 règles) | `admin.automations.index`, `admin.automations.update` | `AutomationController` | Adm. + Gest. |
+| Marketing | Paniers abandonnés (bouton de l'écran précédent) | `admin.carts.index` | `AutomationController@carts` | Adm. + Gest. |
 | Marketing | Messages et abonnés | `admin.messages.*`, `admin.subscribers.*` | `MessageController` | Adm. + Gest. |
 | Marketing | Assistant IA (conversations) | `admin.assistant.*` | `Admin\AssistantController` | Adm. + Gest. |
 | Marketing | Pages & blog | `admin.pages.*` | `PageController` | Adm. + Gest. |
@@ -679,7 +746,7 @@ Mécanismes communs : tableaux CRUD simples en fenêtre modale (attribut `data-c
 - PHP en ligne de commande : **`/opt/alt/php84/usr/bin/php`** (le `php` du terminal cPanel peut pointer vers le PHP « web » : toujours utiliser le chemin complet).
 - Le même compte cPanel héberge un autre site (Hubmox) : **ne jamais toucher à ses dossiers**.
 - Fichiers de l'hébergeur à ne pas écraser : `public/.htaccess` (blocs générés par cPanel) et `public/.user.ini`. L'archive d'envoi ne doit pas les remplacer sans précaution.
-- Tâche cron cPanel : `schedule:run` toutes les minutes avec le PHP 8.4 (rapports e-mail toutes les 5 minutes, purges quotidiennes, nettoyage des imports).
+- Tâche cron cPanel : `schedule:run` toutes les minutes avec le PHP 8.4 (envois programmés `campaigns:dispatch` chaque minute, messages automatiques `automations:run` toutes les 10 minutes, rapports e-mail toutes les 5 minutes, purges quotidiennes, nettoyage des imports). **Sans ce cron, les messages programmés et automatiques ne partent pas.**
 
 ### 9.2 Méthode d'envoi retenue : archive zip
 
@@ -695,6 +762,10 @@ Mécanismes communs : tableaux CRUD simples en fenêtre modale (attribut `data-c
 6. Vérifier `/opt/alt/php84/usr/bin/php artisan app:production-check` (échoue si `APP_DEBUG`, `APP_URL` non https, cookies non sécurisés…).
 7. Contrôler dans un navigateur (accueil, panier, commande de test, admin).
 
+**Pièges rencontrés avec le terminal cPanel** :
+- Le terminal cPanel **perd les accents** : n'y taper que des commandes en ASCII. Pour des données accentuées (textes, noms de produits, modèles de messages…), envoyer un fichier PHP ou SQL (encodé en UTF-8) avec le gestionnaire de fichiers, puis l'exécuter (`php fichier.php` ou import SQL) et le supprimer ensuite.
+- Un **`!` dans une commande entourée de guillemets doubles** déclenche l'expansion d'historique de bash (`event not found`) : utiliser des **guillemets simples**.
+
 > `reprise/01` décrit aussi une ancienne méthode par `git pull` sur le serveur (clone de `feat/back-office`, `git stash && git pull --ff-only && git stash pop`) ; la méthode actuelle indiquée par l'équipe est l'archive zip.
 
 ### 9.3 Cloudflare et cache
@@ -702,6 +773,7 @@ Mécanismes communs : tableaux CRUD simples en fenêtre modale (attribut `data-c
 - Les pages chargent `js/app.js?v=<filemtime>` (et tous les CSS/JS avec leur `filemtime`) : après un déploiement, le paramètre `v` change donc automatiquement, ce qui contourne le cache de Cloudflare pour `/js/app.js`. Si une ancienne version persiste, purger le cache Cloudflare.
 - Images livrées dans `public/img/` : les modèles ajoutent `?v=filemtime`. Remplacer une image **sous le même nom** peut rester en cache (7 jours observés) : changer le nom du fichier ou purger Cloudflare.
 - Le service worker (`public/sw.js`, version `mk-v5`) met des ressources en cache côté navigateur : en cas de changement de logique de cache, incrémenter `VERSION`.
+- **Cache de l'accueil** : Cloudflare peut continuer à servir une ancienne version de la page d'accueil après un déploiement. Pour vérifier le vrai état du serveur, ajouter un paramètre de requête unique (ex. `/?t=123456`) ; purger le cache Cloudflare si besoin.
 - `/sitemap.xml` est mis en cache 10 min (serveur) et `Cache-Control: public` ; `robots.txt` 1 h.
 - Pour la ville et la région des visiteurs (5.10), Cloudflare doit transmettre les en-têtes de localisation.
 
@@ -788,7 +860,7 @@ Issues de `CLAUDE.md` (Laravel Boost) et de `reprise/03-logique-de-travail.md` :
 - Le fichier `storage/app/vapid.json` (clés push) doit être **conservé** : le supprimer invalide tous les abonnements push existants.
 - Un changement de `APP_KEY` casse les réglages chiffrés, les visiteurs « récurrents » (clé hachée avec `APP_KEY`) et les accès de maintenance.
 
-### 11.2 Écarts entre les notes `reprise/` et le code (vérifiés au 22/12/2026)
+### 11.2 Écarts entre les notes `reprise/` et le code (vérifiés au 22/12/2026, complétés le 23/12/2026)
 
 L'audit `reprise/08` indique « aucun point corrigé » ; le code montre que plusieurs l'ont été depuis :
 - Annulation concurrente et double remise en stock : **corrigé** (`changeStatus` verrouille la commande et relit le statut).
@@ -799,6 +871,7 @@ L'audit `reprise/08` indique « aucun point corrigé » ; le code montre que plu
 - CSP avec `'unsafe-inline'` pour les scripts : **corrigé** (nonce) ; reste pour les styles.
 - Upload d'images sans `mimes:` dans les réglages : **corrigé** (`jpg,jpeg,png,webp`).
 - Roue : unicité `(popup_id, phone)` et verrou ajoutés, mais l'identité reste un téléphone/e-mail non vérifié.
+- Relance de panier abandonné, notifications push et messages aux clients : **ajoutés le 23/12/2026** (5.17) ; `reprise/02` et `reprise/06` l'indiquaient encore comme manquant avant leur mise à jour. « Pas de pull request ouverte » est aussi périmé : les PR #1 à #6 sont fusionnées dans `main`.
 - Les statistiques visiteurs « sans ville ni région » : la ville et la région sont désormais enregistrées depuis les en-têtes Cloudflare.
 
 ### 11.3 Dette technique restante (constatée dans le code ou `reprise/`)
@@ -812,9 +885,11 @@ L'audit `reprise/08` indique « aucun point corrigé » ; le code montre que plu
 7. **Suite de tests lente** (≈ 8 min annoncées dans `reprise/06`) et sans test de concurrence (stock, coupon, numéro, double annulation).
 8. **Pas de fichier de verrouillage npm** (`package-lock.json` absent) et bibliothèques via CDN : pas d'audit de dépendances front ; Vite/Tailwind présents mais inutilisés par les mises en page.
 9. **Médiathèque** : pas de sous-dossiers ; limite d'envoi PHP (2 Mo par défaut sous Herd) pour les PDF.
-10. **Fonctions manquantes** : relance de panier abandonné, e-mail de bienvenue newsletter, `og:image` par produit, notifications push pour promotions/messages, avis clients, remboursements/avoirs, factures numérotées, multi-adresses, alerte de stock bas par e-mail ou push.
+10. **Fonctions manquantes** : e-mail de bienvenue des abonnés newsletter seuls (les clients inscrits ont la règle automatique « Bienvenue »), `og:image` par produit, avis clients, remboursements/avoirs, factures numérotées, multi-adresses, alerte de stock bas par e-mail ou push.
 11. **Notifications push d'un administrateur déconnecté** : l'abonnement reste actif sur l'appareil.
 12. **Charge du serveur mutualisé** partagé avec Hubmox à surveiller.
+13. **Messages automatiques** : règles désactivées par défaut, à activer et relire en production ; dépendent du cron `schedule:run` ; envois dans la requête cron (pas de file d'attente).
+14. **Contenus de production à compléter** (chiffres relevés en production, non vérifiables dans le code) : environ 604 produits inactifs, environ 250 produits sans format, anciens contenus des pages offres à reconstruire, réglage Cloudflare des en-têtes de localisation des visiteurs.
 
 ### 11.4 Idées d'évolution
 
@@ -860,9 +935,11 @@ L'audit `reprise/08` indique « aucun point corrigé » ; le code montre que plu
 | `coupons:prune` | Supprime les codes personnels expirés et jamais utilisés |
 | `visits:prune` | Supprime les visites au-delà de la durée de conservation |
 | `reports:send {--force}` | Envoie le rapport des ventes selon la fréquence réglée |
+| `campaigns:dispatch` | Envoie les messages clients programmés dont l'heure est arrivée (chaque minute) |
+| `automations:run` | Envoie les messages automatiques (panier abandonné, bienvenue, relances…) ; rien entre 21 h et 8 h (toutes les 10 minutes) |
 | `site:export {--root=} {--out=dist}` | Exporte le site en pages HTML statiques |
 
-**Planification** (`routes/console.php`) : nettoyage quotidien des aperçus d'import (`product-imports-cleanup`), purge quotidienne des conversations IA (`ai-conversations-retention`, selon `ai_retention_days`), `visits:prune` et `coupons:prune` quotidiens, `reports:send` toutes les 5 minutes (sans chevauchement).
+**Planification** (`routes/console.php`) : nettoyage quotidien des aperçus d'import (`product-imports-cleanup`), purge quotidienne des conversations IA (`ai-conversations-retention`, selon `ai_retention_days`), `visits:prune` et `coupons:prune` quotidiens, `reports:send` toutes les 5 minutes, `campaigns:dispatch` chaque minute et `automations:run` toutes les 10 minutes (tous trois sans chevauchement) ; le cron `schedule:run` doit donc tourner chaque minute.
 
 ### 12.3 Tests par domaine (`tests/`)
 
@@ -871,6 +948,7 @@ L'audit `reprise/08` indique « aucun point corrigé » ; le code montre que plu
 | Commande et paiement | `CheckoutTest`, `OrderPlacementTest`, `OrderIntegrityTest`, `OrderDocumentsTest`, `OrderPaymentProofTest`, `PaymentMethodsSettingsTest`, `WhatsAppTest` |
 | Stock | `StockManagementTest`, `StockManagementSwitchTest` (interrupteur global) |
 | Catalogue et produits | `StorefrontCatalogTest`, `CatalogCacheTest`, `ProductManagementTest`, `ProductVariantsAndGalleryTest`, `ProductGalleryCommandTest`, `ProductSpreadsheetTest`, `PackOnlyProductTest`, `RealCatalogSeederTest`, `ShopPaginationTest`, `StorefrontBrandsMenuTest`, `MediaLibraryTest` |
+| Messages clients | `CampaignTest`, `AutomationTest` (envois, programmation, boîte de réception, règles automatiques, paniers abandonnés) |
 | Promotions | `PromotionsTest`, `PopupWheelTest`, `CouponPruneTest`, `EventPageTest`, `PackOfferTest` |
 | Livraison | `DeliveryZoneTest` |
 | Comptes et droits | `AdminAccessTest`, `UserAccessTest`, `UserManagementTest`, `CustomerAccountTest`, `LoginFlowTest`, `PasswordPolicyTest`, `AdminProfileTest`, `AdminCustomerCreateTest` |
