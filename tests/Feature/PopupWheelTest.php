@@ -70,6 +70,22 @@ class PopupWheelTest extends TestCase
         $this->assertSame(1, WheelSpin::query()->count());
     }
 
+    public function test_admin_can_switch_the_wheel_off_and_on_and_a_switched_off_wheel_cannot_be_played(): void
+    {
+        $this->actingAs(User::factory()->admin()->create());
+        Coupon::factory()->create(['code' => 'ROUE10']);
+        $wheel = Popup::factory()->wheel()->create();
+
+        $this->patch(route('admin.popups.toggle', $wheel))->assertRedirect();
+        $this->assertFalse($wheel->fresh()->is_active);
+        $this->postJson(route('wheel.spin'), ['popup_id' => $wheel->id, 'email' => 'aya@example.com'])->assertStatus(404);
+        $this->assertSame(0, WheelSpin::query()->count());
+
+        $this->patch(route('admin.popups.toggle', $wheel))->assertRedirect();
+        $this->assertTrue($wheel->fresh()->is_active);
+        $this->assertSame($wheel->segments, $wheel->fresh()->segments);
+    }
+
     public function test_a_sector_whose_code_is_expired_never_comes_up(): void
     {
         Coupon::factory()->create(['code' => 'GONE20', 'ends_at' => now()->subDay()]);
