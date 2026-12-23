@@ -58,10 +58,13 @@
                 </ul>
                 <div class="ok-sum">
                     <div><span>Sous-total</span><b>{{ $money($order->subtotal) }}</b></div>
-                    <div><span>Livraison</span><b>{{ (float) $order->shipping_fee ? $money($order->shipping_fee) : 'Gratuite' }}</b></div>
+                    <div><span>Livraison</span><b>{{ $order->shippingLabel('Gratuite') }}</b></div>
                     @if ((float) $order->discount)<div class="disc"><span>Réduction{{ $order->coupon_code ? ' · '.$order->coupon_code : '' }}</span><b>−{{ $money($order->discount) }}</b></div>@endif
-                    <div class="tot"><span>Total</span><b>{{ $money($order->total) }}</b></div>
+                    <div class="tot"><span>{{ $order->shippingFeeToConfirm() ? 'Total hors livraison' : 'Total' }}</span><b>{{ $money($order->total) }}</b></div>
                 </div>
+                @if ($order->shippingFeeToConfirm())
+                    <p class="ok-warn"><b>Livraison non incluse.</b> Votre zone n’est pas dans notre liste : la boutique vous confirmera le montant de la livraison avant l’envoi.</p>
+                @endif
             </article>
         </div>
 

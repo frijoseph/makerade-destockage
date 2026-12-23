@@ -240,7 +240,7 @@
     const z = flow && flow.d.city ? zoneFor(flow.d.city) : null;
     const fee = z ? z.fee : (SHOPCFG.shipping || {}).fee || 0, free = z ? z.free_threshold : (SHOPCFG.shipping || {}).freeFrom || 0;
     const ship = free > 0 && sub >= free ? 0 : fee;
-    return { sub, ship, grand: sub + ship, delay: z && z.delay };
+    return { sub, ship, grand: sub + ship, delay: z && z.delay, pending: !!(flow && flow.d.city) && !z && (SHOPCFG.zones || []).length > 0 };
   }
 
   // ajoute au panier (avec les contrôles de stock du site) un produit montré dans le chat
@@ -307,7 +307,7 @@
       const tt = totals(), st = MKs();
       const lines = Object.entries(st.cart).filter(([k]) => CAT[k]).map(([k, q]) => `- ${q} × **${CAT[k].name}**${CAT[k].variant ? ' (' + CAT[k].variant + ')' : ''} — ${fmt(CAT[k].price * q)}`).join('\n');
       const pay = (cfg.order.payments.find(m => m.value === d.payment) || {}).label || '';
-      botSay(`Voici le récapitulatif :\n${lines}\n- Livraison à **${d.city}** : ${tt.ship ? fmt(tt.ship) : 'offerte'}${tt.delay ? ' (' + tt.delay + ')' : ''}\n- Paiement : **${pay}**\n\n**Total : ${fmt(tt.grand)}**\n\n${t('reassurance')}`, Object.entries(st.cart).filter(([k]) => CAT[k]).map(([k, q]) => ({ mini: true, name: q + ' × ' + CAT[k].name, variant: CAT[k].variant || '', price: fmt(CAT[k].price * q), image: CAT[k].image || null })));
+      botSay(`Voici le récapitulatif :\n${lines}\n- Livraison à **${d.city}** : ${tt.ship ? fmt(tt.ship) : tt.pending ? 'non incluse : la boutique vous confirmera son montant avant l’envoi' : 'offerte'}${tt.delay ? ' (' + tt.delay + ')' : ''}\n- Paiement : **${pay}**\n\n**Total : ${fmt(tt.grand)}**\n\n${t('reassurance')}`, Object.entries(st.cart).filter(([k]) => CAT[k]).map(([k, q]) => ({ mini: true, name: q + ' × ' + CAT[k].name, variant: CAT[k].variant || '', price: fmt(CAT[k].price * q), image: CAT[k].image || null })));
       flow.chips = [{ t: 'Oui, je confirme', act: 'confirm', primary: true }, { t: 'Modifier mes infos', act: 'edit' }];
     }
     refreshChips();

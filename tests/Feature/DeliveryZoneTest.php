@@ -9,6 +9,7 @@ use App\Models\Setting;
 use App\Models\User;
 use App\Support\OrderPlacement;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\URL;
 use Tests\TestCase;
 
 class DeliveryZoneTest extends TestCase
@@ -79,6 +80,11 @@ class DeliveryZoneTest extends TestCase
         $this->assertEquals(10, $unknown->total);
         $this->assertEquals(0, $unknown->shipping_fee);
         $this->assertStringContainsString('Zone hors liste', (string) $unknown->notes);
+
+        $this->assertTrue($unknown->shippingFeeToConfirm());
+        $this->assertSame('À confirmer', $unknown->shippingLabel());
+        $this->assertFalse(Order::query()->oldest('id')->firstOrFail()->shippingFeeToConfirm());
+        $this->get(URL::signedRoute('checkout.show', ['order' => $unknown->number]))->assertOk()->assertSee('Livraison non incluse')->assertSee('Total hors livraison');
 
         Setting::putMany(['restrict_to_zones' => true]);
         $this->postJson(route('checkout.store'), ['city' => 'Tombouctou'] + $payload)->assertUnprocessable()->assertJsonValidationErrors('city');

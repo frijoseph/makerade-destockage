@@ -256,7 +256,7 @@
     const left = t.free - t.sub;
     $('#shipBar').parentElement.style.display = SHOW_FREE ? '' : 'none';
     $('#shipBar').style.width = (t.free ? Math.min(100, t.sub / t.free * 100) : 0) + '%';
-    $('#shipNote').textContent = t.sub === 0 ? '' : t.pending && t.unknown ? 'Cette zone n’est pas dans notre liste : l’équipe Makerade vous confirmera le prix de la livraison avant l’envoi. Il n’est pas inclus dans le total de la commande.' : t.pending ? `Les frais dépendent de votre quartier (zone de livraison)\u00a0: par exemple ${zones.slice(0, 3).map(z => z.name).join(', ')}. Cliquez sur « Passer la commande » puis choisissez le vôtre dans la liste pour voir le tarif exact.` : !t.free || !SHOW_FREE ? '' : left <= 0 ? '🎉 Livraison gratuite débloquée !' : `Ajoutez ${money(left)} pour la livraison gratuite.`;
+    $('#shipNote').textContent = t.sub === 0 ? '' : t.pending && t.unknown ? 'Livraison non incluse : votre zone n’est pas dans notre liste. La boutique vous confirmera le montant de la livraison avant l’envoi ; il n’est pas compris dans le total.' : t.pending ? `Les frais dépendent de votre quartier (zone de livraison)\u00a0: par exemple ${zones.slice(0, 3).map(z => z.name).join(', ')}. Cliquez sur « Passer la commande » puis choisissez le vôtre dans la liste pour voir le tarif exact.` : !t.free || !SHOW_FREE ? '' : left <= 0 ? '🎉 Livraison gratuite débloquée !' : `Ajoutez ${money(left)} pour la livraison gratuite.`;
     const info = $('#zoneInfo');
     if (info) info.textContent = t.zone ? `Livraison à ${t.zone.name}${t.zone.delay ? ' · ' + t.zone.delay : ''}` : '';
   }
@@ -361,7 +361,7 @@
     const t = totals(), pay = coForm.querySelector('[name=payment_method]:checked')?.closest('label')?.textContent.trim() || '';
     const ok = await MKUI.confirm({
       title: 'Confirmer votre commande ?', icon: 'question', confirmText: 'Oui, je commande', cancelText: 'Vérifier',
-      html: `<div class="co-sum"><div><span>Articles</span><b>${store.count()}</b></div><div><span>Livraison · ${esc(coForm.city.value)}</span><b>${t.ship ? money(t.ship) : 'Gratuite'}</b></div>${t.coupon ? `<div class="disc"><span>${esc(t.coupon.code)}</span><b>${t.discount ? '−' + money(t.discount) : esc(t.coupon.benefit)}</b></div>` : ''}<div class="tot"><span>Total à payer</span><b>${money(t.grand)}</b></div><p>${esc(pay)}${t.zone?.delay ? ' · ' + esc(t.zone.delay) : ''}</p></div>`,
+      html: `<div class="co-sum"><div><span>Articles</span><b>${store.count()}</b></div><div><span>Livraison · ${esc(coForm.city.value)}</span><b>${t.pending ? 'À confirmer' : t.ship ? money(t.ship) : 'Gratuite'}</b></div>${t.coupon ? `<div class="disc"><span>${esc(t.coupon.code)}</span><b>${t.discount ? '−' + money(t.discount) : esc(t.coupon.benefit)}</b></div>` : ''}<div class="tot"><span>${t.pending ? 'Total hors livraison' : 'Total à payer'}</span><b>${money(t.grand)}</b></div>${t.pending ? '<p class="co-warn"><b>Livraison non incluse.</b> Votre zone n’est pas dans notre liste : la boutique vous confirmera le montant de la livraison avant l’envoi.</p>' : ''}<p>${esc(pay)}${t.zone?.delay ? ' · ' + esc(t.zone.delay) : ''}</p></div>`,
     });
     if (!ok) return;
     const submit = $('#checkoutSubmit', coForm), label = submit.textContent;

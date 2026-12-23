@@ -525,3 +525,25 @@ code { padding: 1px 6px; border-radius: 6px; background: var(--accent-soft); col
 .auth-card .check { min-height: 44px; display: flex; align-items: center; }
 .auth-back { min-height: 44px; }
 @media (max-width: 420px) { .auth-card { padding: 26px 20px; } }
+/* ---------- dates et fichiers ---------- */
+input[type=date], input[type=datetime-local], input[type=time], input[type=month] {
+    height: 44px; min-width: 150px; padding: 0 12px;
+    border: 1px solid var(--line); border-radius: 12px;
+    background: var(--card); color: var(--text); font: inherit; font-size: 14px; outline: none;
+    transition: border-color .2s, box-shadow .2s;
+}
+input[type=date]:hover, input[type=datetime-local]:hover, input[type=time]:hover { border-color: var(--accent); }
+input[type=date]:focus, input[type=datetime-local]:focus, input[type=time]:focus, input[type=month]:focus { border-color: var(--accent); box-shadow: 0 0 0 4px var(--accent-soft); }
+input[type=date]::-webkit-calendar-picker-indicator, input[type=datetime-local]::-webkit-calendar-picker-indicator, input[type=time]::-webkit-calendar-picker-indicator {
+    cursor: pointer; padding: 5px; border-radius: 8px; opacity: .65; transition: opacity .2s, background .2s;
+}
+input[type=date]::-webkit-calendar-picker-indicator:hover, input[type=datetime-local]::-webkit-calendar-picker-indicator:hover, input[type=time]::-webkit-calendar-picker-indicator:hover { opacity: 1; background: var(--accent-soft); }
+input[type=date]:invalid::-webkit-datetime-edit, input[type=datetime-local]:invalid::-webkit-datetime-edit { color: var(--muted); }
+.field input[type=date], .field input[type=datetime-local], .field input[type=time] { width: 100%; }
+input[type=file] { color: var(--muted); font-size: 13px; cursor: pointer; line-height: 1.2; display: flex; align-items: center; }
+input[type=file]::file-selector-button {
+    margin-right: 12px; padding: 8px 14px; border: 0; border-radius: 9px;
+    background: var(--accent-soft); color: var(--accent); font: inherit; font-weight: 700; font-size: 13px; cursor: pointer;
+    transition: background .2s, color .2s;
+}
+input[type=file]::file-selector-button:hover { background: var(--accent); color: #fff; }

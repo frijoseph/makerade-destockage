@@ -23,7 +23,7 @@
 
     <div class="oq-total">
         <div><span>Sous-total</span><span>{{ Money::format($order->subtotal) }}</span></div>
-        <div><span>Livraison</span><span>{{ (float) $order->shipping_fee ? Money::format($order->shipping_fee) : 'Offerte' }}</span></div>
+        <div><span>Livraison</span><span>{{ $order->shippingLabel() }}</span></div>
         @if ((float) $order->discount)<div><span>Remise{{ $order->coupon_code ? ' ('.$order->coupon_code.')' : '' }}</span><span>− {{ Money::format($order->discount) }}</span></div>@endif
         <div class="g"><span>Total</span><span>{{ Money::format($order->total) }}</span></div>
     </div>

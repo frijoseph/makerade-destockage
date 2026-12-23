@@ -540,3 +540,5 @@ a.pgb:hover{border-color:var(--g,#0f6a26);color:var(--g,#0f6a26);transform:trans
 @media (max-width:640px){.pgb em{display:none}.pgb-far{display:none}.pgb{min-width:38px;height:38px;padding:0 8px}}
 
 .slide.banner{min-height:0;display:block;background:#0b3d1c}.slide.banner a{display:block}.slide.banner img{display:block;width:100%;height:auto}
+
+.co-warn,.ok-warn{margin:10px 0 0;padding:10px 12px;border-radius:10px;background:#fff7e0;border:1px solid #f2c94c;color:#7a5600;font-size:13px;line-height:1.45;text-align:left}

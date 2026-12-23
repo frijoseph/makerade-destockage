@@ -136,7 +136,7 @@
     @if ($showPrices)
         <div class="totals">
             <div><span>Sous-total</span><span>{{ $money($order->subtotal) }}</span></div>
-            <div><span>Livraison</span><span>{{ (float) $order->shipping_fee ? $money($order->shipping_fee) : 'Offerte' }}</span></div>
+            <div><span>Livraison</span><span>{{ $order->shippingLabel() }}</span></div>
             @if ((float) $order->discount)<div><span>Remise{{ $order->coupon_code ? ' ('.$order->coupon_code.')' : '' }}</span><span>− {{ $money($order->discount) }}</span></div>@endif
             <div class="g"><span>Total</span><span>{{ $money($order->total) }}</span></div>
         </div>

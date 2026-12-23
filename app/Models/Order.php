@@ -6,6 +6,8 @@ use App\OrderChannel;
 use App\OrderStatus;
 use App\PaymentMethod;
 use App\PaymentStatus;
+use App\Support\Money;
+use App\Support\OrderPlacement;
 use Database\Factories\OrderFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Builder;
@@ -152,6 +154,28 @@ class Order extends Model
     private static function numberPrefix(): string
     {
         return mb_strtoupper((string) Setting::get('order_prefix')).'-'.now()->format('Y').'-';
+    }
+
+    /**
+     * True when the delivery fee is not in the total because the city is not one of the delivery zones:
+     * the team confirms the fee with the customer, so the delivery must not be shown as free.
+     */
+    public function shippingFeeToConfirm(): bool
+    {
+        return (float) $this->shipping_fee === 0.0
+            && (str_contains((string) $this->notes, 'Zone hors liste') || OrderPlacement::isDeliveryFeeToConfirm($this->shipping_city));
+    }
+
+    /**
+     * Delivery line shown on screens and documents: the fee, "À confirmer" or the free label.
+     */
+    public function shippingLabel(string $freeLabel = 'Offerte'): string
+    {
+        if ((float) $this->shipping_fee) {
+            return Money::format($this->shipping_fee);
+        }
+
+        return $this->shippingFeeToConfirm() ? 'À confirmer' : $freeLabel;
     }
 
     public function itemsCount(): int
