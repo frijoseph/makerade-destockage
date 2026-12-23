@@ -1,5 +1,5 @@
 @props(['kind' => 'bottle', 'c1' => '#2358b8', 'c2' => '#e9302f', 'label' => '', 'image' => null])
-@if ($image)<img {{ $attributes->merge(['class' => 'art photo']) }} src="{{ $image }}" alt="{{ $label }}" loading="lazy" decoding="async">@else
+@if ($image)<img {{ $attributes->merge(['class' => 'art photo']) }} src="{{ $image }}" alt="{{ $label }}" width="400" height="400" loading="lazy" decoding="async">@else
 @php $u = 'g'.substr(md5($kind.$c1.$c2.$label), 0, 6); @endphp
 <svg {{ $attributes->merge(['class' => 'art']) }} viewBox="0 0 120 140" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="{{ $label }}">
   <defs>

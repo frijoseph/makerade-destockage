@@ -5,6 +5,10 @@
 
     RewriteEngine On
 
+    # Domaine nu -> www (301)
+    RewriteCond %{HTTP_HOST} ^makerade-destockage\.com$ [NC]
+    RewriteRule ^ https://www.makerade-destockage.com%{REQUEST_URI} [L,R=301]
+
     # Handle Authorization Header
     RewriteCond %{HTTP:Authorization} .
     RewriteRule .* - [E=HTTP_AUTHORIZATION:%{HTTP:Authorization}]

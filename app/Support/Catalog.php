@@ -4,36 +4,100 @@ namespace App\Support;
 
 use App\Models\Brand;
 use App\Models\Category;
+use App\Models\Customer;
+use App\Models\Order;
+use App\Models\OrderItem;
 use App\Models\Product;
+use App\Models\Setting;
+use App\OrderStatus;
+use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Schema;
+use Throwable;
 
 /**
  * Source unique du catalogue.
- * - Lit MySQL si les tables sont migrées et remplies.
- * - Sinon, utilise les données intégrées (le site fonctionne dès l'installation).
+ * - Lit MySQL (produits actifs uniquement) quand CATALOG_USE_DB=true et que les tables sont remplies.
+ * - Sinon, utilise les données intégrées (le site fonctionne dès l'installation, et l'export statique aussi).
  */
 class Catalog
 {
     public static function categories(): array
     {
-        return self::fromDb(Category::class) ?? self::seedCategories();
+        return once(fn (): array => self::fromDb('categories', fn (): array => self::cached('categories', fn (): array => Category::query()->active()
+            ->orderBy('position')->orderBy('id')->get()
+            ->map(fn (Category $category): array => $category->toCatalogArray())->all()))
+            ?? array_map(fn (array $category): array => ['image' => Setting::imageUrl($category['image'])] + $category, self::seedCategories()));
     }
 
     public static function brands(): array
     {
-        return self::fromDb(Brand::class) ?? self::seedBrands();
+        return once(fn (): array => self::fromDb('brands', fn (): array => self::cached('brands', fn (): array => Brand::query()->active()
+            ->orderBy('position')->orderBy('id')->get()
+            ->map(fn (Brand $brand): array => $brand->toCatalogArray())->all())) ?? self::seedBrands());
+    }
+
+    /**
+     * Brands shown in the home trust band: featured ones only, capped by the settings.
+     *
+     * @return list<array<string, mixed>>
+     */
+    public static function featuredBrands(): array
+    {
+        $brands = array_values(array_filter(self::brands(), fn (array $brand): bool => $brand['featured'] ?? true));
+        $limit = (int) Setting::get('brands_limit');
+
+        return $limit > 0 ? array_slice($brands, 0, $limit) : $brands;
     }
 
     public static function products(): array
     {
-        return self::withImage(self::fromDb(Product::class) ?? self::seedProducts());
+        return once(fn (): array => self::fromDb('products', fn (): array => self::cached('products', fn (): array => Product::query()->active()
+            ->with(['brand', 'category', 'images', 'variants'])
+            ->withSum(['orderItems as sold' => fn ($query) => $query->whereHas('order', fn ($query) => $query->billable())], 'quantity')
+            ->orderBy('id')->get()
+            ->map(fn (Product $product): array => $product->toCatalogArray())->all())) ?? self::withImage(self::seedProducts()));
+    }
+
+    /**
+     * Catalogue embedded in every page for the cart scripts, keyed by cart key: the product slug, plus
+     * one virtual entry « slug~variantId » per variant (own price, stock, picture, label).
+     *
+     * @return array<string, array<string, mixed>>
+     */
+    public static function clientCatalog(): array
+    {
+        $catalog = [];
+
+        foreach (self::products() as $product) {
+            $catalog[$product['slug']] = $product;
+
+            foreach ($product['variants'] ?? [] as $variant) {
+                $catalog[$product['slug'].'~'.$variant['id']] = array_merge($product, [
+                    'base' => $product['slug'],
+                    'virtual' => true,
+                    'variant' => trim($product['variant'].' · '.$variant['name'], ' ·'),
+                    'price' => $variant['price'],
+                    'old_price' => $variant['old_price'],
+                    'off' => $variant['old_price'] ? (int) round((1 - $variant['price'] / $variant['old_price']) * 100) : 0,
+                    'stock' => $variant['stock'],
+                    'image' => $variant['image'] ?: ($product['image'] ?? null),
+                ]);
+                unset($catalog[$product['slug'].'~'.$variant['id']]['variants'], $catalog[$product['slug'].'~'.$variant['id']]['images']);
+            }
+        }
+
+        return $catalog + EventOffers::clientEntries();
     }
 
     public static function product(string $slug): ?array
     {
         foreach (self::products() as $p) {
-            if ($p['slug'] === $slug) return $p;
+            if ($p['slug'] === $slug) {
+                return $p;
+            }
         }
+
         return null;
     }
 
@@ -42,29 +106,141 @@ class Catalog
         return array_values(array_filter(self::products(), fn ($p) => $p['off'] > 0));
     }
 
-    private static bool $dbDown = false;
-    private static array $memo = [];
-
-    private static function fromDb(string $model): ?array
+    /**
+     * Highest real discount of a category ("all" for the whole shop), used by "auto:" badges.
+     */
+    public static function bestDiscount(string $category = 'all'): int
     {
-        if (self::$dbDown) return null;
-        if (array_key_exists($model, self::$memo)) return self::$memo[$model];
-        return self::$memo[$model] = self::query($model);
+        return (int) collect(self::products())
+            ->when($category !== 'all', fn ($products) => $products->where('category', $category))
+            ->max('off');
     }
 
-    private static function query(string $model): ?array
+    /**
+     * Resolves a badge setting: free text, or "auto:category" for the best real discount.
+     *
+     * @return array{type: string, value: string}|null
+     */
+    public static function badge(?string $badge): ?array
     {
-        if (! config('catalog.use_db', env('CATALOG_USE_DB', false))) {
-            self::$dbDown = true;   // MySQL désactivé : on utilise les données intégrées
+        $badge = trim((string) $badge);
+
+        if ($badge === '') {
             return null;
         }
+
+        if (str_starts_with($badge, 'auto:')) {
+            $discount = self::bestDiscount(substr($badge, 5));
+
+            return $discount > 0 ? ['type' => 'discount', 'value' => $discount.' %'] : null;
+        }
+
+        return ['type' => 'text', 'value' => Setting::interpolate($badge)];
+    }
+
+    /**
+     * Real figures for the homepage stats.
+     */
+    public static function stat(string $source, mixed $fixed = null): int
+    {
+        if ($source === 'fixed') {
+            return (int) $fixed;
+        }
+
+        if (! config('shop.catalog_from_db')) {
+            return match ($source) {
+                'products' => count(self::products()),
+                'brands' => count(self::brands()),
+                default => 0,
+            };
+        }
+
         try {
-            $table = (new $model)->getTable();
-            if (! Schema::hasTable($table)) return null;
-            $rows = $model::query()->orderBy('id')->get()->map->toArray()->all();
-            return $rows ?: null;
-        } catch (\Throwable $e) {
-            self::$dbDown = true;
+            return match ($source) {
+                'customers' => Customer::query()->count(),
+                'products' => Product::query()->active()->count(),
+                'brands' => Brand::query()->active()->count(),
+                'orders' => Order::query()->where('status', OrderStatus::Delivered)->count(),
+                default => 0,
+            };
+        } catch (Throwable) {
+            return 0;
+        }
+    }
+
+    /**
+     * Latest real purchases for the "recently bought" popup: city and product only, never the customer's name.
+     *
+     * @return list<array{city: string, slug: string, minutes: int}>
+     */
+    public static function recentSales(): array
+    {
+        if (! config('shop.catalog_from_db') || ! Setting::get('recent_sales_enabled')) {
+            return [];
+        }
+
+        try {
+            return OrderItem::query()
+                ->join('orders', 'orders.id', '=', 'order_items.order_id')
+                ->join('products', 'products.id', '=', 'order_items.product_id')
+                ->where('products.is_active', true)
+                ->where('orders.status', '!=', OrderStatus::Cancelled->value)
+                ->where('orders.placed_at', '>=', now()->subDays((int) Setting::get('recent_sales_days')))
+                ->latest('orders.placed_at')
+                ->limit(20)
+                ->get(['orders.shipping_city', 'orders.placed_at', 'products.slug'])
+                ->map(fn ($row): array => [
+                    'city' => (string) ($row->shipping_city ?: Setting::get('delivery_zone')),
+                    'slug' => $row->slug,
+                    'minutes' => (int) Carbon::parse($row->placed_at)->diffInMinutes(now()),
+                ])
+                ->all();
+        } catch (Throwable) {
+            return [];
+        }
+    }
+
+    /**
+     * Runs a catalogue query against MySQL; null means "use the bundled data".
+     *
+     * @param  callable(): array<int, array<string, mixed>>  $query
+     * @return array<int, array<string, mixed>>|null
+     */
+    /**
+     * Catalogue pieces are rebuilt from the database only when something changed (see flush()) or every few minutes
+     * (the « sold » counters move with orders), not on every page view.
+     *
+     * @param  callable(): array<int, array<string, mixed>>  $build
+     * @return array<int, array<string, mixed>>
+     */
+    private static function cached(string $name, callable $build): array
+    {
+        $version = (string) Cache::get('catalog:version', '1');
+
+        return Cache::remember("catalog:{$name}:{$version}", now()->addMinutes(10), $build);
+    }
+
+    /**
+     * Forgets the cached catalogue: called whenever a product, a category, a brand, a variant, a picture or a setting changes.
+     */
+    public static function flush(): void
+    {
+        Cache::forever('catalog:version', (string) microtime(true));
+    }
+
+    private static function fromDb(string $table, callable $query): ?array
+    {
+        if (! config('shop.catalog_from_db')) {
+            return null;
+        }
+
+        try {
+            if (! Schema::hasTable($table)) {
+                return null;
+            }
+
+            return $query() ?: null;
+        } catch (Throwable) {
             return null;
         }
     }
@@ -72,14 +248,14 @@ class Catalog
     public static function seedCategories(): array
     {
         return [
-            ['slug' => 'entretien', 'name' => 'Entretien ménager',       'icon' => 'leaf', 'bg' => '#fdf1d6'],
-            ['slug' => 'lessive',   'name' => 'Lessives & linge',        'icon' => 'leaf', 'bg' => '#e8eef8'],
-            ['slug' => 'cuisine',   'name' => 'Cuisine & vaisselle',     'icon' => 'leaf', 'bg' => '#fbf1df'],
-            ['slug' => 'maison',    'name' => 'Maison & rangement',      'icon' => 'leaf', 'bg' => '#e7eef2'],
-            ['slug' => 'bain',      'name' => 'Salle de bain',           'icon' => 'leaf', 'bg' => '#f3f1ee'],
-            ['slug' => 'hygiene',   'name' => 'Hygiène & désinfection',  'icon' => 'leaf', 'bg' => '#e6f2ea'],
-            ['slug' => 'soins',     'name' => 'Soins personnels',        'icon' => 'leaf', 'bg' => '#f1f1f1'],
-            ['slug' => 'bienetre',  'name' => 'Bien-être & cheveux',     'icon' => 'leaf', 'bg' => '#f3ece3'],
+            ['slug' => 'entretien', 'name' => 'Entretien ménager',       'icon' => 'leaf', 'bg' => '#fdf1d6', 'image' => 'img/clean/cat-1.jpg'],
+            ['slug' => 'lessive',   'name' => 'Lessives & linge',        'icon' => 'leaf', 'bg' => '#e8eef8', 'image' => 'img/clean/cat-2.jpg'],
+            ['slug' => 'cuisine',   'name' => 'Cuisine & vaisselle',     'icon' => 'leaf', 'bg' => '#fbf1df', 'image' => 'img/clean/cat-3.jpg'],
+            ['slug' => 'maison',    'name' => 'Maison & rangement',      'icon' => 'leaf', 'bg' => '#e7eef2', 'image' => 'img/clean/cat-4.jpg'],
+            ['slug' => 'bain',      'name' => 'Salle de bain',           'icon' => 'leaf', 'bg' => '#f3f1ee', 'image' => 'img/clean/cat-5.jpg'],
+            ['slug' => 'hygiene',   'name' => 'Hygiène & désinfection',  'icon' => 'leaf', 'bg' => '#e6f2ea', 'image' => 'img/clean/cat-6.jpg'],
+            ['slug' => 'soins',     'name' => 'Soins personnels',        'icon' => 'leaf', 'bg' => '#f1f1f1', 'image' => 'img/clean/cat-7.jpg'],
+            ['slug' => 'bienetre',  'name' => 'Bien-être & cheveux',     'icon' => 'leaf', 'bg' => '#f3ece3', 'image' => 'img/clean/cat-8.jpg'],
         ];
     }
 
@@ -137,6 +313,7 @@ class Catalog
             if (isset($p['slug']) && is_file(public_path("img/products/{$p['slug']}.jpg"))) {
                 $p['image'] = asset("img/products/{$p['slug']}.jpg");
             }
+
             return $p;
         }, $rows);
     }

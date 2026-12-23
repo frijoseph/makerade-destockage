@@ -3,7 +3,7 @@
   'use strict';
   const $ = (s, c = document) => c.querySelector(s);
   const $$ = (s, c = document) => [...c.querySelectorAll(s)];
-  const reduce = matchMedia('(prefers-reduced-motion:reduce)').matches;
+  const reduce = matchMedia('(prefers-reduced-motion:reduce)').matches && !document.documentElement.classList.contains('mk-motion');
   const rnd = (a, b) => a + Math.random() * (b - a);
 
   /* ---------- bulles de savon ---------- */
@@ -123,9 +123,9 @@
       const d = ctx.getImageData(0, 0, W, H).data; let clear = 0, n = 0;
       for (let i = 3; i < d.length; i += 4 * 97) { n++; if (d[i] < 40) clear++; }
       const ratio = clear / n, p = Math.min(100, Math.round(ratio / .75 * 100));
-      bar.style.width = p + '%'; pct.textContent = p + ' % nettoyé';
+      bar.style.width = p + '%'; pct.textContent = (pct.dataset.progress || '{percent} %').replace('{percent}', p);
       if (ratio > .75) {
-        done = true; bar.style.width = '100%'; pct.textContent = '100 % nettoyé ✨ Bravo !';
+        done = true; bar.style.width = '100%'; pct.textContent = pct.dataset.done || '100 %';
         stage.classList.add('clean'); stage.closest('.cleantest').classList.add('done');
         const box = document.createElement('div'); box.className = 'sparkles'; stage.appendChild(box);
         for (let i = 0; i < 14; i++) { const s = document.createElement('i'); s.className = 'sp'; s.style.cssText = `left:${rnd(5, 92)}%;top:${rnd(5, 90)}%;--s:${rnd(12, 26)}px;--t:${rnd(1.2, 2)}s;--dl:${rnd(0, 1)}s`; box.appendChild(s); }
@@ -139,4 +139,32 @@
   if (sp && document.documentElement.classList.contains('splash-on')) {
     setTimeout(() => { sp.classList.add('hide'); document.documentElement.classList.remove('splash-on'); try { sessionStorage.setItem('mk_splash', '1'); } catch (e) {} }, reduce ? 200 : 1900);
   }
+})();
+
+/* Seconde photo des cartes produit : au toucher (mobile), et en alternance quand la carte est visible sur écran tactile */
+(() => {
+  const cards = () => document.querySelectorAll('.pimg');
+  document.addEventListener('touchstart', e => { const box = e.target.closest('.pimg'); if (box && box.querySelector('.pimg-alt')) box.classList.toggle('alt-on'); }, { passive: true });
+  if (!matchMedia('(hover:none)').matches || !('IntersectionObserver' in window) || matchMedia('(prefers-reduced-motion:reduce)').matches) return;
+  const seen = new Set();
+  const io = new IntersectionObserver(list => list.forEach(en => en.isIntersecting ? seen.add(en.target) : seen.delete(en.target)), { threshold: .6 });
+  const watch = () => cards().forEach(b => { if (b.querySelector('.pimg-alt') && !b.dataset.alt) { b.dataset.alt = 1; io.observe(b); } });
+  watch(); addEventListener('load', watch);
+  setInterval(() => seen.forEach(b => b.classList.toggle('alt-on')), 2600);
+})();
+
+/* compte à rebours du bandeau événement (date de fin réglée dans l'admin) */
+(() => {
+  document.querySelectorAll('[data-evend]').forEach(box => {
+    const end = Date.parse(box.dataset.evend), out = box.querySelector('[data-ev-t]');
+    if (!end || !out) return;
+    const p = n => String(n).padStart(2, '0');
+    const tick = () => {
+      const s = Math.max(0, Math.floor((end - Date.now()) / 1000));
+      if (!s) { clearInterval(timer); box.remove(); return; }
+      const d = Math.floor(s / 86400);
+      out.textContent = (d ? d + ' j ' : '') + p(Math.floor(s % 86400 / 3600)) + ':' + p(Math.floor(s % 3600 / 60)) + ':' + p(s % 60);
+    };
+    const timer = setInterval(tick, 1000); tick();
+  });
 })();

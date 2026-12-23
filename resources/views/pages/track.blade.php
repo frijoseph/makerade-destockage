@@ -1,19 +1,19 @@
 @extends('layouts.app')
-@section('title', 'Suivi de commande — Makerade Destockage')
+@section('title', 'Suivi de commande')
 
 @section('content')
-@php $title = 'Suivre ma commande'; $sub = 'Saisissez votre numéro de commande pour suivre votre colis.'; @endphp
+@php $title = $shop->text('page_track_title'); $sub = $shop->text('page_track_intro'); @endphp
 @include('partials.page-head')
 <section class="container section tight">
     <form class="cform track reveal" id="trackForm" novalidate>
-        <div class="row2"><label>Numéro de commande<input id="orderNo" placeholder="ex. DN-102938" required></label><label>E-mail<input type="email" placeholder="vous@exemple.com"></label></div>
+        <div class="row2">
+            <label>Numéro de commande <em>(ou téléphone)</em><input name="number" placeholder="{{ \App\Models\Order::exampleNumber() }}" autocomplete="off"></label>
+            <label>Téléphone <em>(ou numéro de commande)</em> <x-phone-input name="phone" /></label>
+        </div>
+        <p class="checkout-err" data-form-error role="alert" hidden></p>
         <button class="btn btn-primary btn-lg">Suivre la commande</button>
     </form>
-    <ol class="steps" id="steps" hidden>
-        <li class="done"><x-icon name="check" :size="18" :stroke="2.6" /><b>Commande validée</b></li>
-        <li class="done"><x-icon name="package" :size="18" /><b>Préparée</b></li>
-        <li class="cur"><x-icon name="truck" :size="18" /><b>En route</b></li>
-        <li><x-icon name="pin" :size="18" /><b>Livrée</b></li>
-    </ol>
+    <div class="track-result" id="trackResult" hidden>
+    </div>
 </section>
 @endsection
