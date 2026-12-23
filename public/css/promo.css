@@ -390,7 +390,8 @@ a.ann-item:hover span { text-decoration: underline; }
 
 /* Mobile : les boutons flottants se rangent en colonne, sans se chevaucher (WhatsApp puis assistant à droite) ; la flèche de retour en haut reste en bas à gauche */
 @media (max-width: 820px) {
-  :root { --fab0: calc(88px + env(safe-area-inset-bottom, 0px)); }
+  :root { --fab0: calc(18px + env(safe-area-inset-bottom, 0px)); }
+  html:has(.mnav) { --fab0: calc(var(--mnav-h, 64px) + 20px + env(safe-area-inset-bottom, 0px)); }
   html.mk-sticky, html.mk-cartbar { --fab0: calc(var(--mnav-h, 64px) + 76px + env(safe-area-inset-bottom, 0px)); }
   html body .wa-float { bottom: var(--fab0); }
   html body .ai-root[data-side="right"], html.mk-sticky body .ai-root[data-side="right"], html.mk-cartbar body .ai-root[data-side="right"] { bottom: calc(var(--fab0) + 62px) !important; }
