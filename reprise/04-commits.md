@@ -1,7 +1,64 @@
-# Commits (branche `feat/back-office`, tous poussés)
+# Commits (branche `feat/back-office`, tous poussés et fusionnés dans `main`)
+
+Mis à jour le 23/12/2026 d'après `git log --oneline` (208 commits au total). Pull requests fusionnées dans `main` : #1 (fusion de `feat/back-office`, 199 commits), #2 (espace insécable avant la devise), #3 (bouton Activer/Désactiver de la roue), #4 (ligne de commande rapide WhatsApp), #5 (numéro WhatsApp unique et boutons mobiles), #6 (bulle des ventes récentes).
 
 | Commit | Date | Message |
 | --- | --- | --- |
+| `fc57e40` | 2026-12-23 | Mobile : la bulle des ventes recentes se place au-dessus de la fleche de retour en haut |
+| `6f7c921` | 2026-12-23 | Mobile : boutons flottants plus bas (18 px du bas, au-dessus du menu quand il existe) |
+| `71cb3dc` | 2026-12-23 | Mobile : fleche de retour en haut en bas a gauche |
+| `7d1b908` | 2026-12-23 | Numero WhatsApp unique et reglable pour tout le site, boutons flottants mobiles en colonne sans chevauchement |
+| `dde4198` | 2026-12-23 | Ligne de commande rapide : WhatsApp par defaut (numero, texte, message et mode reglables) |
+| `b1e2f43` | 2026-12-23 | Roue et popups : bouton Activer/Desactiver dans la liste |
+| `8c37b6b` | 2026-12-23 | Corrige l'espace insecable casse avant la devise (0 FCFA affiche 0A FCFA) |
+| `0355e07` | 2026-12-23 | Relances : paniers de visiteurs sans compte, page des paniers abandonnes, modeles de messages promo |
+| `fdf7615` | 2026-12-23 | Messages automatiques : panier abandonne, relances commande, bienvenue, inactifs, anniversaire |
+| `c673677` | 2026-12-23 | Envois aux clients : messages groupes ou individuels (e-mail, espace client, push), programmation |
+| `fc80bdb` | 2026-12-23 | Livraison hors zone : mention « non incluse, montant confirme par la boutique », champs date et fichier stylises |
+| `4dce42c` | 2026-12-22 | Roue : les secteurs dont le code est expire ou epuise ne sont plus tires |
+| `c19bf1f` | 2026-12-22 | Codes promo sans double reduction, bannière image seule dans le diaporama |
+| `993e72a` | 2026-12-22 | Promos de fin d'annee : image et titre mene a la fiche produit, defilement plus lent |
+| `0978b65` | 2026-12-22 | Livraison offerte : mentions affichables ou masquables depuis les reglages |
+| `556f91f` | 2026-12-22 | Inventaires groupes reserves, protection du compte principal |
+| `170002c` | 2026-12-22 | Stock : interrupteur global de gestion de stock, documentation technique |
+| `d1b1f83` | 2026-12-22 | Visiteurs : ville et région enregistrées en silence depuis l'hébergeur, cartes dans les statistiques |
+| `851391a` | 2026-12-22 | Accueil : le bouton du test de propreté et les liens par défaut mènent à de vraies catégories |
+| `89cca2e` | 2026-12-22 | Page de maintenance : mode activable, textes et mot de passe d'accès réglables |
+| `f933f7c` | 2026-12-22 | Panier : zone hors liste, livraison « À confirmer » par l'équipe et non incluse dans le total |
+| `ae75aa3` | 2026-12-22 | Panier : texte explicatif quand la zone de livraison n'est pas choisie, champ « Votre quartier » |
+| `3697096` | 2026-12-22 | Retire la mention « Retours faciles sous 30 jours » partout et la colonne Boutique du pied de page |
+| `111c84e` | 2026-12-22 | Panier : livraison « À choisir » tant que la zone n'est pas choisie, ville non pré-remplie |
+| `223134d` | 2026-12-22 | Panier : confirmation SweetAlert avant de retirer un produit |
+| `e16736c` | 2026-12-22 | Menu mobile : miniatures des catégories (image ou pastille de couleur) et icône pour Boutique |
+| `410c51a` | 2026-12-22 | Menu mobile : entrée « Boutique » en tête des catégories, qui affiche tous les produits |
+| `7e3dbec` | 2026-12-22 | Fiches produit : titre et description Google propres à chaque produit, sans mention des retours ; page Nos sites pour sites physiques |
+| `4e0b911` | 2026-12-18 | Pages offres : sélecteur de produits (recherche, quantité +/−) à la place de la saisie d'adresses, options avancées repliées |
+| `4d8d5c5` | 2026-12-18 | En-tête admin : profil en haut à droite, titre sur une ligne, recherche et filtres alignés |
+| `cecdebc` | 2026-12-18 | Super admin protégé (mot de passe provisoire à changer), envoi des accès par e-mail (lien ou identifiants), validité des liens réglable |
+| `a8d31fa` | 2026-12-18 | Chat : connaissances élargies (blog, marques, packs, pages), miniatures d'articles, commande depuis les fiches, historique en session, plus d'annulation |
+| `8373fa5` | 2026-12-18 | Pagination intelligente (boutique, blog) : taille de page et tri au choix, réglages paramétrables |
+| `ffa2c10` | 2026-12-18 | Menu : Accueil et Tous les produits ; bloc offres d'accueil centré, complété par les produits, défilable |
+| `7723d81` | 2026-12-18 | Service worker sur un périmètre à part (/mk-push/) : il ne contrôle plus les pages, la connexion et les messages fonctionnent ; notifications conservées |
+| `9d6ed3f` | 2026-12-18 | Service worker : sans gestionnaire fetch (la connexion revenait vide dans Chrome), réservé aux notifications |
+| `c194946` | 2026-12-18 | Service worker : les navigations de formulaire, connexion, compte et admin passent directement au réseau |
+| `9c4e274` | 2026-12-18 | Retour sur .htaccess (modifié par cPanel sur le serveur) ; l'adresse versionnée du service worker suffit |
+| `723eeb1` | 2026-12-18 | Service worker : adresse versionnée et jamais mis en cache (le CDN servait l'ancienne version) |
+| `7da3d1f` | 2026-12-18 | Service worker : plus de préchargement de navigation (connexion qui revenait vide) ; test du parcours de connexion |
+| `ff6a457` | 2026-12-18 | Compteur de preuves à vérifier, produits réservés aux packs, complexité des mots de passe, textes éditables des pages, mémoire des tests |
+| `8dfdff1` | 2026-12-18 | Menu catégories défilable ; pages du site activables et liens masqués si la page est retirée |
+| `c289ccc` | 2026-12-18 | Mails et push en arrière-plan, purge des codes personnels, règle code/offre, cache catalogue, bloc offres d'accueil, CSP à nonce |
+| `588caa7` | 2026-12-18 | Paiement : le client est prévenu des décisions ; boutons renommables ; image de pack cliquable |
+| `9099fa1` | 2026-12-18 | Page événement : bandeau d'accueil compact et pastille de remise mise en valeur |
+| `8a614ea` | 2026-12-18 | Alerte du gestionnaire à l'arrivée d'une preuve de paiement |
+| `56db045` | 2026-12-18 | Paiement par transfert : preuve de paiement, validation partielle ou totale, suivi par téléphone ou numéro |
+| `ef38dfa` | 2026-12-18 | Packs vendus en lot indivisible, durcissement de production, panier sans articles fantômes |
+| `e55f0ae` | 2026-12-18 | Commandes : annulation sûre, numéro de commande atomique, double soumission évitée |
+| `c943a94` | 2026-12-18 | Statistiques visiteurs, audit et durcissement de la roue et des codes promo |
+| `7dc314a` | 2026-12-18 | Événement et roue : bandeau moderne avec compte à rebours, bouton roue discret, vitrine compacte |
+| `f94e8e2` | 2026-12-17 | Accueil : vitrine animée, ajout rapide, squelettes, compte et panier en haut sur mobile |
+| `c02e188` | 2026-12-17 | Reprise : benchmark Jumia CI et points d'amélioration |
+| `e158028` | 2026-12-17 | Reprise : liste des points à faire après le bilan du 17/12 |
+| `893099c` | 2026-12-17 | Reprise : bouton événement en éclat rouge |
 | `c95b490` | 2026-12-17 | Menu : bouton événement en éclat rouge fin et moderne |
 | `77be826` | 2026-12-17 | Redirection du domaine nu vers www |
 | `036af4c` | 2026-12-17 | Images : version dans l'URL (cache Cloudflare) |

@@ -7,9 +7,9 @@
 - Pas de fichier de verrouillage npm : les bibliothèques front viennent de CDN avec SRI ; l'audit des dépendances npm n'est pas possible.
 - Compteurs d'événements des popups modifiables sans authentification ; l'inscription révèle si un e-mail ou un numéro existe déjà.
 - Prendre le temps de tester l'assistant en mode IA avec une vraie clé (les tests utilisent des réponses simulées).
-- Pas de pull request ouverte : tout est sur `feat/back-office`.
+- Pull requests #1 à #6 fusionnées : `main` est à jour (au 23/12/2026) ; aucune pull request ouverte.
 
-- Les e-mails sont testés avec `Mail::fake()` : essayer un vrai serveur SMTP depuis Paramètres › E-mails (bouton de test). Pas encore d'e-mail de bienvenue newsletter ni de relance de panier.
+- Les e-mails sont testés avec `Mail::fake()` : essayer un vrai serveur SMTP depuis Paramètres › E-mails (bouton de test). Les relances de panier et le message de bienvenue des nouveaux clients existent maintenant (messages automatiques, désactivés par défaut) ; pas d'e-mail de bienvenue pour les abonnés newsletter seuls.
 
 - Médiathèque : pas de sous-dossiers, pas encore de sélecteur pour les photos de variantes ni pour les images de bannières/logo des Paramètres. La limite d'envoi réelle dépend de PHP (`upload_max_filesize`, 2 Mo par défaut sous Herd) : la compression navigateur la contourne pour les images, pas pour les PDF.
 
@@ -61,3 +61,11 @@
 - Revoir le rendu desktop de l'admin après les règles communes mobiles, et tester sur un vrai téléphone.
 - Auditer la page de connexion admin (déconnecté) et les groupes de Paramètres non mesurés.
 - Ajouter width/height aux images restantes de l'admin.
+
+## Reste à faire (bilan du 23/12/2026)
+- **Messages automatiques** : activer et contrôler les 6 règles dans Admin → Messages automatiques (elles sont désactivées par défaut), relire leurs textes et choisir les canaux, et vérifier que le cron `schedule:run` tourne en production.
+- **Tester sur un vrai téléphone** : boutons flottants (WhatsApp, assistant, flèche, bulle des ventes), ligne de commande WhatsApp, onglet « Messages » du compte, notifications push.
+- **Cloudflare** : régler la transmission des en-têtes de localisation (ville et région des visiteurs).
+- **Catalogue** : environ 604 produits inactifs à compléter, environ 250 produits sans format (chiffres relevés en production, non recontrôlés dans le code).
+- **Pages offres** : reconstruire les anciens contenus.
+- **Vérification SMS (OTP)** : toujours non branchée (fournisseur à choisir).
