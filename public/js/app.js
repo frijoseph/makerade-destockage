@@ -17,10 +17,18 @@
   const store = {
     cart: load('dn_cart', {}),      // {slug: qty}
     wish: load('dn_wish', []),
-    sync() { save('dn_cart', this.cart); save('dn_wish', this.wish); render(); },
+    sync() { save('dn_cart', this.cart); save('dn_wish', this.wish); render(); syncCart(); },
     count() { return Object.entries(this.cart).reduce((a, [k, q]) => a + (CATALOG[k] ? q : 0), 0); },
     sub() { return Object.entries(this.cart).reduce((a, [k, q]) => a + (CATALOG[k]?.price || 0) * q, 0); },
   };
+
+  // le panier d'un client connecté est mémorisé côté serveur (relance panier abandonné)
+  let cartSyncTimer = 0;
+  function syncCart() {
+    const url = (window.MK_SHOP.endpoints || {}).cartSync; if (!url) return;
+    clearTimeout(cartSyncTimer);
+    cartSyncTimer = setTimeout(() => { fetch(url, { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json', Accept: 'application/json', 'X-CSRF-TOKEN': window.MK_SHOP.token }, body: JSON.stringify({ items: store.cart }) }).catch(() => {}); }, 4000);
+  }
 
   // articles qui n'existent plus au catalogue (produit retiré, pack terminé) : on les retire du panier mémorisé
   if (Object.keys(CATALOG).length) { let dirty = false; for (const k of Object.keys(store.cart)) { if (!CATALOG[k] || !(store.cart[k] > 0)) { delete store.cart[k]; dirty = true; } } if (dirty) save('dn_cart', store.cart); }

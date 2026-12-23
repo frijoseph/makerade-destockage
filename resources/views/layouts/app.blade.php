@@ -55,13 +55,14 @@ window.MK_SHOP = {!! json_encode($shop->forScripts() + [
         'spin' => route('wheel.spin'),
         'popupEvent' => url('/popups'),
         'account' => route('account'),
+        'cartSync' => auth()->check() ? route('cart.sync') : null,
     ],
 ], JSON_HEX_TAG | JSON_UNESCAPED_UNICODE) !!};
 window.mkMoney = function (n) {
     var m = window.MK_SHOP.money, parts = Math.abs(Number(n) || 0).toFixed(m.decimals).split('.');
     parts[0] = parts[0].replace(/\B(?=(\d{3})+(?!\d))/g, m.thousands);
     var s = (Number(n) < 0 ? '-' : '') + parts.join(m.decimal);
-    return m.position === 'after' ? s + ' ' + m.symbol : m.symbol + s;
+    return m.position === 'after' ? s + 'Â ' + m.symbol : m.symbol + s;
 };
 </script>
 @include('partials.mobile-nav')

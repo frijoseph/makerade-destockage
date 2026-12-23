@@ -4,6 +4,7 @@ use App\Http\Controllers\AccountController;
 use App\Http\Controllers\Admin;
 use App\Http\Controllers\AssistantController;
 use App\Http\Controllers\Auth;
+use App\Http\Controllers\CartSyncController;
 use App\Http\Controllers\CheckoutController;
 use App\Http\Controllers\ContactController;
 use App\Http\Controllers\EventController;
@@ -52,6 +53,7 @@ Route::prefix('account')->group(function () {
     Route::middleware('auth')->group(function () {
         Route::post('/logout', [Auth\CustomerAuthController::class, 'logout'])->name('account.logout');
         Route::put('/profile', [AccountController::class, 'profile'])->name('account.profile');
+        Route::post('/cart/sync', CartSyncController::class)->middleware('throttle:30,1')->name('cart.sync');
         Route::post('/inbox/{message}/read', [AccountController::class, 'readMessage'])->name('account.inbox.read');
         Route::put('/password', [AccountController::class, 'password'])->name('account.password');
         Route::post('/claim-order', [AccountController::class, 'claim'])->name('account.claim');
@@ -153,6 +155,8 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::post('/customers', [Admin\CustomerController::class, 'store'])->name('customers.store');
         Route::get('/customers/{customer}', [Admin\CustomerController::class, 'show'])->name('customers.show');
         Route::resource('campaigns', Admin\CampaignController::class)->only(['index', 'create', 'store', 'show', 'destroy']);
+        Route::get('/automations', [Admin\AutomationController::class, 'index'])->name('automations.index');
+        Route::put('/automations/{automation}', [Admin\AutomationController::class, 'update'])->name('automations.update');
 
         Route::get('/stock', [Admin\StockController::class, 'index'])->name('stock.index');
         Route::post('/stock', [Admin\StockController::class, 'store'])->name('stock.store');

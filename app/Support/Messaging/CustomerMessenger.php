@@ -66,28 +66,45 @@ class CustomerMessenger
      */
     private static function deliver(Campaign $campaign, Customer $customer, array $channels, array &$result): void
     {
+        $counts = self::deliverMessage($customer, $campaign->subject, $campaign->body, $campaign->button_label, $campaign->url, $channels, $campaign->id);
+
+        foreach ($counts as $channel => $count) {
+            $result[$channel] += $count;
+        }
+    }
+
+    /**
+     * One message to one customer on the chosen channels. Returns what was delivered per channel (0 or 1).
+     *
+     * @param  list<string>  $channels
+     * @return array{mail: int, inbox: int, push: int}
+     */
+    public static function deliverMessage(Customer $customer, string $subject, string $body, ?string $buttonLabel, ?string $url, array $channels, ?int $campaignId = null): array
+    {
+        $result = ['mail' => 0, 'inbox' => 0, 'push' => 0];
+
         if (in_array('inbox', $channels, true)) {
             InboxMessage::query()->create([
                 'customer_id' => $customer->id,
-                'campaign_id' => $campaign->id,
-                'subject' => $campaign->subject,
-                'body' => $campaign->body,
-                'button_label' => $campaign->button_label,
-                'url' => $campaign->url,
+                'campaign_id' => $campaignId,
+                'subject' => $subject,
+                'body' => $body,
+                'button_label' => $buttonLabel,
+                'url' => $url,
             ]);
-            $result['inbox']++;
+            $result['inbox'] = 1;
         }
 
         if (in_array('mail', $channels, true) && Setting::get('mail_enabled') && filter_var($customer->email, FILTER_VALIDATE_EMAIL)) {
             try {
                 Mail::to($customer->email)->send(new ShopMail(
-                    mailSubject: $campaign->subject,
-                    paragraphs: array_values(array_filter(preg_split('/\R{2,}/', trim($campaign->body)) ?: [])),
+                    mailSubject: $subject,
+                    paragraphs: array_values(array_filter(preg_split('/\R{2,}/', trim($body)) ?: [])),
                     greeting: 'Bonjour '.explode(' ', trim($customer->name))[0].',',
-                    actionLabel: $campaign->url ? ($campaign->button_label ?: 'Voir') : null,
-                    actionUrl: $campaign->url ? url($campaign->url) : null,
+                    actionLabel: $url ? ($buttonLabel ?: 'Voir') : null,
+                    actionUrl: $url ? url($url) : null,
                 ));
-                $result['mail']++;
+                $result['mail'] = 1;
             } catch (Throwable $exception) {
                 report($exception);
             }
@@ -102,9 +119,11 @@ class CustomerMessenger
                 ->get();
 
             if ($subscriptions->isNotEmpty()) {
-                Push::send($subscriptions, Push::message($campaign->subject, mb_substr(strip_tags($campaign->body), 0, 140), $campaign->url ? url($campaign->url) : route('account'), 'campaign-'.$campaign->id));
-                $result['push']++;
+                Push::send($subscriptions, Push::message($subject, mb_substr(strip_tags($body), 0, 140), $url ? url($url) : route('account'), 'msg-'.($campaignId ?? 'auto')));
+                $result['push'] = 1;
             }
         }
+
+        return $result;
     }
 }
