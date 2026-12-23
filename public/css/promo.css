@@ -397,4 +397,5 @@ a.ann-item:hover span { text-decoration: underline; }
   html body .ai-root[data-side="right"], html.mk-sticky body .ai-root[data-side="right"], html.mk-cartbar body .ai-root[data-side="right"] { bottom: calc(var(--fab0) + 62px) !important; }
   html body:not(:has(.wa-float)) .ai-root[data-side="right"] { bottom: var(--fab0) !important; }
   html body .to-top { left: 14px !important; right: auto !important; bottom: var(--fab0) !important; }
+  html body .sale { left: 10px; bottom: calc(var(--fab0) + 52px); }
 }
