@@ -4,6 +4,7 @@
 @section('heading', 'Messages automatiques')
 @section('subheading', 'Relances et messages envoyés tout seuls aux clients concernés. Rien n’est envoyé la nuit (21 h – 8 h) et un client reçoit au plus un message automatique par jour.')
 @section('actions')
+    <a href="{{ route('admin.carts.index') }}" class="btn"><x-admin.icon name="cart" :size="18" /> Paniers abandonnés</a>
     <a href="{{ route('admin.campaigns.index') }}" class="btn"><x-admin.icon name="chev-left" :size="18" /> Envois aux clients</a>
 @endsection
 

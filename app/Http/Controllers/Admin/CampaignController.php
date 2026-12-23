@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\CampaignRequest;
 use App\Models\Campaign;
 use App\Models\Customer;
+use App\Models\EventPage;
 use App\Support\Messaging\CustomerMessenger;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -27,6 +28,7 @@ class CampaignController extends Controller
 
         return view('admin.campaigns.create', [
             'selected' => $selected,
+            'events' => EventPage::query()->where('is_active', true)->orderByDesc('id')->get(['title', 'slug']),
             'customers' => Customer::query()->orderBy('name')->get(['id', 'name', 'phone', 'email']),
         ]);
     }

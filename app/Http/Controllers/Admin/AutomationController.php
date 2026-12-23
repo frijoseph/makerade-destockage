@@ -3,8 +3,10 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Models\AbandonedCart;
 use App\Models\Automation;
 use App\Models\Campaign;
+use App\Models\Product;
 use App\Support\Messaging\AutomationCatalog;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -20,6 +22,14 @@ class AutomationController extends Controller
             'automations' => Automation::ensureAll(),
             'definitions' => AutomationCatalog::definitions(),
             'sentCounts' => DB::table('automation_logs')->where('sent_at', '>=', now()->subDays(30))->select('automation_key', DB::raw('count(*) as total'))->groupBy('automation_key')->pluck('total', 'automation_key'),
+        ]);
+    }
+
+    public function carts(): View
+    {
+        return view('admin.automations.carts', [
+            'carts' => AbandonedCart::query()->with('customer')->latest('updated_at')->paginate(30),
+            'names' => Product::query()->pluck('name', 'slug'),
         ]);
     }
 

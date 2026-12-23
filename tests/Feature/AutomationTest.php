@@ -8,9 +8,11 @@ use App\Models\Customer;
 use App\Models\InboxMessage;
 use App\Models\Order;
 use App\Models\Product;
+use App\Models\Setting;
 use App\Models\User;
 use App\Support\Messaging\AutomationRunner;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Mail;
 use Tests\TestCase;
 
 class AutomationTest extends TestCase
@@ -110,5 +112,45 @@ class AutomationTest extends TestCase
         $this->assertTrue($automation->is_enabled);
         $this->assertSame('BIENVENUE10', $automation->coupon_code);
         $this->assertSame(['inbox', 'mail'], $automation->channels);
+    }
+
+    public function test_a_visitor_cart_is_kept_under_the_phone_and_reminded_by_mail(): void
+    {
+        Product::factory()->create(['slug' => 'savon-test', 'name' => 'Savon test', 'price' => 1000, 'stock' => 20]);
+        Mail::fake();
+        Setting::putMany(['mail_enabled' => true]);
+
+        $this->postJson(route('cart.capture'), ['phone' => '0700000042', 'phone_country' => 'CI', 'name' => 'Awa Koné', 'email' => 'awa@example.com', 'items' => ['savon-test' => 2]])
+            ->assertOk()->assertJsonPath('stored', true);
+
+        $cart = AbandonedCart::query()->whereNull('customer_id')->firstOrFail();
+        $this->assertSame('awa@example.com', $cart->email);
+        $cart->forceFill(['updated_at' => now()->subHours(5)])->saveQuietly();
+        Automation::ensureAll();
+        Automation::query()->where('key', 'abandoned_cart')->update(['is_enabled' => true, 'channels' => json_encode(['mail'])]);
+
+        AutomationRunner::run();
+        AutomationRunner::run();
+
+        Mail::assertSentCount(1);
+        $this->assertNotNull($cart->fresh()->reminded_at);
+
+        $this->actingAs(User::factory()->admin()->create())->get(route('admin.carts.index'))->assertOk()->assertSee('Awa Koné')->assertSee('2 × Savon test');
+    }
+
+    public function test_placing_an_order_clears_the_visitor_cart(): void
+    {
+        Product::factory()->create(['slug' => 'savon-test', 'price' => 1000, 'stock' => 20]);
+        $this->postJson(route('cart.capture'), ['phone' => '0700000043', 'phone_country' => 'CI', 'items' => ['savon-test' => 1]])->assertOk();
+        $this->assertSame(1, AbandonedCart::query()->count());
+
+        $this->postJson(route('checkout.store'), ['name' => 'Awa', 'phone' => '0700000043', 'city' => 'Cocody', 'address' => 'Rue 1', 'payment_method' => 'wave', 'items' => ['savon-test' => 1]])->assertCreated();
+
+        $this->assertSame(0, AbandonedCart::query()->count());
+    }
+
+    public function test_campaign_form_offers_ready_made_templates(): void
+    {
+        $this->actingAs(User::factory()->admin()->create())->get(route('admin.campaigns.create'))->assertOk()->assertSee('Vente flash du week-end')->assertSee('Modèle prêt à l’emploi', false);
     }
 }

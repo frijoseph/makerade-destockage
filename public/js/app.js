@@ -352,6 +352,20 @@
     coBtn.hidden = true; coForm.hidden = false; renderTotals(); queuePreview();
     coForm.scrollIntoView({ behavior: 'smooth', block: 'start' }); setTimeout(() => $('input', coForm).focus({ preventScroll: true }), 350);
   });
+  // visiteur sans compte : son panier est mémorisé dès que son téléphone est saisi, pour pouvoir le relancer
+  if (coForm && (SHOP.endpoints || {}).cartCapture) {
+    let captureTimer = 0;
+    const capture = () => {
+      clearTimeout(captureTimer);
+      captureTimer = setTimeout(() => {
+        const phone = String(coForm.phone?.value || '').replace(/\D/g, ''); if (phone.length < 8 || !Object.keys(store.cart).length) return;
+        fetch(SHOP.endpoints.cartCapture, { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json', 'X-CSRF-TOKEN': SHOP.token }, body: JSON.stringify({ phone: coForm.phone.value, phone_country: coForm.phone_country?.value, name: coForm.name?.value, email: coForm.email?.value, items: store.cart }) }).catch(() => {});
+      }, 1500);
+    };
+    ['phone', 'name', 'email'].forEach(k => coForm[k]?.addEventListener('change', capture));
+    coForm.addEventListener('input', e => { if (e.target.name === 'phone') capture(); });
+  }
+
   coForm?.addEventListener('submit', async e => {
     e.preventDefault();
     coErr.hidden = true;

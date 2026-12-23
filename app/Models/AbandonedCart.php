@@ -8,7 +8,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
-#[Fillable(['customer_id', 'items', 'subtotal', 'reminded_at'])]
+#[Fillable(['customer_id', 'phone', 'name', 'email', 'items', 'subtotal', 'reminded_at'])]
 class AbandonedCart extends Model
 {
     /** @use HasFactory<AbandonedCartFactory> */

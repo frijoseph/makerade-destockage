@@ -37,6 +37,10 @@ class AutomationRunner
 
             $sent[$automation->key] = 0;
 
+            if ($automation->key === 'abandoned_cart') {
+                $sent[$automation->key] += self::remindGuests($automation);
+            }
+
             foreach (self::candidates($automation) as [$customer, $subjectId, $context]) {
                 if (self::alreadyHandled($automation->key, $customer, $subjectId) || self::contactedToday($customer)) {
                     continue;
@@ -120,8 +124,9 @@ class AutomationRunner
 
     /**
      * @param  array<string, string>  $context
+     * @param  list<string>|null  $onlyChannels
      */
-    private static function send(Automation $automation, Customer $customer, array $context): void
+    private static function send(Automation $automation, Customer $customer, array $context, ?array $onlyChannels = null): void
     {
         $code = trim((string) $automation->coupon_code);
         $values = [
@@ -134,7 +139,30 @@ class AutomationRunner
 
         $replace = fn (string $text): string => trim(preg_replace("/\n{3,}/", "\n\n", strtr($text, $values)) ?? $text);
 
-        CustomerMessenger::deliverMessage($customer, $replace($automation->subject), $replace($automation->body), $automation->button_label, $automation->url, (array) $automation->channels);
+        CustomerMessenger::deliverMessage($customer, $replace($automation->subject), $replace($automation->body), $automation->button_label, $automation->url, $onlyChannels ?? (array) $automation->channels);
+    }
+
+    /**
+     * Visitors without account who left an e-mail address at checkout: they only get the e-mail channel.
+     */
+    private static function remindGuests(Automation $automation): int
+    {
+        if (! in_array('mail', (array) $automation->channels, true)) {
+            return 0;
+        }
+
+        $count = 0;
+        $carts = AbandonedCart::query()->whereNull('customer_id')->whereNotNull('email')->whereNull('reminded_at')
+            ->whereBetween('updated_at', [now()->subDays(7), now()->subHours(max(0, $automation->delay))])->limit(200)->get();
+
+        foreach ($carts as $cart) {
+            $guest = new Customer(['name' => $cart->name ?: 'cliente', 'email' => $cart->email, 'phone' => $cart->phone]);
+            self::send($automation, $guest, ['panier' => self::cartLines($cart)], ['mail']);
+            $cart->update(['reminded_at' => now()]);
+            $count++;
+        }
+
+        return $count;
     }
 
     private static function cartLines(AbandonedCart $cart): string

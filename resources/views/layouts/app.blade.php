@@ -56,6 +56,7 @@ window.MK_SHOP = {!! json_encode($shop->forScripts() + [
         'popupEvent' => url('/popups'),
         'account' => route('account'),
         'cartSync' => auth()->check() ? route('cart.sync') : null,
+        'cartCapture' => auth()->check() ? null : route('cart.capture'),
     ],
 ], JSON_HEX_TAG | JSON_UNESCAPED_UNICODE) !!};
 window.mkMoney = function (n) {

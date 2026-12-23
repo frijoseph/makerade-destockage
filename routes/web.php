@@ -35,6 +35,7 @@ Route::post('/newsletter', [ContactController::class, 'subscribe'])->middleware(
 Route::post('/track-order', [ContactController::class, 'track'])->middleware('throttle:10,1')->name('track.lookup');
 Route::get('/product/{slug}', [ShopController::class, 'product'])->name('product');
 Route::get('/cart', [ShopController::class, 'cart'])->name('cart');
+Route::post('/cart/capture', [CartSyncController::class, 'guest'])->middleware('throttle:20,1')->name('cart.capture');
 Route::get('/wishlist', [ShopController::class, 'wishlist'])->name('wishlist');
 Route::get('/account', [AccountController::class, 'show'])->name('account');
 
@@ -156,6 +157,7 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::get('/customers/{customer}', [Admin\CustomerController::class, 'show'])->name('customers.show');
         Route::resource('campaigns', Admin\CampaignController::class)->only(['index', 'create', 'store', 'show', 'destroy']);
         Route::get('/automations', [Admin\AutomationController::class, 'index'])->name('automations.index');
+        Route::get('/abandoned-carts', [Admin\AutomationController::class, 'carts'])->name('carts.index');
         Route::put('/automations/{automation}', [Admin\AutomationController::class, 'update'])->name('automations.update');
 
         Route::get('/stock', [Admin\StockController::class, 'index'])->name('stock.index');

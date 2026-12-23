@@ -2,6 +2,7 @@
 
 namespace App\Support;
 
+use App\Models\AbandonedCart;
 use App\Models\Coupon;
 use App\Models\Customer;
 use App\Models\DeliveryZone;
@@ -87,6 +88,8 @@ class OrderPlacement
                     'address' => $customer['address'] ?? null,
                 ], fn ($value): bool => $value !== null && $value !== ''))->save();
             }
+
+            AbandonedCart::query()->where('customer_id', $buyer->id)->orWhere('phone', $buyer->phone)->delete();
 
             if ($account) {
                 AccountLinker::linkIfSafe($account, $buyer);
