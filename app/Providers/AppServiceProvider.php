@@ -8,6 +8,7 @@ use App\Models\ContactMessage;
 use App\Models\Order;
 use App\Models\Product;
 use App\Models\ProductImage;
+use App\Models\ProductPhotoEdit;
 use App\Models\ProductVariant;
 use App\Models\Setting;
 use App\Models\User;
@@ -84,6 +85,7 @@ class AppServiceProvider extends ServiceProvider
                 'pendingOrders' => Order::query()->where('status', OrderStatus::Pending)->count(),
                 'lowStockCount' => Product::query()->active()->lowStock()->count(),
                 'unreadMessages' => ContactMessage::query()->whereNull('read_at')->count(),
+                'pendingPhotos' => rescue(fn (): int => ProductPhotoEdit::query()->where('status', 'pending')->count(), 0, false),
             ]);
         });
     }

@@ -143,6 +143,17 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::patch('/payments/{payment}', [Admin\OrderController::class, 'reviewPayment'])->name('payments.review');
         Route::get('/payments/{payment}/proof', [Admin\OrderController::class, 'proof'])->name('payments.proof');
 
+        Route::get('/photos', [Admin\ProductPhotoController::class, 'index'])->name('photos.index');
+        Route::get('/photos/ids', [Admin\ProductPhotoController::class, 'ids'])->name('photos.ids');
+        Route::get('/photos/export', [Admin\ProductPhotoController::class, 'export'])->name('photos.export');
+        Route::post('/photos/{product}/mask', [Admin\ProductPhotoController::class, 'mask'])->middleware('throttle:200,1')->name('photos.mask');
+        Route::post('/photos/bulk', [Admin\ProductPhotoController::class, 'bulk'])->middleware('throttle:30,1')->name('photos.bulk');
+        Route::get('/photos/{product}', [Admin\ProductPhotoController::class, 'show'])->name('photos.show');
+        Route::post('/photos/{product}/process', [Admin\ProductPhotoController::class, 'process'])->middleware('throttle:200,1')->name('photos.process');
+        Route::post('/photos/{product}/approve', [Admin\ProductPhotoController::class, 'approve'])->name('photos.approve');
+        Route::post('/photos/{product}/reject', [Admin\ProductPhotoController::class, 'reject'])->name('photos.reject');
+        Route::post('/photos/{product}/revert', [Admin\ProductPhotoController::class, 'revert'])->name('photos.revert');
+
         Route::get('/products/export', [Admin\ProductImportController::class, 'export'])->name('products.export');
         Route::get('/products/template', [Admin\ProductImportController::class, 'template'])->name('products.template');
         Route::get('/products/import', [Admin\ProductImportController::class, 'create'])->name('products.import');

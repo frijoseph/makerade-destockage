@@ -12,6 +12,7 @@ use App\Models\Setting;
 use App\StockMovementType;
 use App\Support\Inventory;
 use App\Support\Media\MediaLibrary;
+use App\Support\Media\ProductPhotoStudio;
 use App\Support\ProductVariants;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -106,6 +107,10 @@ class ProductController extends Controller
             return $product;
         });
 
+        if ($product->image) {
+            ProductPhotoStudio::proposeAutomatically($product);
+        }
+
         return redirect()->route('admin.products.index')->with('status', "Produit « {$product->name} » créé.");
     }
 
@@ -134,6 +139,10 @@ class ProductController extends Controller
             $this->saveExtras($request, $product, (array) $request->validated('variants', []));
         });
 
+        if (array_key_exists('image', $data) && $product->image) {
+            ProductPhotoStudio::proposeAutomatically($product);
+        }
+
         return redirect()->route('admin.products.index')->with('status', "Produit « {$product->name} » mis à jour.");
     }
 
@@ -145,6 +154,7 @@ class ProductController extends Controller
             return back()->with('status', "« {$product->name} » a déjà été commandé : il a été désactivé au lieu d’être supprimé.");
         }
 
+        ProductPhotoStudio::purge($product);
         ProductVariants::deleteMedia($product);
         $product->delete();
 

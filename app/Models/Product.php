@@ -13,6 +13,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Support\Facades\Storage;
 
 #[Fillable([
@@ -96,6 +97,16 @@ class Product extends Model
     public function images(): HasMany
     {
         return $this->hasMany(ProductImage::class)->orderBy('position')->orderBy('id');
+    }
+
+    /**
+     * Background replacement of the main photo (absent while the photo has not been processed).
+     *
+     * @return HasOne<ProductPhotoEdit, $this>
+     */
+    public function photoEdit(): HasOne
+    {
+        return $this->hasOne(ProductPhotoEdit::class);
     }
 
     /**

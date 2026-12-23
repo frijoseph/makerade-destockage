@@ -81,7 +81,7 @@ class ImageOptimizer
      * Decoding a 12-megapixel photo needs around 70 MB: raises the PHP memory limit for this request when the host allows it,
      * and tells the caller to keep the file untouched when it does not (better an uncompressed image than a crash).
      */
-    private static function ensureMemory(int $needed): bool
+    public static function ensureMemory(int $needed): bool
     {
         $limit = (int) ini_parse_quantity((string) ini_get('memory_limit'));
 
@@ -124,7 +124,7 @@ class ImageOptimizer
     /**
      * Applies the EXIF orientation of phone photos so they are not stored sideways once the metadata is dropped.
      */
-    private static function orient(GdImage $image, string $binary, string $mime): GdImage
+    public static function orient(GdImage $image, string $binary, string $mime): GdImage
     {
         if ($mime !== 'image/jpeg' || ! function_exists('exif_read_data')) {
             return $image;

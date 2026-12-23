@@ -36,6 +36,7 @@
             ['admin.categories.index', 'admin.categories.*', 'grid', 'Catégories', null],
             ['admin.brands.index', 'admin.brands.*', 'tag', 'Marques', null],
             ['admin.media.index', 'admin.media.*', 'image', 'Médiathèque', null],
+            ['admin.photos.index', 'admin.photos.*', 'sparkles', 'Fond des photos', $pendingPhotos ?: null],
             ['admin.stock.index', 'admin.stock.*', 'stock', 'Stock', $lowStockCount ?: null],
         ]],
         ['label' => 'Marketing', 'links' => [

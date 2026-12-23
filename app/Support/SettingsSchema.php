@@ -350,6 +350,10 @@ class SettingsSchema
                     'media_max_upload_mb' => ['type' => 'number', 'label' => 'Poids maximal d’un fichier envoyé (Mo)', 'help' => 'Limité aussi par la configuration PHP du serveur (upload_max_filesize).', 'default' => 8, 'rules' => ['required', 'integer', 'min:1', 'max:50']],
                     'media_allow_documents' => ['type' => 'boolean', 'label' => 'Accepter aussi les documents (PDF, Word, Excel, CSV, texte)', 'default' => true],
                     'media_product_folders' => ['type' => 'boolean', 'label' => 'Classer les photos des produits dans un dossier à leur nom', 'help' => 'Les photos envoyées depuis une fiche produit sont rangées automatiquement dans la médiathèque.', 'default' => true],
+                    'photo_bg_auto' => ['type' => 'boolean', 'label' => 'Préparer automatiquement un fond neutre pour les nouvelles photos produit', 'help' => 'À chaque nouvelle photo, une proposition est créée dans « Fond des photos » : elle ne change rien sur le site tant que vous ne l’avez pas validée.', 'default' => true],
+                    'photo_bg_color' => ['type' => 'color', 'label' => 'Couleur du fond neutre des photos produit', 'help' => 'Blanc ou gris très clair. Réglable ensuite produit par produit.', 'default' => '#FFFFFF', 'rules' => ['required', 'regex:/^#[0-9a-fA-F]{6}$/']],
+                    'photo_bg_tolerance' => ['type' => 'number', 'label' => 'Tolérance de détection du fond (1 à 100)', 'help' => 'Plus la valeur est haute, plus de nuances proches du fond sont retirées. 24 convient aux photos de studio.', 'default' => 24, 'rules' => ['required', 'integer', 'min:1', 'max:100']],
+                    'photo_bg_margin' => ['type' => 'number', 'label' => 'Marge autour du produit (% de la photo)', 'help' => 'Espace libre de chaque côté du produit, identique sur toutes les photos traitées.', 'default' => 8, 'rules' => ['required', 'integer', 'min:0', 'max:30']],
                 ],
             ],
             'writer' => [
