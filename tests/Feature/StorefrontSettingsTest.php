@@ -32,6 +32,18 @@ class StorefrontSettingsTest extends TestCase
         $this->get('/')->assertOk()->assertSee('<li class="drawer-all"><a href="'.route('shop').'"><span class="dcat dcat-all">', false)->assertSee('<span class="dcat" style="background:', false);
     }
 
+    public function test_the_quick_order_line_opens_whatsapp_with_the_configured_number_and_text(): void
+    {
+        $this->get('/')->assertOk()
+            ->assertSee('href="https://wa.me/2250100341215?text=', false)
+            ->assertSee('Commande par WhatsApp : +225 01 00 34 12 15');
+
+        Setting::putMany(['call_order_channel' => 'phone', 'call_order_number' => '2250700000000', 'call_order_text' => 'Appelez-nous : {phone}']);
+        Once::flush();
+
+        $this->get('/')->assertOk()->assertSee('href="tel:+2250700000000"', false)->assertSee('Appelez-nous : +225 07 00 00 00 00');
+    }
+
     public function test_the_clean_test_button_opens_the_whole_shop_not_an_empty_category(): void
     {
         $this->get('/')->assertOk()->assertSee('href="'.url('/shop').'" class="fh-btn ct-cta"', false);
