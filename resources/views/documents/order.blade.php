@@ -36,6 +36,10 @@
         .meta h1 { margin: 0 0 4px; font-size: 24px; color: var(--ac); letter-spacing: .02em; text-transform: uppercase; white-space: nowrap; }
         .ticket .meta h1 { white-space: normal; }
         .ref { white-space: nowrap; }
+        body:not(.ticket) .items-wrap { overflow-x: auto; }
+        body:not(.ticket) .items { font-size: 12.5px; }
+        body:not(.ticket) .items th, body:not(.ticket) .items td { white-space: nowrap; padding: .6em .45em; }
+        body:not(.ticket) .items th { font-size: .86em; }
         .meta .no { font-size: 16px; font-weight: 800; }
         .pill { display: inline-block; padding: 2px 10px; border-radius: 99px; font-weight: 700; font-size: 12px; border: 1.5px solid currentColor; }
         .pill.ok { color: #14793a; } .pill.due { color: #b45309; }
@@ -111,7 +115,8 @@
         </div>
     </section>
 
-    <table>
+    <div class="items-wrap">
+    <table class="items">
         <thead>
             <tr>
                 <th>Désignation</th>
@@ -134,6 +139,7 @@
         @endforeach
         </tbody>
     </table>
+    </div>
 
     @if ($showPrices)
         <div class="totals">
@@ -162,6 +168,8 @@
     </footer>
 </main>
 
+{{-- Every line of the table stays on one line: long names shrink the whole table until it fits the A4 width (182 mm). --}}
+@unless ($isTicket)<script @nonce>(function(){var t=document.querySelector('.items');if(!t)return;var size=12.5;t.style.width='max-content';while(t.offsetWidth>687&&size>7){size-=0.25;t.style.fontSize=size+'px';}t.style.width='';})();</script>@endunless
 @if ($autoPrint)<script @nonce>window.addEventListener('load', function () { setTimeout(function () { window.print(); }, 350); });</script>@endif
 <script @nonce>document.addEventListener('click',function(e){var b=e.target.closest('[data-act]');if(!b)return;var a=b.dataset.act;if(a==='print')window.print();else if(a==='close')window.close();else if(a==='reload')location.reload();});</script>
 </body>
