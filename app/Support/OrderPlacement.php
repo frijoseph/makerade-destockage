@@ -98,15 +98,17 @@ class OrderPlacement
             $subtotal = array_sum(array_map(fn (array $line): float => $line['unit_price'] * $line['quantity'], $resolved));
 
             $city = $customer['city'] ?? $buyer->city;
-            $offers = $channel === OrderChannel::Web ? EventOffers::discountFor($resolved) : ['amount' => 0.0];
+            $advantages = static::advantages($resolved, $channel === OrderChannel::Web);
+            ['deal' => $deal, 'offers' => $offers] = $advantages;
             $hasPack = array_filter($resolved, fn (array $line): bool => ! empty($line['pack'])) !== [];
             $promotion = $channel === OrderChannel::Web
-                ? Promotions::resolveWithOffers($subtotal - Promotions::reducedAmount($resolved), $offers['amount'], $hasPack, $couponCode, $buyer->phone)
+                ? Promotions::resolveWithOffers($advantages['code_base'], $offers['amount'], $hasPack, $couponCode, $buyer->phone)
                 : ['coupon' => null, 'discount' => 0.0, 'free_shipping' => false];
             $coupon = $promotion['coupon'] ? static::consumeCoupon($promotion['coupon'], $subtotal, $buyer->phone) : null;
 
-            $shippingFee = $promotion['free_shipping'] ? 0.0 : static::shippingFeeFor($subtotal, $city);
-            $discount = min(max($discount, 0) + ($coupon ? $promotion['discount'] : 0.0) + $offers['amount'], $subtotal);
+            $shippingFee = $promotion['free_shipping'] || $deal['free_shipping'] ? 0.0 : static::shippingFeeFor($subtotal, $city);
+            $discount = min(max($discount, 0) + ($coupon ? $promotion['discount'] : 0.0) + $offers['amount'] + $deal['amount'], $subtotal);
+            array_push($resolved, ...$deal['gifts']);
 
             $order = Order::query()->create([
                 'number' => Order::nextNumber(),
@@ -119,6 +121,7 @@ class OrderPlacement
                 'subtotal' => $subtotal,
                 'shipping_fee' => $shippingFee,
                 'discount' => $discount,
+                'promotions_applied' => $deal['applied'] !== [] ? $deal['applied'] : null,
                 'coupon_id' => $coupon?->id,
                 'coupon_code' => $coupon?->code,
                 'total' => $subtotal + $shippingFee - $discount,
@@ -139,7 +142,7 @@ class OrderPlacement
                     'product_id' => $product->id,
                     'variant_id' => $variant?->id,
                     'variant_name' => $variant?->name,
-                    'product_name' => trim($product->name.' — '.$product->variant, ' —').($variant ? " ({$variant->name})" : '').(! empty($line['pack']) ? " [Pack « {$line['pack']} »]" : ''),
+                    'product_name' => trim($product->name.' — '.$product->variant, ' —').($variant ? " ({$variant->name})" : '').(! empty($line['pack']) ? " [Pack « {$line['pack']} »]" : '').(! empty($line['bonus']) ? " [Offert — {$line['bonus']}]" : ''),
                     'sku' => $variant?->sku ?: $product->sku,
                     'unit_price' => $line['unit_price'],
                     'quantity' => $quantity,
@@ -158,6 +161,32 @@ class OrderPlacement
 
             return $order->load('items', 'customer');
         });
+    }
+
+    /**
+     * Quantity and gift promotions, event offers and the amount a promo code may still discount, for resolved lines.
+     * A product that got a promotion advantage does not also count for an event offer.
+     *
+     * @param  list<array<string, mixed>>  $resolved
+     * @return array{deal: array<string, mixed>, offers: array{amount: float, applied?: list<array<string, mixed>>}, code_base: float}
+     */
+    public static function advantages(array $resolved, bool $web = true): array
+    {
+        $subtotal = array_sum(array_map(fn (array $line): float => $line['unit_price'] * $line['quantity'], $resolved));
+
+        if (! $web) {
+            return ['deal' => ['amount' => 0.0, 'applied' => [], 'gifts' => [], 'free_shipping' => false, 'hints' => []], 'offers' => ['amount' => 0.0, 'applied' => []], 'code_base' => $subtotal];
+        }
+
+        $deal = ProductPromotions::evaluate($resolved);
+        $others = array_values(array_filter($resolved, fn (array $line): bool => ! in_array($line['product']->slug, $deal['slugs'], true)));
+        $unpromoted = array_values(array_filter($resolved, fn (array $line): bool => ! in_array($line['product']->slug, $deal['excluded'] ?? [], true)));
+
+        return [
+            'deal' => $deal,
+            'offers' => EventOffers::discountFor($others),
+            'code_base' => max(0.0, $subtotal - ($deal['code_reduction'] ?? 0.0) - Promotions::reducedAmount($unpromoted)),
+        ];
     }
 
     /**
@@ -311,6 +340,46 @@ class OrderPlacement
         });
 
         return $order->setRawAttributes($fresh->getAttributes(), true);
+    }
+
+    /**
+     * Delivery fee typed by the team after the order was placed: the total follows, and so does the payment state
+     * when money was already received. The « fee to confirm » note is removed since it is printed on the documents.
+     *
+     * @throws DomainException when the order is cancelled
+     */
+    public static function changeShippingFee(Order $order, float $fee, ?User $user = null): Order
+    {
+        $fresh = DB::transaction(function () use ($order, $fee, $user): Order {
+            $locked = Order::query()->lockForUpdate()->findOrFail($order->id);
+
+            if ($locked->status === OrderStatus::Cancelled) {
+                throw new DomainException('Cette commande est annulée : ses frais de livraison ne se modifient plus.');
+            }
+
+            $locked->shipping_fee = $fee;
+            $locked->total = max(0, (float) $locked->subtotal - (float) $locked->discount + $fee);
+            $locked->shipping_fee_set_at = now();
+            $locked->shipping_fee_set_by = $user?->id;
+            $locked->notes = trim((string) preg_replace('/\[Zone hors liste[^\]]*\]\s*/u', '', (string) $locked->notes)) ?: null;
+
+            $paid = (float) $locked->amount_paid;
+
+            if ($locked->payment_status !== PaymentStatus::Refunded && $paid > 0) {
+                $isFullyPaid = $paid + 0.005 >= (float) $locked->total;
+                $locked->amount_paid = min($paid, (float) $locked->total);
+                $locked->payment_status = $isFullyPaid ? PaymentStatus::Paid : PaymentStatus::Partial;
+                $locked->paid_at = $isFullyPaid ? ($locked->paid_at ?? now()) : null;
+            }
+
+            $locked->save();
+
+            return $locked;
+        });
+
+        $order->setRawAttributes($fresh->getAttributes(), true);
+
+        return $order;
     }
 
     public static function changePaymentStatus(Order $order, PaymentStatus $paymentStatus): Order

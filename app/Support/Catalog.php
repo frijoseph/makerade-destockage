@@ -52,11 +52,24 @@ class Catalog
 
     public static function products(): array
     {
-        return once(fn (): array => self::fromDb('products', fn (): array => self::cached('products', fn (): array => Product::query()->active()
+        return once(fn (): array => self::withPromotions(self::fromDb('products', fn (): array => self::cached('products', fn (): array => Product::query()->active()
             ->with(['brand', 'category', 'images', 'variants'])
             ->withSum(['orderItems as sold' => fn ($query) => $query->whereHas('order', fn ($query) => $query->billable())], 'quantity')
             ->orderBy('id')->get()
-            ->map(fn (Product $product): array => $product->toCatalogArray())->all())) ?? self::withImage(self::seedProducts()));
+            ->map(fn (Product $product): array => $product->toCatalogArray())->all())) ?? self::withImage(self::seedProducts())));
+    }
+
+    /**
+     * Adds the live promotion of each product. Done outside the cached catalogue so a promotion starts and stops on time.
+     *
+     * @param  list<array<string, mixed>>  $products
+     * @return list<array<string, mixed>>
+     */
+    private static function withPromotions(array $products): array
+    {
+        $promotions = ProductPromotions::forCatalog();
+
+        return array_map(fn (array $product): array => isset($promotions[$product['slug']]) ? $product + ['promo' => $promotions[$product['slug']]] : $product, $products);
     }
 
     /**

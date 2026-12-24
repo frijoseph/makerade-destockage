@@ -209,7 +209,7 @@ class Notifier
     private static function summary(Order $order, ShopSettings $shop): array
     {
         $totals = [['label' => 'Sous-total', 'value' => $shop->money($order->subtotal)]];
-        $totals[] = ['label' => 'Livraison', 'value' => (float) $order->shipping_fee ? $shop->money($order->shipping_fee) : 'Gratuite'];
+        $totals[] = ['label' => 'Livraison', 'value' => (float) $order->shipping_fee ? $shop->money($order->shipping_fee) : $order->shippingLabel('Gratuite')];
 
         if ((float) $order->discount) {
             $totals[] = ['label' => 'Réduction'.($order->coupon_code ? ' ('.$order->coupon_code.')' : ''), 'value' => '− '.$shop->money($order->discount)];

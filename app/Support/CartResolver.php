@@ -46,6 +46,22 @@ class CartResolver
     }
 
     /**
+     * Subtotal, promotions, offers and promo code base of a browser cart.
+     *
+     * @param  array<string, int|string>  $items
+     * @return array{subtotal: float, deal: array<string, mixed>, offers: array<string, mixed>, code_base: float}
+     *
+     * @throws DomainException when a line cannot be resolved
+     */
+    public static function pricing(array $items): array
+    {
+        $lines = static::lines($items) ?? throw new DomainException('Un des produits du panier n’est plus disponible.');
+        $resolved = OrderPlacement::resolveLines($lines);
+
+        return ['subtotal' => array_sum(array_map(fn (array $line): float => $line['unit_price'] * $line['quantity'], $resolved))] + OrderPlacement::advantages($resolved);
+    }
+
+    /**
      * Discount of the live event offers for a browser cart.
      *
      * @param  array<string, int|string>  $items

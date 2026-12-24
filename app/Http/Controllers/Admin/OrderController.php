@@ -14,6 +14,7 @@ use App\PaymentMethod;
 use App\PaymentProofStatus;
 use App\PaymentStatus;
 use App\Support\Mail\Notifier;
+use App\Support\Money;
 use App\Support\OrderPayments;
 use App\Support\OrderPlacement;
 use App\Support\Push;
@@ -133,7 +134,7 @@ class OrderController extends Controller
 
     public function show(Order $order): View
     {
-        $order->load(['customer', 'items.product', 'stockMovements', 'payments.reviewer']);
+        $order->load(['customer', 'items.product', 'stockMovements', 'payments.reviewer', 'shippingFeeSetter']);
 
         return view('admin.orders.show', compact('order'));
     }
@@ -187,6 +188,30 @@ class OrderController extends Controller
             : '';
 
         return back()->with('status', 'Statut mis à jour : '.$order->status->label().'.'.$refundNote);
+    }
+
+    /**
+     * Delivery fee agreed with the customer. The customer is not notified: the team tells them the new total.
+     */
+    public function updateShipping(Request $request, Order $order): RedirectResponse
+    {
+        $validated = $request->validate(
+            ['shipping_fee' => ['required', 'numeric', 'min:0', 'max:1000000']],
+            attributes: ['shipping_fee' => 'frais de livraison'],
+        );
+
+        $paidBefore = (float) $order->amount_paid;
+
+        try {
+            OrderPlacement::changeShippingFee($order, (float) $validated['shipping_fee'], $request->user());
+        } catch (DomainException $exception) {
+            return back()->withErrors(['shipping_fee' => $exception->getMessage()]);
+        }
+
+        $overpayment = $paidBefore - (float) $order->total;
+        $refundNote = $overpayment > 0 && $order->payment_status !== PaymentStatus::Refunded ? ' Le client a payé '.Money::format($overpayment).' de trop : pensez à le rembourser.' : '';
+
+        return back()->with('status', 'Livraison mise à jour : '.$order->shippingLabel().', total '.Money::format($order->total).'. Le client n’est pas prévenu automatiquement.'.$refundNote);
     }
 
     /**

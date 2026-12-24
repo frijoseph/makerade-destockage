@@ -107,6 +107,11 @@ class ShopController extends Controller
         return $this->listing('Bons plans', 'Nos produits remisés, du plus fort au plus faible rabais.', collect(Catalog::deals())->sortByDesc('off')->values()->all(), 'deals');
     }
 
+    public function promotions(): View
+    {
+        return $this->listing('Promotions', 'Prix de lot, produits offerts et remises en cours.', array_values(array_filter(Catalog::products(), fn ($p) => ! empty($p['promo']))), 'promotions');
+    }
+
     public function arrivals(): View
     {
         return $this->listing('Nouveautés', 'Les derniers arrivages en rayon.',

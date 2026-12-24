@@ -399,3 +399,17 @@ a.ann-item:hover span { text-decoration: underline; }
   html body .to-top { left: 14px !important; right: auto !important; bottom: var(--fab0) !important; }
   html body .sale { left: 10px; bottom: calc(var(--fab0) + 52px); }
 }
+
+/* Promotions par quantité : carte, fiche produit, panier */
+.promo-line{display:inline-flex;align-items:center;gap:5px;margin:4px 0;padding:4px 9px;border-radius:8px;background:#fdf1dc;color:#8a5200;font-size:11.5px;font-weight:700;line-height:1.3}
+.promo-box-pd{margin:12px 0;padding:14px 16px;border-radius:12px;border:1px solid #f2a516;background:#fff8ea;color:#4a3300}
+.promo-box-pd b{display:flex;gap:6px;align-items:center}
+.promo-box-pd ul{margin:8px 0;padding:0;list-style:none}
+.promo-box-pd li{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:5px 0;font-weight:600}
+.promo-qty{border:0;border-radius:8px;padding:7px 12px;background:#237a32;color:#fff;font-weight:700;cursor:pointer;white-space:nowrap}
+.cart-deals{margin:12px 0;padding:12px 14px;border-radius:12px;background:#eef7ee;border:1px solid #bfe0c4;color:#1d4d27}
+.cart-deals p{margin:4px 0;font-size:13.5px}
+.deal-gift{display:flex;align-items:center;gap:10px;padding:5px 0}
+.deal-gift img{width:44px;height:44px;object-fit:contain;border-radius:8px;background:#fff}
+.deal-gift span{flex:1}
+.deal-hint{color:#8a5200;font-weight:600}

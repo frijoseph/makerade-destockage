@@ -36,9 +36,11 @@
             ['admin.categories.index', 'admin.categories.*', 'grid', 'Catégories', null],
             ['admin.brands.index', 'admin.brands.*', 'tag', 'Marques', null],
             ['admin.media.index', 'admin.media.*', 'image', 'Médiathèque', null],
+            ['admin.photos.index', 'admin.photos.*', 'sparkles', 'Fond des photos', $pendingPhotos ?: null],
             ['admin.stock.index', 'admin.stock.*', 'stock', 'Stock', $lowStockCount ?: null],
         ]],
         ['label' => 'Marketing', 'links' => [
+            ['admin.promotions.index', 'admin.promotions.*', 'bolt', 'Promotions', null],
             ['admin.coupons.index', 'admin.coupons.*', 'percent', 'Codes promo', null],
             ['admin.events.index', 'admin.events.*', 'sparkles', 'Pages offres', null],
             ['admin.popups.index', 'admin.popups.*', 'gift', 'Popups & roue', null],

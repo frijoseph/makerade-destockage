@@ -55,6 +55,9 @@
                     @endif
                 @endforeach
             </ul>
+            @if (\App\Support\ProductPromotions::live()->isNotEmpty())
+                <a href="{{ route('promotions') }}" class="special special-promo"><x-icon name="tag" :size="20" :stroke="1.8" /> Promotions</a>
+            @endif
             @if ($shop->special_link_enabled && $shop->special_link_label)
                 <a href="{{ $shop->link($shop->special_link_url) }}" class="special"><x-icon name="leaf" :size="22" :stroke="1.6" /> {{ $shop->special_link_label }}</a>
             @endif
@@ -68,6 +71,7 @@
     <div class="drawer-head">@include('partials.logo')<button class="icon-btn" id="drawerClose" aria-label="Fermer"><x-icon name="x" :size="22" /></button></div>
     <h4>Catégories</h4>
     <ul class="drawer-cats">
+        @if (\App\Support\ProductPromotions::live()->isNotEmpty())<li class="drawer-all"><a href="{{ route('promotions') }}"><span class="dcat dcat-all"><x-icon name="tag" :size="20" /></span>Promotions</a></li>@endif
         <li class="drawer-all"><a href="{{ route('shop') }}"><span class="dcat dcat-all"><x-icon name="grid" :size="20" /></span>Boutique</a></li>
         @foreach ($shop->eventLinks() as $ev)
             <li class="ev-drawer"><a href="{{ $ev['url'] }}" class="ev-fx-{{ $ev['effect'] }}" style="color: {{ $ev['ribbon'] }}">★ {{ $ev['label'] }}@if ($ev['badge'])<small class="ev-dbadge" style="background: {{ $ev['accent'] }}">{{ $ev['badge'] }}</small>@endif</a></li>

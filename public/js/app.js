@@ -199,6 +199,11 @@
     const b = e.target.closest('[data-q]'); if (!b) return; const i = $('input', q);
     i.value = Math.max(1, Math.min(+i.max || 99, +i.value + +b.dataset.q));
   }));
+  document.addEventListener('click', e => {
+    const b = e.target.closest?.('[data-set-qty]'); const i = $('#qtyVal'); if (!b || !i) return;
+    i.value = Math.max(1, Math.min(+i.max || 99, +b.dataset.setQty));
+    $('#pdAdd')?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  });
   const tilt = $('#tilt');
   tilt?.parentElement.addEventListener('mousemove', e => {
     const r = tilt.parentElement.getBoundingClientRect(), x = (e.clientX - r.left) / r.width - .5, y = (e.clientY - r.top) / r.height - .5;
@@ -240,25 +245,35 @@
     const free = zone ? zone.free_threshold : FREE_SHIP, fee = zone ? zone.fee : SHIP_FEE;
     if (zones.length > 0 && !zone && sub > 0) {
       const discount = preview && Math.abs(preview.subtotal - sub) < .005 ? preview.discount : 0;
-      return { sub, discount, ship: 0, grand: sub - discount, free, fee, coupon: preview?.coupon ?? null, offers: preview?.offers || [], zone, pending: true, unknown: String(cityField()?.value || '').trim() !== '' };
+      return { sub, discount, ship: 0, grand: sub - discount, free, fee, coupon: preview?.coupon ?? null, offers: preview?.offers || [], promotions: preview?.promotions || [], zone, pending: true, unknown: String(cityField()?.value || '').trim() !== '' };
     }
-    if (preview && Math.abs(preview.subtotal - sub) < .005) return { sub, discount: preview.discount, ship: preview.shipping, grand: preview.total, free, fee, coupon: preview.coupon, offers: preview.offers || [], zone };
+    if (preview && Math.abs(preview.subtotal - sub) < .005) return { sub, discount: preview.discount, ship: preview.shipping, grand: preview.total, free, fee, coupon: preview.coupon, offers: preview.offers || [], promotions: preview.promotions || [], zone };
     const ship = sub === 0 || (free > 0 && sub >= free) ? 0 : fee;
-    return { sub, discount: 0, ship, grand: sub + ship, free, fee, coupon: null, offers: [], zone };
+    return { sub, discount: 0, ship, grand: sub + ship, free, fee, coupon: null, offers: [], promotions: [], zone };
+  }
+
+  function renderDeals() {
+    const box = $('#cartDeals'); if (!box) return;
+    const gifts = preview?.gifts || [], lines = preview?.promotions || [], hints = preview?.hints || [];
+    box.hidden = !gifts.length && !lines.length && !hints.length;
+    box.innerHTML = lines.map(p => `<p class="deal-ok">✓ ${esc(p.product)} : ${esc(p.text)}${p.saving ? ` (−${money(p.saving)})` : ''}</p>`).join('')
+      + gifts.map(g => `<div class="deal-gift">${g.image ? `<img src="${esc(g.image)}" alt="">` : ''}<span>${g.qty} × ${esc(g.name)}</span><b>Offert</b></div>`).join('')
+      + hints.map(h => `<p class="deal-hint">${esc(h)}</p>`).join('');
   }
 
   function renderTotals() {
     if (!$('[data-sub]')) return;
     const t = totals();
+    renderDeals();
     $('[data-sub]').textContent = money(t.sub);
     $('[data-ship]').textContent = t.sub === 0 ? money(0) : t.pending ? (t.unknown ? 'À confirmer' : 'À choisir') : (t.ship ? money(t.ship) : 'Gratuite');
     $('[data-grand]').textContent = money(t.grand);
     const row = $('[data-discount-row]');
     if (row) {
-      row.hidden = !t.coupon && !t.offers.length;
+      row.hidden = !t.coupon && !t.offers.length && !t.discount;
       if (!row.hidden) {
-        const parts = [...(t.coupon ? [`${t.coupon.auto ? 'Promotion' : 'Code'} ${t.coupon.code}`] : []), ...t.offers.map(o => `Offre ${o.title}`)];
-        $('[data-discount-label]').textContent = parts.join(' + '); $('[data-discount]').textContent = t.discount ? '−' + money(t.discount) : t.coupon.benefit;
+        const parts = [...(t.coupon ? [`${t.coupon.auto ? 'Promotion' : 'Code'} ${t.coupon.code}`] : []), ...t.offers.map(o => `Offre ${o.title}`), ...(t.promotions.length ? ['Promotion'] : [])];
+        $('[data-discount-label]').textContent = parts.join(' + '); $('[data-discount]').textContent = t.discount ? '−' + money(t.discount) : (t.coupon?.benefit || '');
       }
     }
     const left = t.free - t.sub;
@@ -383,7 +398,7 @@
     const t = totals(), pay = coForm.querySelector('[name=payment_method]:checked')?.closest('label')?.textContent.trim() || '';
     const ok = await MKUI.confirm({
       title: 'Confirmer votre commande ?', icon: 'question', confirmText: 'Oui, je commande', cancelText: 'Vérifier',
-      html: `<div class="co-sum"><div><span>Articles</span><b>${store.count()}</b></div><div><span>Livraison · ${esc(coForm.city.value)}</span><b>${t.pending ? 'À confirmer' : t.ship ? money(t.ship) : 'Gratuite'}</b></div>${t.coupon ? `<div class="disc"><span>${esc(t.coupon.code)}</span><b>${t.discount ? '−' + money(t.discount) : esc(t.coupon.benefit)}</b></div>` : ''}<div class="tot"><span>${t.pending ? 'Total hors livraison' : 'Total à payer'}</span><b>${money(t.grand)}</b></div>${t.pending ? '<p class="co-warn"><b>Livraison non incluse.</b> Votre zone n’est pas dans notre liste : la boutique vous confirmera le montant de la livraison avant l’envoi.</p>' : ''}<p>${esc(pay)}${t.zone?.delay ? ' · ' + esc(t.zone.delay) : ''}</p></div>`,
+      html: `<div class="co-sum"><div><span>Articles</span><b>${store.count()}</b></div><div><span>Livraison · ${esc(coForm.city.value)}</span><b>${t.pending ? 'À confirmer' : t.ship ? money(t.ship) : 'Gratuite'}</b></div>${t.coupon ? `<div class="disc"><span>${esc(t.coupon.code)}</span><b>${t.discount ? '−' + money(t.discount) : esc(t.coupon.benefit)}</b></div>` : ''}${(preview?.gifts || []).map(g => `<div class="disc"><span>${g.qty} × ${esc(g.name)}</span><b>Offert</b></div>`).join('')}<div class="tot"><span>${t.pending ? 'Total hors livraison' : 'Total à payer'}</span><b>${money(t.grand)}</b></div>${t.pending ? '<p class="co-warn"><b>Livraison non incluse.</b> Votre zone n’est pas dans notre liste : la boutique vous confirmera le montant de la livraison avant l’envoi.</p>' : ''}<p>${esc(pay)}${t.zone?.delay ? ' · ' + esc(t.zone.delay) : ''}</p></div>`,
     });
     if (!ok) return;
     const submit = $('#checkoutSubmit', coForm), label = submit.textContent;

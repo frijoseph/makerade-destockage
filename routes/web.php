@@ -23,6 +23,7 @@ Route::post('/acces-maintenance', MaintenanceAccessController::class)->middlewar
 
 Route::get('/', [ShopController::class, 'home'])->name('home');
 Route::get('/shop', [ShopController::class, 'shop'])->name('shop');
+Route::get('/promotions', [ShopController::class, 'promotions'])->name('promotions');
 Route::get('/best-deals', [ShopController::class, 'deals'])->name('deals');
 Route::get('/new-arrivals', [ShopController::class, 'arrivals'])->name('arrivals');
 Route::get('/brands', [ShopController::class, 'brands'])->name('brands');
@@ -140,8 +141,20 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::get('/orders/{order}/print/{document}', [Admin\OrderController::class, 'print'])->whereIn('document', ['delivery', 'receipt', 'ticket'])->name('orders.print');
         Route::patch('/orders/{order}/status', [Admin\OrderController::class, 'updateStatus'])->name('orders.status');
         Route::patch('/orders/{order}/payment', [Admin\OrderController::class, 'updatePayment'])->name('orders.payment');
+        Route::patch('/orders/{order}/shipping', [Admin\OrderController::class, 'updateShipping'])->name('orders.shipping');
         Route::patch('/payments/{payment}', [Admin\OrderController::class, 'reviewPayment'])->name('payments.review');
         Route::get('/payments/{payment}/proof', [Admin\OrderController::class, 'proof'])->name('payments.proof');
+
+        Route::get('/photos', [Admin\ProductPhotoController::class, 'index'])->name('photos.index');
+        Route::get('/photos/ids', [Admin\ProductPhotoController::class, 'ids'])->name('photos.ids');
+        Route::get('/photos/export', [Admin\ProductPhotoController::class, 'export'])->name('photos.export');
+        Route::post('/photos/{product}/mask', [Admin\ProductPhotoController::class, 'mask'])->middleware('throttle:200,1')->name('photos.mask');
+        Route::post('/photos/bulk', [Admin\ProductPhotoController::class, 'bulk'])->middleware('throttle:30,1')->name('photos.bulk');
+        Route::get('/photos/{product}', [Admin\ProductPhotoController::class, 'show'])->name('photos.show');
+        Route::post('/photos/{product}/process', [Admin\ProductPhotoController::class, 'process'])->middleware('throttle:200,1')->name('photos.process');
+        Route::post('/photos/{product}/approve', [Admin\ProductPhotoController::class, 'approve'])->name('photos.approve');
+        Route::post('/photos/{product}/reject', [Admin\ProductPhotoController::class, 'reject'])->name('photos.reject');
+        Route::post('/photos/{product}/revert', [Admin\ProductPhotoController::class, 'revert'])->name('photos.revert');
 
         Route::get('/products/export', [Admin\ProductImportController::class, 'export'])->name('products.export');
         Route::get('/products/template', [Admin\ProductImportController::class, 'template'])->name('products.template');
@@ -170,6 +183,9 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::resource('popups', Admin\PopupController::class)->except('show');
         Route::resource('events', Admin\EventPageController::class)->except('show');
         Route::patch('/events/{event}/toggle', [Admin\EventPageController::class, 'toggle'])->name('events.toggle');
+        Route::patch('/promotions/{promotion}/toggle', [Admin\PromotionController::class, 'toggle'])->name('promotions.toggle');
+        Route::post('/promotions/{promotion}/duplicate', [Admin\PromotionController::class, 'duplicate'])->name('promotions.duplicate');
+        Route::resource('promotions', Admin\PromotionController::class)->except('show');
         Route::get('/coupons', [Admin\CouponController::class, 'index'])->name('coupons.index');
         Route::post('/coupons', [Admin\CouponController::class, 'store'])->name('coupons.store');
         Route::put('/coupons/{coupon}', [Admin\CouponController::class, 'update'])->name('coupons.update');

@@ -65,6 +65,27 @@ class MediaLibrary
     }
 
     /**
+     * Registers already-encoded image bytes (e.g. a photo produced by the background tool) in the library.
+     */
+    public static function storeContents(string $contents, string $mime, string $extension, string $name, ?MediaFolder $folder = null, ?int $originalSize = null): MediaFile
+    {
+        $info = @getimagesizefromstring($contents);
+        $path = 'media/'.($folder?->id ?? 'root').'/'.Str::random(24).'.'.$extension;
+        Storage::disk('public')->put($path, $contents);
+
+        return MediaFile::query()->create([
+            'media_folder_id' => $folder?->id,
+            'name' => self::displayName($name, $extension),
+            'path' => $path,
+            'mime' => $mime,
+            'size' => strlen($contents),
+            'original_size' => $originalSize ?? strlen($contents),
+            'width' => $info[0] ?? null,
+            'height' => $info[1] ?? null,
+        ]);
+    }
+
+    /**
      * Photo uploaded from the product form: compressed, filed in the product's folder, path returned for the product.
      */
     public static function storeForProduct(UploadedFile $upload, Product $product): string
