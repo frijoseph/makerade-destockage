@@ -141,6 +141,7 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::get('/orders/{order}/print/{document}', [Admin\OrderController::class, 'print'])->whereIn('document', ['delivery', 'receipt', 'ticket'])->name('orders.print');
         Route::patch('/orders/{order}/status', [Admin\OrderController::class, 'updateStatus'])->name('orders.status');
         Route::patch('/orders/{order}/payment', [Admin\OrderController::class, 'updatePayment'])->name('orders.payment');
+        Route::patch('/orders/{order}/shipping', [Admin\OrderController::class, 'updateShipping'])->name('orders.shipping');
         Route::patch('/payments/{payment}', [Admin\OrderController::class, 'reviewPayment'])->name('payments.review');
         Route::get('/payments/{payment}/proof', [Admin\OrderController::class, 'proof'])->name('payments.proof');
 

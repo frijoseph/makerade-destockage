@@ -72,7 +72,7 @@ class WhatsApp
         return self::url(self::fill((string) Setting::get('whatsapp_order_message'), [
             'number' => $order->number,
             'items' => $order->items->map(fn ($item): string => "- {$item->quantity} × {$item->product_name} : ".Money::format($item->line_total))->implode("\n"),
-            'shipping' => (float) $order->shipping_fee ? Money::format($order->shipping_fee) : 'gratuite',
+            'shipping' => $order->shippingLabel('gratuite'),
             'total' => Money::format($order->total),
             'payment' => $order->payment_method->label(),
             'name' => (string) $order->shipping_name,

@@ -32,8 +32,10 @@
         .brand img { height: 52px; max-width: 200px; object-fit: contain; display: block; margin-bottom: 6px; }
         .brand b { font-size: 18px; display: block; }
         .brand small, .meta small { color: var(--mut); display: block; }
-        .meta { text-align: right; }
-        .meta h1 { margin: 0 0 4px; font-size: 24px; color: var(--ac); letter-spacing: .02em; text-transform: uppercase; }
+        .meta { text-align: right; flex-shrink: 0; }
+        .meta h1 { margin: 0 0 4px; font-size: 24px; color: var(--ac); letter-spacing: .02em; text-transform: uppercase; white-space: nowrap; }
+        .ticket .meta h1 { white-space: normal; }
+        .ref { white-space: nowrap; }
         .meta .no { font-size: 16px; font-weight: 800; }
         .pill { display: inline-block; padding: 2px 10px; border-radius: 99px; font-weight: 700; font-size: 12px; border: 1.5px solid currentColor; }
         .pill.ok { color: #14793a; } .pill.due { color: #b45309; }
@@ -113,7 +115,7 @@
         <thead>
             <tr>
                 <th>Désignation</th>
-                @unless ($isTicket)<th>Réf.</th>@endunless
+                @unless ($isTicket)<th class="ref">Réf.</th>@endunless
                 <th class="n">Qté</th>
                 @if ($showPrices)<th class="n">Prix</th>@unless ($isTicket)<th class="n">Total</th>@endunless @endif
             </tr>
@@ -122,7 +124,7 @@
         @foreach ($order->items as $item)
             <tr>
                 <td>{{ $item->product_name }}@if ($isTicket && $showPrices)<small>{{ $item->quantity }} × {{ $money($item->unit_price) }}</small>@endif</td>
-                @unless ($isTicket)<td>{{ $item->sku }}</td>@endunless
+                @unless ($isTicket)<td class="ref">{{ $item->sku }}</td>@endunless
                 <td class="n">{{ $item->quantity }}</td>
                 @if ($showPrices)
                     @if ($isTicket)<td class="n">{{ $money($item->line_total) }}</td>

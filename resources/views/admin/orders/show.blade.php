@@ -90,6 +90,30 @@
 
         <section class="card">
             <header class="card-head">
+                <h2>Livraison</h2>
+                <x-admin.badge :tone="$order->shippingFeeToConfirm() ? 'amber' : 'slate'">{{ $order->shippingLabel() }}</x-admin.badge>
+            </header>
+            @if ($order->status === OrderStatus::Cancelled)
+                <p class="muted">Commande annulée : les frais ne se modifient plus.</p>
+            @else
+                <form method="POST" action="{{ route('admin.orders.shipping', $order) }}" class="form">
+                    @csrf @method('PATCH')
+                    <label class="field">
+                        <span>Frais de livraison (FCFA)</span>
+                        <input type="number" name="shipping_fee" min="0" step="any" required value="{{ old('shipping_fee', $order->shippingFeeToConfirm() ? '' : (float) $order->shipping_fee) }}">
+                        <small>Le total est recalculé. Le client n’est pas prévenu automatiquement.</small>
+                        @error('shipping_fee')<small style="color:#dc2626">{{ $message }}</small>@enderror
+                    </label>
+                    <button class="btn block">Enregistrer la livraison</button>
+                </form>
+            @endif
+            @if ($order->shipping_fee_set_at)
+                <p class="muted" style="margin:10px 0 0">Saisie le {{ $order->shipping_fee_set_at->translatedFormat('j M Y à H:i') }}@if ($order->shippingFeeSetter) par {{ $order->shippingFeeSetter->name }}@endif</p>
+            @endif
+        </section>
+
+        <section class="card">
+            <header class="card-head">
                 <h2>Paiement</h2>
                 <x-admin.badge :tone="$order->payment_status->tone()">{{ $order->payment_status->label() }}</x-admin.badge>
             </header>

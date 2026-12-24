@@ -21,7 +21,7 @@ use Illuminate\Support\Facades\URL;
     'number', 'customer_id', 'user_id', 'status', 'payment_status', 'payment_method', 'channel',
     'subtotal', 'shipping_fee', 'discount', 'coupon_id', 'coupon_code', 'total', 'amount_paid',
     'shipping_name', 'shipping_phone', 'shipping_city', 'shipping_address', 'notes',
-    'placed_at', 'paid_at', 'delivered_at', 'promotions_applied',
+    'placed_at', 'paid_at', 'delivered_at', 'promotions_applied', 'shipping_fee_set_at', 'shipping_fee_set_by',
 ])]
 class Order extends Model
 {
@@ -47,7 +47,18 @@ class Order extends Model
             'placed_at' => 'datetime',
             'paid_at' => 'datetime',
             'delivered_at' => 'datetime',
+            'shipping_fee_set_at' => 'datetime',
         ];
+    }
+
+    /**
+     * Team member who last typed the delivery fee by hand on the order.
+     *
+     * @return BelongsTo<User, $this>
+     */
+    public function shippingFeeSetter(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'shipping_fee_set_by');
     }
 
     /**
@@ -160,10 +171,12 @@ class Order extends Model
     /**
      * True when the delivery fee is not in the total because the city is not one of the delivery zones:
      * the team confirms the fee with the customer, so the delivery must not be shown as free.
+     * A fee typed by the team (even 0) is confirmed.
      */
     public function shippingFeeToConfirm(): bool
     {
         return (float) $this->shipping_fee === 0.0
+            && $this->shipping_fee_set_at === null
             && (str_contains((string) $this->notes, 'Zone hors liste') || OrderPlacement::isDeliveryFeeToConfirm($this->shipping_city));
     }
 

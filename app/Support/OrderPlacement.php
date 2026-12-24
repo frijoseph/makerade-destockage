@@ -342,6 +342,46 @@ class OrderPlacement
         return $order->setRawAttributes($fresh->getAttributes(), true);
     }
 
+    /**
+     * Delivery fee typed by the team after the order was placed: the total follows, and so does the payment state
+     * when money was already received. The « fee to confirm » note is removed since it is printed on the documents.
+     *
+     * @throws DomainException when the order is cancelled
+     */
+    public static function changeShippingFee(Order $order, float $fee, ?User $user = null): Order
+    {
+        $fresh = DB::transaction(function () use ($order, $fee, $user): Order {
+            $locked = Order::query()->lockForUpdate()->findOrFail($order->id);
+
+            if ($locked->status === OrderStatus::Cancelled) {
+                throw new DomainException('Cette commande est annulée : ses frais de livraison ne se modifient plus.');
+            }
+
+            $locked->shipping_fee = $fee;
+            $locked->total = max(0, (float) $locked->subtotal - (float) $locked->discount + $fee);
+            $locked->shipping_fee_set_at = now();
+            $locked->shipping_fee_set_by = $user?->id;
+            $locked->notes = trim((string) preg_replace('/\[Zone hors liste[^\]]*\]\s*/u', '', (string) $locked->notes)) ?: null;
+
+            $paid = (float) $locked->amount_paid;
+
+            if ($locked->payment_status !== PaymentStatus::Refunded && $paid > 0) {
+                $isFullyPaid = $paid + 0.005 >= (float) $locked->total;
+                $locked->amount_paid = min($paid, (float) $locked->total);
+                $locked->payment_status = $isFullyPaid ? PaymentStatus::Paid : PaymentStatus::Partial;
+                $locked->paid_at = $isFullyPaid ? ($locked->paid_at ?? now()) : null;
+            }
+
+            $locked->save();
+
+            return $locked;
+        });
+
+        $order->setRawAttributes($fresh->getAttributes(), true);
+
+        return $order;
+    }
+
     public static function changePaymentStatus(Order $order, PaymentStatus $paymentStatus): Order
     {
         $order->payment_status = $paymentStatus;
