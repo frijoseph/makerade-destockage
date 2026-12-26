@@ -93,7 +93,7 @@ class InventoryController extends Controller
     {
         return Product::query()->with(['variants', 'category'])
             ->when($request->query('category', $request->input('category')), fn ($query, $category) => $query->where('category_id', $category))
-            ->when($request->query('q', $request->input('q')), fn ($query, $term) => $query->where(fn ($inner) => $inner->where('name', 'like', "%{$term}%")->orWhere('sku', 'like', "%{$term}%")))
+            ->when($request->query('q', $request->input('q')), fn ($query, $term) => $query->search($term))
             ->unless($request->query('inactive', $request->input('inactive')), fn ($query) => $query->where('is_active', true))
             ->orderBy('name')
             ->get();

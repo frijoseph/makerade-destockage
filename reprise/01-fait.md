@@ -66,9 +66,13 @@ Rien n'est figé dans le code : toute valeur métier est un réglage modifiable 
 En-têtes (CSP, HSTS, anti-framing), SRI sur les scripts CDN, verrouillage de connexion par compte, sessions chiffrées, garde-fou mot de passe admin en production, formules neutralisées dans l'export CSV, liens `javascript:` bloqués, limitation de débit sur les routes sensibles.
 
 ## Tests
-Les tests PHPUnit passent (193 avant le chantier assistant vendeur/WhatsApp ; les tests ciblés ChatBot, Assistant, Checkout, WhatsApp, E-mails, AdminPages et StorefrontSettings sont verts, la suite complète n'a pas été relancée depuis) (`php artisan test --compact`), Pint propre.
+État au 24/12/2026 : suite complète à 483 tests réussis (6 577 assertions) ; les retouches faites ensuite sur le bon de livraison ont été revérifiées seules (`OrderDocumentsTest`, 6/6).
+
+Historique : les tests PHPUnit passaient (193 avant le chantier assistant vendeur/WhatsApp ; les tests ciblés ChatBot, Assistant, Checkout, WhatsApp, E-mails, AdminPages et StorefrontSettings sont verts, la suite complète n'a pas été relancée depuis) (`php artisan test --compact`), Pint propre.
 
 ## Déploiement de test (cPanel Hubmox, Olazone)
+*Historique : la mise à jour se fait aujourd'hui par archive zip (voir `03-logique-de-travail.md`), et non plus par `git pull`.*
+
 - Site en ligne sur `https://makerade.hubmox.com` (sous-domaine de test ; le vrai nom de domaine sera choisi plus tard). Même compte cPanel que Hubmox mais **dossiers séparés** : code dans `~/makerade` (clone HTTPS de `feat/back-office`, dépôt public, pas de clé de déploiement nécessaire), racine web `~/makerade/public`. Ne jamais toucher aux dossiers de Hubmox (`public_html`, `apps`, `mesdeploiements`, etc.).
 - Base MySQL dédiée `hubmoxco_makerade` (utilisateur `hubmoxco_mkrd`) ; `.env` de production (`APP_DEBUG=false`, `APP_URL` https, sessions sécurisées, `SESSION_DRIVER=file`, `CACHE_STORE=file`). Identifiants admin générés sur le serveur dans `~/makerade-admin.txt` (à changer à la première connexion).
 - Composer 2.11 installé dans `~/bin/composer` ; `migrate --force --seed`, `storage:link`, `optimize` faits. Cron cPanel : `schedule:run` chaque minute (PHP 8.4) ajouté au crontab du compte, sauvegarde de l'ancien dans `~/tmp/crontab.bak`.
@@ -444,7 +448,7 @@ Inspiration : analyse de jumia.ci (web et mobile), mécaniques seulement (pas de
 
 ## Roue de la chance, codes promo et livraison (2026-12-22 / 23)
 - Roue : le tirage ignore les secteurs dont le code est expiré, épuisé ou inutilisable (`4dce42c`). Bouton Activer/Désactiver dans Admin → Popups & roue (`PATCH admin/popups/{popup}/toggle`, `PopupController::toggle`) ; une roue désactivée n'est plus affichée ni jouable (`b1e2f43`, PR #3).
-- Montants des codes de la roue **en production** (état de la base, pas du code) : LIVRAISON min 25 000 FCFA, ROUE15 plafond 20 000, FLASH20 min 50 000 plafond 15 000, REMISE5 5 000 dès 80 000.
+- Montants des codes de la roue **en production** (état de la base, pas du code) : LIVRAISON min 25 000 FCFA (désactivé le 24/12/2026, voir plus bas), ROUE15 plafond 20 000, FLASH20 min 50 000 plafond 15 000, REMISE5 5 000 dès 80 000.
 - Codes promo sans double réduction (`c19bf1f`) : réglage `coupon_exclude_reduced` (actif par défaut) = le code ne réduit pas les produits déjà au prix barré (`Promotions::reducedAmount`) ; réglage `coupon_offer_rule` (`after` / `block` / `free`) pour le cumul avec les offres spéciales (`resolveWithOffers`). Test : `PromotionsTest`.
 - Livraison : ville hors liste → « Livraison non incluse / À confirmer », montant confirmé par la boutique (`Order::shippingFeeToConfirm()`, `shippingLabel()`, `OrderPlacement::isDeliveryFeeToConfirm`). Seuil de livraison offerte global `free_shipping_threshold` (0 = jamais) et par zone ; `free_shipping_show` ne masque que les mentions.
 
@@ -453,3 +457,30 @@ Inspiration : analyse de jumia.ci (web et mobile), mécaniques seulement (pas de
 - Boutons flottants mobiles rangés sans chevauchement (`public/css/promo.css`, variable `--fab0`) : WhatsApp et assistant à droite, flèche « retour en haut » en bas à gauche, bulle des ventes récentes au-dessus de la flèche.
 - Correction de l'espace insécable avant la devise dans le script de formatage des prix (`layouts/app.blade.php`) : « 0 FCFA » ne s'affiche plus « 0A FCFA ».
 - Pièges de déploiement découverts : voir `DOCUMENTATION_TECHNIQUE.md` §9.2 (terminal cPanel sans accents, `!` entre guillemets doubles) et §9.3 (cache Cloudflare de l'accueil).
+
+## Fond neutre des photos produit (commit `fc8b732`, PR #8, déployé)
+- Admin → « Fond des photos » (`/admin/photos`, `Admin\ProductPhotoController`) : traitement produit par produit ou par lot, filtres (fait / non fait), comparaison avant/après, validation, refus, reprise, retour à l'original. **Rien ne change sur le site tant que la proposition n'est pas validée.**
+- Mode « intact » : les pixels du produit sont copiés tels quels, sortie sans perte ; les photos risquées sont laissées intactes.
+- Détourage intégré avec GD (`app/Support/Media/BackgroundRemover.php`, sans IA ni service externe) pour les fonds simples. Pour les fonds difficiles : modèle local sans API (`rembg`) lancé sur le PC (`resources/tools/photo-detourage/` : export ZIP depuis la page, ZIP glissé sur `Detourage.bat`, import des masques).
+- Proposition créée automatiquement à l'ajout ou au changement d'une photo (réglage `photo_bg_auto`), supprimée avec le produit. Couleur, tolérance et marge dans les réglages Médiathèque (`photo_bg_*`). Table `product_photo_edits`, test `ProductPhotoBackgroundTest`.
+
+## Promotions par quantité (commit `580e00c`, PR #8, déployé)
+- Admin → Marketing → « Promotions » (`Admin\PromotionController`) : 4 avantages (prix de lot, remise en % à partir d'une quantité, produit offert, livraison offerte), réglés **produit par produit**, avec dates ou permanente, activation/désactivation et duplication. Page boutique `/promotions`.
+- Le serveur calcule tout (`App\Support\ProductPromotions`) et applique automatiquement au panier et à la commande ; les cadeaux sont limités par le stock.
+- Un produit couvert par plusieurs promotions reçoit la plus avantageuse (égalité : la priorité la plus haute). Dans une promotion : le meilleur entre prix de lot et pourcentage ; cadeaux et livraison offerte s'ajoutent.
+- Un code promo ne réduit pas une seconde fois un produit en promotion, sauf si la promotion est marquée cumulable.
+- Conditions et avantages affichés sur la carte produit, la fiche, le panier et `/promotions`.
+- Modification réservée aux administrateurs (réglage `promotions_managers_can_edit` pour l'ouvrir aux gestionnaires). Tables `promotions`, `promotion_rules`, colonne `orders.promotions_applied`, test `ProductPromotionTest`.
+
+## Frais de livraison modifiables (commit `54b414d`, PR #8, déployé)
+- Fiche commande (admin), carte « Livraison » : saisie des frais, total et état du paiement recalculés, auteur et date gardés (`orders.shipping_fee_set_at` / `_set_by`, `OrderPlacement::changeShippingFee`, route `admin.orders.shipping`). Refusé sur une commande annulée ; ouvert aux gestionnaires.
+- Ville hors zones : une fois le montant saisi, plus de « À confirmer » ni de note sur les documents. Les e-mails et le message WhatsApp n'écrivent plus « Gratuite » pour une livraison à confirmer. Test `OrderShippingFeeTest`.
+- Aucune notification automatique n'est envoyée au client quand les frais changent.
+
+## Bon de livraison et reçu sur une ligne (commits `54b414d` et `9651486`, PR #8 et #9, déployés)
+- Titre et référence sur la même ligne ; dans le tableau, une seule ligne par produit (la police se réduit pour les noms longs afin de tenir sur la largeur A4). Le ticket de caisse garde le retour à la ligne (`resources/views/documents/order.blade.php`).
+- Vérifié à l'écran en local et en ligne ; **impression papier non testée**.
+
+## Corrections de données en production (24/12/2026)
+- Deux commandes affichaient la livraison offerte à tort : `MD-2026-00001` et `MD-2026-00002` sont passées à 1 500 FCFA de livraison (totaux mis à jour).
+- Cause : le code `LIVRAISON` (livraison offerte dès 25 000 FCFA, gagné à la roue). Il est **désactivé** (réversible dans Codes promo) ; le secteur « Livraison offerte » reste affiché sur la roue.

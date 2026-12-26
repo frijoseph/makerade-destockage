@@ -7,7 +7,7 @@
 - Pas de fichier de verrouillage npm : les bibliothèques front viennent de CDN avec SRI ; l'audit des dépendances npm n'est pas possible.
 - Compteurs d'événements des popups modifiables sans authentification ; l'inscription révèle si un e-mail ou un numéro existe déjà.
 - Prendre le temps de tester l'assistant en mode IA avec une vraie clé (les tests utilisent des réponses simulées).
-- Pull requests #1 à #6 fusionnées : `main` est à jour (au 23/12/2026) ; aucune pull request ouverte.
+- Pull requests #1 à #9 fusionnées : `main` est à jour (au 24/12/2026) ; aucune pull request ouverte.
 
 - Les e-mails sont testés avec `Mail::fake()` : essayer un vrai serveur SMTP depuis Paramètres › E-mails (bouton de test). Les relances de panier et le message de bienvenue des nouveaux clients existent maintenant (messages automatiques, désactivés par défaut) ; pas d'e-mail de bienvenue pour les abonnés newsletter seuls.
 
@@ -62,7 +62,12 @@
 - Auditer la page de connexion admin (déconnecté) et les groupes de Paramètres non mesurés.
 - Ajouter width/height aux images restantes de l'admin.
 
-## Reste à faire (bilan du 23/12/2026)
+## Reste à faire (bilan du 24/12/2026)
+- **Livraison** : prévenir la cliente ou le client de `MD-2026-00002` du nouveau total (41 500 FCFA), aucune notification n'est partie ; retirer le secteur « Livraison offerte » dans les réglages de la roue.
+- **Codes de la roue** : `FLASH20` est expiré, choisir une nouvelle date dans Codes promo si le secteur doit revenir.
+- **Promotions** : créer la première (Admin → Marketing → Promotions) puis vérifier son application en ligne, sur ordinateur et sur téléphone (jamais testé avec une promotion réelle en ligne).
+- **Fond des photos** : 675 photos à traiter (chiffre relevé en ligne) ; supprimer le script local `rembg` si aucune IA n'est souhaitée.
+- **Bon de livraison** : faire un essai d'impression papier.
 - **Messages automatiques** : activer et contrôler les 6 règles dans Admin → Messages automatiques (elles sont désactivées par défaut), relire leurs textes et choisir les canaux, et vérifier que le cron `schedule:run` tourne en production.
 - **Tester sur un vrai téléphone** : boutons flottants (WhatsApp, assistant, flèche, bulle des ventes), ligne de commande WhatsApp, onglet « Messages » du compte, notifications push.
 - **Cloudflare** : régler la transmission des en-têtes de localisation (ville et région des visiteurs).

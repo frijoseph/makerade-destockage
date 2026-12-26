@@ -1,9 +1,14 @@
 # Commits (branche `feat/back-office`, tous poussés et fusionnés dans `main`)
 
-Mis à jour le 23/12/2026 d'après `git log --oneline` (208 commits au total). Pull requests fusionnées dans `main` : #1 (fusion de `feat/back-office`, 199 commits), #2 (espace insécable avant la devise), #3 (bouton Activer/Désactiver de la roue), #4 (ligne de commande rapide WhatsApp), #5 (numéro WhatsApp unique et boutons mobiles), #6 (bulle des ventes récentes).
+Mis à jour le 24/12/2026 d'après `git log --oneline` (213 commits sur `feat/back-office`). Pull requests fusionnées dans `main` : #1 (fusion de `feat/back-office`, 199 commits), #2 (espace insécable avant la devise), #3 (bouton Activer/Désactiver de la roue), #4 (ligne de commande rapide WhatsApp), #5 (numéro WhatsApp unique et boutons mobiles), #6 (bulle des ventes récentes), #7 (documentation), #8 (fond des photos, promotions, frais de livraison), #9 (bon de livraison sur une ligne par produit).
 
 | Commit | Date | Message |
 | --- | --- | --- |
+| `9651486` | 2026-12-24 | Bon de livraison et recu : une seule ligne par produit dans le tableau |
+| `54b414d` | 2026-12-24 | Commandes : frais de livraison modifiables, bon de livraison sur une ligne |
+| `580e00c` | 2026-12-23 | Promotions : prix de lot, produits offerts, remises et livraison offerte par quantite |
+| `fc8b732` | 2026-12-23 | Admin : fond neutre des photos produit (detourage local, mode intact, validation avant/apres) |
+| `392ee73` | 2026-12-23 | Documentation : messages clients et automatisations, roue, WhatsApp unique, livraison a confirmer, deploiement, reprise a jour |
 | `fc57e40` | 2026-12-23 | Mobile : la bulle des ventes recentes se place au-dessus de la fleche de retour en haut |
 | `6f7c921` | 2026-12-23 | Mobile : boutons flottants plus bas (18 px du bas, au-dessus du menu quand il existe) |
 | `71cb3dc` | 2026-12-23 | Mobile : fleche de retour en haut en bas a gauche |
@@ -165,4 +170,4 @@ Mis à jour le 23/12/2026 d'après `git log --oneline` (208 commits au total). P
 | `f1a91d3` | 2026-11-16 | Export statique (GitHub Pages) et liens relatifs à la base du site |
 | `d418a51` | 2026-11-16 | Makerade Destockage : site Laravel e-commerce (entretien et bien-être) |
 
-Les messages de commit se terminent par la ligne `Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>`.
+Les messages de commit se terminent par une ligne `Co-Authored-By: Claude … <noreply@anthropic.com>` au nom du modèle utilisé.

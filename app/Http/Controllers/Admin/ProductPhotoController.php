@@ -269,10 +269,7 @@ class ProductPhotoController extends Controller
 
         return Product::query()
             ->with(['category', 'brand', 'photoEdit'])
-            ->when($request->query('q'), fn (Builder $query, string $search) => $query->where(fn (Builder $query) => $query
-                ->where('name', 'like', "%{$search}%")
-                ->orWhere('sku', 'like', "%{$search}%")
-                ->orWhere('variant', 'like', "%{$search}%")))
+            ->when($request->query('q'), fn (Builder $query, string $search) => $query->search($search))
             ->when($request->query('category'), fn (Builder $query, $category) => $query->where('category_id', $category))
             ->when($request->query('brand'), fn (Builder $query, $brand) => $brand === 'none' ? $query->whereNull('brand_id') : $query->where('brand_id', $brand))
             ->when($request->query('state'), fn (Builder $query, string $state) => match ($state) {

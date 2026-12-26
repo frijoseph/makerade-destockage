@@ -75,29 +75,32 @@
       ...$$('[data-nav]').map(a => ({ label: a.dataset.nav, url: a.href, hint: 'Aller à' })),
       ...quick,
     ];
-    let shown = [], active = 0, remote = [], seq = 0, timer = 0;
+    let shown = [], active = 0, remote = [], seq = 0, timer = 0, state = 'idle';
     const render = () => {
       const words = norm(input.value.trim()).split(/\s+/).filter(Boolean);
       shown = [...items.filter(i => words.every(w => norm(i.label).includes(w))).slice(0, 8), ...remote].slice(0, 16);
       active = 0;
-      list.innerHTML = shown.length
-        ? shown.map((i, n) => `<li role="option" data-n="${n}" class="${n === 0 ? 'is-on' : ''}"><span>${UI().esc(i.label)}</span><small>${UI().esc(i.hint)}</small></li>`).join('')
-        : '<li class="cmdk-none">Aucun résultat</li>';
+      /* « Aucun résultat » seulement quand le serveur a répondu */
+      const note = state === 'loading' ? 'Recherche…'
+        : state === 'error' ? 'Recherche impossible. Rechargez la page puis réessayez.'
+        : shown.length ? '' : 'Aucun résultat';
+      list.innerHTML = shown.map((i, n) => `<li role="option" data-n="${n}" class="${n === 0 ? 'is-on' : ''}"><span>${UI().esc(i.label)}</span><small>${UI().esc(i.hint)}</small></li>`).join('')
+        + (note ? `<li class="cmdk-none">${note}</li>` : '');
     };
-    const open = () => { cmdk.hidden = false; input.value = ''; remote = []; render(); setTimeout(() => input.focus(), 10); };
+    const open = () => { cmdk.hidden = false; input.value = ''; remote = []; seq++; state = 'idle'; render(); setTimeout(() => input.focus(), 10); };
     const close = () => { cmdk.hidden = true; };
     const go = n => { if (shown[n]) location.href = shown[n].url; };
     const mark = () => $$('li', list).forEach((li, n) => { li.classList.toggle('is-on', n === active); if (n === active) li.scrollIntoView({ block: 'nearest' }); });
     $$('[data-cmdk-open]').forEach(b => b.addEventListener('click', open));
     const search = () => {
       const q = input.value.trim(), url = cmdk.dataset.searchUrl, id = ++seq;
-      if (q.length < 2 || !url) { remote = []; return render(); }
+      if (q.length < 2 || !url) { remote = []; state = 'idle'; return render(); }
       fetch(`${url}?q=${encodeURIComponent(q)}`, { headers: { Accept: 'application/json' } })
-        .then(r => r.ok ? r.json() : { results: [] })
-        .then(d => { if (id === seq) { remote = d.results || []; render(); } })
-        .catch(() => {});
+        .then(r => r.ok ? r.json() : Promise.reject(r.status))
+        .then(d => { if (id === seq) { remote = d.results || []; state = 'idle'; render(); } })
+        .catch(() => { if (id === seq) { remote = []; state = 'error'; render(); } });
     };
-    input.addEventListener('input', () => { render(); clearTimeout(timer); timer = setTimeout(search, 180); });
+    input.addEventListener('input', () => { seq++; state = input.value.trim().length < 2 ? 'idle' : 'loading'; render(); clearTimeout(timer); timer = setTimeout(search, 180); });
     list.addEventListener('click', e => { const li = e.target.closest('[data-n]'); if (li) go(+li.dataset.n); });
     list.addEventListener('mousemove', e => { const li = e.target.closest('[data-n]'); if (li && +li.dataset.n !== active) { active = +li.dataset.n; mark(); } });
     cmdk.addEventListener('click', e => { if (e.target === cmdk) close(); });

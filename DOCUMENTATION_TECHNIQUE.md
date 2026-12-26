@@ -1,7 +1,7 @@
 # Documentation technique — Makerade Destockage
 
 > Boutique e-commerce de produits d'entretien et de bien-être (déstockage), Côte d'Ivoire.
-> Ce document sert à la maintenance et aux prochaines évolutions. Il décrit le code tel qu'il est au moment de la rédaction (branche `feat/back-office`, 23/12/2026 ; `main` est à jour : pull requests #1 à #6 fusionnées).
+> Ce document sert à la maintenance et aux prochaines évolutions. Il décrit le code tel qu'il est au moment de la rédaction (branche `feat/back-office`, 24/12/2026 ; `main` est à jour : pull requests #1 à #9 fusionnées).
 > Aucun secret n'y figure : seuls les **noms** des variables d'environnement sont cités.
 >
 > Les notes du dossier `reprise/` (historique de travail) sont utiles mais parfois périmées : en cas de doute, **le code fait foi**. Les écarts constatés sont listés en section 11.
@@ -15,6 +15,7 @@
 5. [Fonctionnalités](#5-fonctionnalités)
    - 5.1 Catalogue · 5.2 Panier et commande · 5.3 Livraison · 5.4 Paiement · 5.5 Stock · 5.6 Promotions · 5.7 Comptes clients et droits · 5.8 Contenu · 5.9 SEO · 5.10 Suivi des visiteurs · 5.11 Assistant · 5.12 PWA et push · 5.13 Maintenance · 5.14 Import/export · 5.15 E-mails · 5.16 Autres
    - [5.17 Messages clients et automatisations](#517-messages-clients-et-automatisations) (envois, messages automatiques, paniers abandonnés)
+   - [5.18 Fond neutre des photos produit](#518-fond-neutre-des-photos-produit)
 6. [Système de réglages](#6-système-de-réglages)
 7. [Back-office : écrans et droits](#7-back-office--écrans-et-droits)
 8. [Sécurité](#8-sécurité)
@@ -46,22 +47,25 @@ Site de vente en ligne (catalogue, panier, commande sans compte obligatoire, pai
 | Files d'attente | Table `jobs` créée (migration standard) ; en test `QUEUE_CONNECTION=sync`. Les e-mails du site sont envoyés **après la réponse HTTP** (voir 5.16), pas par un worker |
 | Tâches planifiées | `routes/console.php` (voir 12.2), déclenchées par `php artisan schedule:run` chaque minute (cron) |
 | PWA | `public/sw.js` (cache `mk-v5`), `public/js/pwa.js`, manifeste dynamique |
+| Images | Extension PHP **GD** (avec WebP) : médiathèque et fond des photos (5.18) |
+| Outil local facultatif | Python 3.9+ avec `rembg` et `pillow`, sur le PC seulement (`resources/tools/photo-detourage/`, voir 5.18) : ce n'est pas une dépendance du site |
 
 ### 1.3 Arborescence commentée
 
 ```
 app/
   *.php (enums)              OrderStatus, PaymentMethod, PaymentStatus, PaymentProofStatus, OrderChannel,
-                             StockMovementType, CouponType, PageType, UserRole (namespace racine App\)
-  Console/Commands/          9 commandes artisan personnalisées (annexe 12.2)
+                             StockMovementType, CouponType, PageType, UserRole, PromotionRuleType
+                             (namespace racine App\)
+  Console/Commands/          11 commandes artisan personnalisées (annexe 12.2)
   Http/Controllers/          contrôleurs publics (ShopController, CheckoutController, PromoController…)
-  Http/Controllers/Admin/    24 contrôleurs du back-office
+  Http/Controllers/Admin/    29 contrôleurs du back-office
   Http/Controllers/Auth/     connexion/inscription client, réinitialisation du mot de passe
   Http/Middleware/           MaintenanceMode, SecurityHeaders, TrackVisit, LogoutDeactivatedUser,
                              EnsureUserCanAccessAdmin, ForcePasswordChange
   Http/Requests/             validation (CheckoutRequest, ProductRequest, SettingsRequest…)
   Mail/ShopMail.php          mailable générique (vue resources/views/emails/shop.blade.php)
-  Models/                    31 modèles Eloquent
+  Models/                    34 modèles Eloquent
   Providers/AppServiceProvider.php   partages de vues, limiteur « assistant », directive @nonce, e-mail de reset
   Support/                   logique métier (voir 3.5) : Catalog, OrderPlacement, Inventory, Promotions,
                              EventOffers, SettingsSchema, ShopSettings, Seo, Push, WhatsApp, SalesReport…
@@ -71,6 +75,7 @@ config/                      app, auth, cache, content (banques de phrases du r�
                              filesystems, logging, mail, phone, queue, services, session, shop
 database/migrations|factories|seeders
 public/                      index.php, sw.js, .htaccess, css/, js/, img/ (images livrées avec le code)
+resources/tools/             photo-detourage/ : script local de détourage (5.18)
 reprise/                     notes d'historique et de reprise (01 à 08 + README)
 resources/views/             pages publiques (pages/, partials/, components/), admin/, documents/ (impressions), emails/
 routes/web.php               toutes les routes (aucun fichier api.php) ; routes/console.php = planification
@@ -131,7 +136,7 @@ php artisan storage:link
 - PHPUnit 12 ; `phpunit.xml` force `APP_ENV=testing`, `DB_CONNECTION=sqlite`, `DB_DATABASE=:memory:`, `CACHE_STORE=array`, `SESSION_DRIVER=array`, `MAIL_MAILER=array`, `QUEUE_CONNECTION=sync`.
 - Les migrations doivent rester **portables SQLite/MySQL** (pas de `UPDATE … JOIN`, noté dans `reprise/03`).
 - Les e-mails sont testés avec `Mail::fake()` ; l'envoi réel n'est donc couvert par aucun test.
-- Durée : annoncée ≈ 40 s dans `reprise/03`, mais `reprise/06` mesure ≈ 8 minutes pour la suite complète (cause non identifiée). Lancer des tests ciblés pendant le développement.
+- Suite complète : 483 tests réussis (6 577 assertions) le 24/12/2026, en environ 8 minutes (durée relevée dans `reprise/06`, cause non identifiée). Lancer des tests ciblés pendant le développement.
 
 ### 2.5 Pint
 
@@ -181,7 +186,7 @@ Un seul fichier de routes web (pas d'API). `bootstrap/app.php` déclare aussi `/
 | URL | Nom | Contrôleur@méthode |
 |---|---|---|
 | `/` | `home` | `ShopController@home` |
-| `/shop`, `/best-deals`, `/new-arrivals` | `shop`, `deals`, `arrivals` | `ShopController` |
+| `/shop`, `/best-deals`, `/new-arrivals`, `/promotions` | `shop`, `deals`, `arrivals`, `promotions` | `ShopController` |
 | `/product/{slug}` | `product` | `ShopController@product` |
 | `/brands`, `/blogs`, `/blog/{slug}`, `/nos-sites`, `/contact`, `/track-order`, `/cart`, `/wishlist`, `/page/{slug}` | `brands`, `blogs`, `blog.show`, `sites`, `contact`, `track`, `cart`, `wishlist`, `info` | `ShopController` |
 | `POST /contact`, `POST /newsletter`, `POST /track-order` | `contact.store`, `newsletter.store`, `track.lookup` | `ContactController` |
@@ -202,6 +207,11 @@ Un seul fichier de routes web (pas d'API). `bootstrap/app.php` déclare aussi `/
 | `/account` et sous-routes | `account*`, `password.*` | `AccountController`, `Auth\CustomerAuthController`, `Auth\PasswordResetController` |
 
 **Routes d'administration ajoutées pour les messages** (préfixe `admin/`, middlewares `auth`, `admin`, `password.fresh`) : `campaigns` (ressource `index/create/store/show/destroy`, `admin.campaigns.*`, `Admin\CampaignController`), `GET /automations` (`admin.automations.index`), `PUT /automations/{automation}` (`admin.automations.update`), `GET /abandoned-carts` (`admin.carts.index`) — ces trois dans `Admin\AutomationController` — et `PATCH popups/{popup}/toggle` (`admin.popups.toggle`, `PopupController::toggle`, active ou désactive un popup ou une roue).
+
+**Routes d'administration des promotions, des photos et de la livraison** (mêmes préfixe et middlewares) :
+- `promotions` (ressource sans `show`, `admin.promotions.*`), `PATCH promotions/{promotion}/toggle` et `POST promotions/{promotion}/duplicate` (`Admin\PromotionController`).
+- `GET /photos`, `GET /photos/ids`, `GET /photos/export`, `GET /photos/{product}`, `POST /photos/bulk` (30/min), `POST /photos/{product}/mask` et `/process` (200/min), `POST /photos/{product}/approve`, `/reject`, `/revert` (`admin.photos.*`, `Admin\ProductPhotoController`).
+- `PATCH /orders/{order}/shipping` (`admin.orders.shipping`, `OrderController@updateShipping`).
 
 `GET /account/login` et `/account/register` redirigent vers `/account` (le formulaire est sur cette page).
 
@@ -249,15 +259,17 @@ Voir section 7 pour la liste écran par écran.
 | `CouponType` | `Percent`, `Fixed`, `FreeShipping` |
 | `PageType` | `Page`, `Article` |
 | `UserRole` | `Admin`, `Manager`, `Customer` ; `canAccessAdmin()` = ≠ Customer |
+| `PromotionRuleType` | `Lot`, `Percent`, `Gift`, `Shipping` (avantages d'une promotion, 5.6) ; `label()` |
 
 ### 3.5 Classes `app/Support/*`
 
 | Classe | Rôle |
 |---|---|
 | `Catalog` | **Source unique du catalogue public** : catégories, marques, produits (tableaux prêts pour les vues et le JS), `clientCatalog()` (JSON embarqué dans chaque page pour le panier), promos, badges « auto: », statistiques d'accueil, `recentSales()` (ville + produit, jamais le nom). Mise en cache 10 min par version (`catalog:version`) ; `Catalog::flush()` incrémente la version. Si `shop.catalog_from_db` est faux, ou si la requête renvoie un tableau vide, retombe sur les données intégrées (`seedProducts()`…) |
-| `OrderPlacement` | Création de commande (transaction), calcul serveur des prix, remises, frais de livraison, mouvements de stock ; `changeStatus` (verrou + remise en stock à l'annulation + coupon rendu) ; `changePaymentStatus` |
+| `OrderPlacement` | Création de commande (transaction), calcul serveur des prix, remises, frais de livraison, mouvements de stock ; `advantages` (promotions, offres et base du code promo) ; `changeStatus` (verrou + remise en stock à l'annulation + coupon rendu) ; `changePaymentStatus` ; `changeShippingFee` |
+| `ProductPromotions` | Promotions par quantité et cadeaux : calcul des avantages du panier (`evaluate`), phrases affichées (`describe`), données d'affichage par produit (`forCatalog`) |
 | `Inventory` | Seul point d'entrée des mouvements de stock (`move`, `setTo`) |
-| `CartResolver` | Traduit le panier navigateur (`slug` ou `slug~variantId` ⇒ quantité) en lignes de commande, calcule sous-total et remises d'offres |
+| `CartResolver` | Traduit le panier navigateur (`slug` ou `slug~variantId` ⇒ quantité) en lignes de commande ; `pricing` calcule sous-total, promotions, offres et base du code promo |
 | `Promotions` | Règles des codes promo et promotions automatiques ; `resolveWithOffers` applique le réglage `coupon_offer_rule` ; `reducedAmount` exclut les produits déjà au prix barré (réglage `coupon_exclude_reduced`) ; `assertUsable` |
 | `EventOffers` | Offres des pages événement : lecture du texte saisi, prix en direct, packs (stock, lignes de commande), remise de panier |
 | `ProductVariants` | Enregistrement des variantes et de la galerie depuis le formulaire produit (écarts de stock tracés) |
@@ -278,11 +290,12 @@ Voir section 7 pour la liste écran par écran.
 | `Content\DescriptionWriter` | Rédaction automatique de descriptions produit et d'articles |
 | `Mail\Notifier`, `MailSettings`, `AccountMailer`, `ReportMailer` | E-mails automatiques, configuration SMTP depuis l'admin, accès utilisateurs, rapport des ventes |
 | `Media\MediaLibrary`, `ImageOptimizer` | Médiathèque (dossiers, compression GD, WebP, ZIP) |
+| `Media\ProductPhotoStudio`, `BackgroundRemover`, `UntreatablePhoto` | Fond neutre des photos produit : proposition, validation, retour à l'original ; détourage avec GD (5.18) |
 | `Spreadsheet\ProductSpreadsheet`, `XlsxReader`, `XlsxWriter`, `ReportSpreadsheet`, `ComparisonSpreadsheet` | Import/export Excel sans dépendance Composer |
 
 ### 3.6 Modèles (`app/Models`)
 
-`User`, `Customer`, `Campaign`, `InboxMessage`, `Automation`, `AbandonedCart`, `Category`, `Brand`, `Product`, `ProductVariant`, `ProductImage`, `Order`, `OrderItem`, `OrderPayment`, `StockMovement`, `Coupon`, `Popup`, `WheelSpin`, `EventPage`, `Page`, `ContactMessage`, `NewsletterSubscriber`, `DeliveryZone`, `Setting`, `MediaFolder`, `MediaFile`, `PushSubscription`, `AiConversation`, `AiMessage`, `Visit`, `VisitEvent`.
+`User`, `Customer`, `Campaign`, `InboxMessage`, `Automation`, `AbandonedCart`, `Category`, `Brand`, `Product`, `ProductVariant`, `ProductImage`, `ProductPhotoEdit`, `Order`, `OrderItem`, `OrderPayment`, `StockMovement`, `Coupon`, `Promotion`, `PromotionRule`, `Popup`, `WheelSpin`, `EventPage`, `Page`, `ContactMessage`, `NewsletterSubscriber`, `DeliveryZone`, `Setting`, `MediaFolder`, `MediaFile`, `PushSubscription`, `AiConversation`, `AiMessage`, `Visit`, `VisitEvent`.
 
 Conventions : attribut `#[Fillable([...])]` (pas de `$fillable`), `casts()` en méthode, scopes `active()`, `live()`, `published()`, `usable()`, `billable()`, `lowStock()`. `Product` écoute `saved/deleted` dans `AppServiceProvider` (avec `Category`, `Brand`, `ProductVariant`, `ProductImage`) pour appeler `Catalog::flush()`.
 
@@ -308,7 +321,10 @@ Sauf mention contraire, chaque table a `id` et `created_at/updated_at`. Les noms
 | `products` | `category_id` (→ categories, **restrict**), `brand_id` (→ brands, null à la suppression), `slug` (unique), `sku` (unique, 40), `name`, `variant` (format, ex. « 1 L »), `option_names` (JSON), `description`, `meta_title`, `meta_description`, `price`, `old_price`, `cost_price` (décimal 12,2), `stock`, `low_stock_threshold` (défaut 10), `rating`, `reviews`, `kind`, `c1`, `c2`, `label`, `image`, `is_new`, `is_hot`, `is_active`, `pack_only` | index `(is_active, category_id)` |
 | `product_variants` | `product_id` (cascade), `name`, `option1..3`, `sku` (unique, nullable), `price`, `old_price` (null = hérite du produit), `stock`, `image`, `is_active`, `position` | |
 | `product_images` | `product_id` (cascade), `path`, `alt`, `position` | |
-| `orders` | `number` (unique), `customer_id` (restrict), `user_id` (null), `status` (indexé), `payment_status`, `payment_method`, `channel`, `subtotal`, `shipping_fee`, `discount`, `coupon_id` (null), `coupon_code`, `total`, `amount_paid`, `shipping_name/phone/city/address`, `notes`, `placed_at` (indexé), `paid_at`, `delivered_at` | |
+| `product_photo_edits` | `product_id` (cascade), `status` (`pending|approved|rejected|reverted|skipped`), `original_image`, `source_path`, `preview_path`, `applied_path`, `settings` et `warnings` (JSON), `cropped_only`, `busy_background`, `risky`, `processed_at`, `reviewed_at` | `product_id` unique ; index `status`, `busy_background`, `risky` |
+| `promotions` | `name`, `label` (pastille), `is_active`, `combinable_with_coupon`, `priority`, `starts_at`, `ends_at`, `created_by`, `updated_by` (→ users) | index `(is_active, starts_at, ends_at)` |
+| `promotion_rules` | `promotion_id` (cascade), `product_id` (cascade), `type` (`lot|percent|gift|shipping`), `min_qty`, `value`, `gift_product_id` (cascade), `gift_variant_id` (null à la suppression), `gift_qty`, `max_times`, `position` | |
+| `orders` | `number` (unique), `customer_id` (restrict), `user_id` (null), `status` (indexé), `payment_status`, `payment_method`, `channel`, `subtotal`, `shipping_fee`, `discount`, `coupon_id` (null), `coupon_code`, `total`, `amount_paid`, `shipping_name/phone/city/address`, `notes`, `placed_at` (indexé), `paid_at`, `delivered_at`, `promotions_applied` (JSON), `shipping_fee_set_at`, `shipping_fee_set_by` (→ users, null à la suppression) | |
 | `order_items` | `order_id` (cascade), `product_id` (null à la suppression), `variant_id`, `product_name`, `variant_name`, `sku`, `unit_price`, `quantity`, `line_total` | noms et prix **copiés** : l'historique ne change pas si le produit change |
 | `order_payments` | `order_id` (cascade), `method`, `amount`, `reference`, `sender_phone`, `proof_path` (disque privé), `status` (indexé), `confirmed_amount`, `review_note`, `reviewed_by` (→ users), `reviewed_at` | |
 | `stock_movements` | `product_id` (cascade), `variant_id`, `order_id`, `user_id` (tous null à la suppression), `type`, `quantity` (signée), `stock_after`, `reason` | index `(product_id, created_at)` |
@@ -345,6 +361,9 @@ erDiagram
     ORDERS ||--o{ ORDER_PAYMENTS : "preuves de paiement"
     ORDERS ||--o{ STOCK_MOVEMENTS : "ventes / retours"
     ORDERS }o--o| COUPONS : "coupon_id"
+    PROMOTIONS ||--|{ PROMOTION_RULES : avantages
+    PRODUCTS ||--o{ PROMOTION_RULES : "produit acheté ou offert"
+    PRODUCTS ||--o| PRODUCT_PHOTO_EDITS : "fond neutre"
     CATEGORIES ||--o{ PRODUCTS : "category_id (restrict)"
     BRANDS ||--o{ PRODUCTS : "brand_id"
     PRODUCTS ||--o{ PRODUCT_VARIANTS : options
@@ -379,7 +398,7 @@ Points d'attention :
 - **Variantes (options)** : jusqu'à 3 options (`option1..3`, intitulés dans `products.option_names`). Une variante peut avoir son propre prix, prix barré, stock, SKU, photo. S'il existe des variantes **actives**, le stock vendable est la somme de leur stock (`Product::sellableStock()`), et la commande **exige** le choix d'une option (`OrderPlacement::resolveLines`). `products.stock` est recalculé comme somme du stock de **toutes** les variantes par `Inventory::move`.
 - **Images** : photo principale dans `products.image` (disque `public`) ; sinon fichier livré `public/img/products/<slug>.jpg` ; galerie dans `product_images` (la commande `products:gallery` peut générer des photos secondaires). `image_url` ajoute `?v=filemtime` aux fichiers livrés pour contourner le cache Cloudflare.
 - **Médiathèque** (`MediaLibrary`) : dossiers, envoi avec compression automatique (GD, redimensionnement, qualité, conversion WebP, selon les réglages du groupe `media`), dossier automatique par produit, ZIP d'un dossier, refus de suppression d'un fichier encore utilisé par un produit. Les noms de fichiers sont assainis (`safeName`).
-- **Catalogue public** : `Catalog::products()` et `clientCatalog()` produisent les tableaux utilisés par les vues et par le JSON `<script id="catalog">` de chaque page (clé = `slug` ou `slug~idVariante`). Mise en cache 10 min ; invalidation par `Catalog::flush()` à chaque sauvegarde/suppression de produit, catégorie, marque, variante, image et à chaque `Setting::putMany`.
+- **Catalogue public** : `Catalog::products()` et `clientCatalog()` produisent les tableaux utilisés par les vues et par le JSON `<script id="catalog">` de chaque page (clé = `slug` ou `slug~idVariante`). Mise en cache 10 min ; invalidation par `Catalog::flush()` à chaque sauvegarde/suppression de produit, catégorie, marque, variante, image, promotion et à chaque `Setting::putMany`. La promotion en cours de chaque produit (`promo`) est ajoutée **hors du cache**, pour qu'elle démarre et s'arrête à l'heure.
 - **Catégories et marques** : activables, ordonnées (`position`), icône/couleur ; les marques ont style de logo, logo, lien, option « mise en avant ».
 
 ### 5.2 Panier et commande
@@ -392,7 +411,7 @@ Points d'attention :
 **Côté serveur** :
 1. `POST /checkout` → `CheckoutRequest` : nom, téléphone au format `+\d{8,15}` (normalisé par `NormalizesPhone`), ville et adresse obligatoires, `payment_method` ∈ enum **et** ∈ réglage `payment_methods`, 1 à 50 lignes, quantité 1 à 99. Si `restrict_to_zones` est actif et qu'il existe des zones actives, une ville hors liste est refusée.
 2. `CheckoutController@store` : traduit le panier (`CartResolver::lines`), calcule une **empreinte** (téléphone, panier, coupon, paiement, adresse) : la même commande renvoyée dans les 2 minutes retourne la commande déjà créée ; un verrou de cache de 20 s évite les doubles soumissions simultanées (réponse 409).
-3. `OrderPlacement::place` (transaction) : résout les lignes avec **prix lus en base** (jamais ceux du navigateur), crée/met à jour le `Customer` (sans écraser la fiche d'un client rattaché à un autre compte), applique remises d'offres et coupon (`consumeCoupon` sous verrou), calcule les frais, crée `orders` et `order_items`, puis décrémente le stock via `Inventory::move` dans un ordre fixe `(product_id, variant_id)` pour éviter les interblocages. En cas de collision de numéro de commande (`UniqueConstraintViolationException` sur `number`), la création est relancée (5 essais maximum).
+3. `OrderPlacement::place` (transaction) : résout les lignes avec **prix lus en base** (jamais ceux du navigateur), crée/met à jour le `Customer` (sans écraser la fiche d'un client rattaché à un autre compte), applique promotions, remises d'offres et coupon (`consumeCoupon` sous verrou), ajoute les produits offerts en lignes à 0, calcule les frais, crée `orders` et `order_items`, puis décrémente le stock via `Inventory::move` dans un ordre fixe `(product_id, variant_id)` pour éviter les interblocages. En cas de collision de numéro de commande (`UniqueConstraintViolationException` sur `number`), la création est relancée (5 essais maximum).
 4. Après la transaction : `VisitTracker::purchase`, `Notifier::orderPlaced` (e-mails), `Push::orderPlaced` (notifications).
 5. Réponse JSON : numéro, total, lien WhatsApp éventuel et `redirect` = **URL signée valable 7 jours** vers la page de confirmation (`checkout.show`).
 
@@ -400,7 +419,7 @@ Points d'attention :
 
 **Statuts** : `OrderPlacement::changeStatus` n'impose **aucune machine à états** (toute transition est permise). Il verrouille la commande, puis : passage vers `Cancelled` ⇒ remise en stock (mouvement `Return`) et restitution d'un usage du coupon ; réactivation ⇒ nouveau décompte de stock (peut lever une `DomainException` si le stock manque) et nouvel usage du coupon ; `delivered_at` est renseigné à la première livraison et n'est jamais remis à zéro.
 
-**Saisie manuelle** (canal `whatsapp`, `phone`, `store`) : `Admin\OrderController@create/store` appelle `OrderPlacement::place` avec le canal choisi ; dans ce cas les packs « réservés » sont autorisés (`allowPackOnly`) et ni coupon ni offres automatiques ne s'appliquent (remise manuelle possible).
+**Saisie manuelle** (canal `whatsapp`, `phone`, `store`) : `Admin\OrderController@create/store` appelle `OrderPlacement::place` avec le canal choisi ; dans ce cas les packs « réservés » sont autorisés (`allowPackOnly`) et ni coupon, ni promotions, ni offres automatiques ne s'appliquent (remise manuelle possible).
 
 ### 5.3 Livraison (zones et règle « zone hors liste »)
 
@@ -410,6 +429,8 @@ Points d'attention :
 - **Règle « zone hors liste »** : `isDeliveryFeeToConfirm($ville)` est vrai quand une ville est saisie, qu'il existe au moins une zone active, et qu'aucune zone ne correspond. Dans ce cas les frais ne sont **pas inclus dans le total**, et la commande reçoit en tête de ses notes `[Zone hors liste : frais de livraison à confirmer au client avant l’envoi, non inclus dans le total.]`. L'équipe confirme les frais au client avant l'envoi.
 - Le seuil de livraison offerte est **global** (`free_shipping_threshold`, 0 = jamais offerte) et **par zone** (`free_threshold`, prioritaire quand il est renseigné). Le réglage `free_shipping_show` ne masque que les **mentions** « livraison offerte dès… » (barre d'annonces, fiches produit, barre de progression), jamais le calcul.
 - Affichage : `Order::shippingFeeToConfirm()` (frais nuls et zone hors liste) et `Order::shippingLabel()` donnent « À confirmer » (ou « Livraison non incluse ») à la place de « Offerte » dans le panier, la confirmation, les documents et l'admin ; le montant est confirmé par la boutique au client.
+- **Frais saisis après la commande** : carte « Livraison » de la fiche commande (administrateurs et gestionnaires), montant de 0 à 1 000 000. `OrderPlacement::changeShippingFee` (transaction et verrou) refuse une commande annulée, recalcule `total` (sous-total − remise + frais) et l'état du paiement si un montant a été encaissé (sauf commande remboursée ; le montant payé est plafonné au nouveau total), retire la note « Zone hors liste » et garde l'auteur et la date (`shipping_fee_set_at`, `shipping_fee_set_by`). Dès lors, `shippingFeeToConfirm()` est faux. Le client n'est pas prévenu automatiquement. Test : `OrderShippingFeeTest`.
+- Les e-mails et le message WhatsApp utilisent `shippingLabel()` : une livraison à confirmer n'y est plus écrite « Gratuite ».
 - Le réglage `restrict_to_zones` (défaut faux) transforme cette tolérance en refus (validation `CheckoutRequest`).
 - Réglages liés (groupe `delivery`) : `delivery_delay`, `return_days`, `default_city`, `checkout_*`, garanties `product_perks`.
 
@@ -455,6 +476,16 @@ Points d'attention :
 
 ### 5.6 Promotions
 
+**Promotions par quantité et cadeaux (`promotions`, `ProductPromotions`, Admin → Marketing → « Promotions »)**
+- Une promotion a un nom, une pastille facultative, un début et une fin (vides = permanente), une priorité, un interrupteur et l'option « cumulable avec un code promo ». Elle porte sur 1 à 200 produits, chacun avec 1 à 10 avantages (`promotion_rules`).
+- Avantages (`PromotionRuleType`) : **prix de lot** (au moins 2 unités, inférieur au prix normal), **remise en %** à partir d'une quantité (90 % au plus), **produit offert** (le même ou un autre, avec son option, `max_times` limite le nombre de fois), **livraison offerte** à partir d'une quantité. Contrôles dans `PromotionRequest`.
+- Calcul **serveur** (`ProductPromotions::evaluate`), appliqué au panier (`PromoController@coupon`) et à la commande web ; les packs et les saisies manuelles en sont exclus. Les quantités d'un même produit sont additionnées, toutes options confondues.
+- Plusieurs promotions sur un produit : la plus avantageuse l'emporte (égalité : priorité la plus haute). Dans une promotion : le meilleur entre les prix de lot (combinés entre eux) et le pourcentage ; cadeaux et livraison offerte s'ajoutent.
+- Les cadeaux sont des lignes de commande à 0, marquées « [Offert — nom] », limitées au stock restant quand la gestion du stock est active. Les avantages appliqués sont gardés dans `orders.promotions_applied`.
+- Affichage : pastille sur la carte produit, conditions sur la fiche, détail et incitations (« Ajoutez 1 … ») dans le panier, page `/promotions` et lien « Promotions » dans l'en-tête quand une promotion est en cours.
+- Droits : tout le personnel consulte ; création, modification, duplication (copie désactivée) et suppression réservées aux administrateurs, ou aussi aux gestionnaires avec le réglage `promotions_managers_can_edit`.
+- Test : `ProductPromotionTest`.
+
 **Codes promo (`coupons`, `Promotions`, `Admin\CouponController`)**
 - Types : pourcentage, montant fixe, livraison offerte. Paramètres : minimum d'achat, plafond de remise, limite d'utilisations globale, **un usage par client** (`once_per_customer`), dates de début/fin, `auto_apply` (la meilleure promotion automatique est appliquée sans saisie), `customer_phone` (code personnel, ex. gagné à la roue).
 - `Promotions::resolve` choisit le code saisi, sinon la meilleure promotion automatique ; `assertUsable` vérifie activité, dates, limite, minimum, propriétaire ; le **même code** sert à l'aperçu du panier (`PromoController@coupon`) et à la commande réelle.
@@ -463,6 +494,7 @@ Points d'attention :
 
 **Règle anti-double-réduction** (commit `c19bf1f`, `PromotionsTest::test_a_promo_code_does_not_discount_products_that_are_already_reduced`) :
 - Réglage `coupon_exclude_reduced` (actif par défaut) : `Promotions::reducedAmount` additionne les lignes de produits **déjà vendues à prix réduit** (prix barré `old_price` supérieur au prix, variante comprise ; les packs sont ignorés) et ce montant est **retiré de la base de calcul du code** (`$subtotal - reducedAmount`, dans `OrderPlacement::place` et `PromoController@coupon` via `CartResolver::reducedAmount`). Exemple du test : un produit à 20 + un produit à 20 déjà barré (ancien prix 30), code −10 % ⇒ remise de 2 (seul le produit non réduit compte), et 4 une fois le réglage désactivé.
+- Promotions par quantité (`OrderPlacement::advantages`) : un produit dont la promotion n'est **pas** cumulable est retiré en entier de la base du code ; si elle est cumulable, seul le montant déjà gagné est retiré. Un produit avantagé par une promotion ne compte pas non plus pour une offre événement.
 - Réglage `coupon_offer_rule` : un code ne se cumule pas avec une offre spéciale déjà appliquée selon la règle ci-dessous (`after`, `block`, `free`). Un code refusé renvoie « Ce code promo ne se cumule pas avec les offres spéciales de votre panier. »
 
 **Cumul avec les offres événement** : réglage `coupon_offer_rule` (`after` : le code s'applique après les offres ; `block` : pas de code avec une offre ; `free` : les deux sur le sous-total plein), via `Promotions::resolveWithOffers`.
@@ -561,7 +593,7 @@ Points d'attention :
 - **Clients (`customers`)** : fiche créée automatiquement à la commande (clé = téléphone) ; création manuelle depuis l'admin (`StoreCustomerRequest`).
 - **Newsletter / contact** : tables `newsletter_subscribers`, `contact_messages` ; export des abonnés.
 - **Rapports** (`Admin\ReportController`, `SalesReport`, vues `documents/report*.blade.php`) : tableau de bord, rapport détaillé, PDF (vue imprimable), Excel, comparaison de périodes, envoi par e-mail. Un chiffre d'affaires « facturable » ne compte que les commandes `Confirmed` à `Delivered`.
-- **Documents imprimables** : bon de livraison, reçu, ticket (`admin.orders.print`, vue `documents/order.blade.php`) et reçu client signé.
+- **Documents imprimables** : bon de livraison, reçu, ticket (`admin.orders.print`, vue `documents/order.blade.php`) et reçu client signé. Sur le bon de livraison et le reçu, le titre et la référence tiennent sur une ligne, et chaque produit aussi : un script (avec `@nonce`) réduit la police du tableau jusqu'à ce qu'il tienne sur la largeur A4. Le ticket garde le retour à la ligne. L'impression papier n'a pas été essayée.
 - **Recherche globale admin** (`Admin\SearchController`, palette de commandes `Ctrl+K` dans la mise en page).
 - **Notifications d'achat** de la page d'accueil : `Catalog::recentSales()` (ville + produit, jamais le nom du client). Sur mobile, la bulle des ventes récentes (`.sale`) se place **au-dessus de la flèche « retour en haut »**.
 - **Ligne de commande rapide (mobile)** : sous la recherche de l'accueil (`home.blade.php`), « Commande par WhatsApp : {phone} ». Réglages (groupe d'accueil, `SettingsSchema`) : `call_order_enabled`, `call_order_channel` (`whatsapp` | `phone`), `call_order_number` (vide = numéro WhatsApp du site), `call_order_text` (`{phone}` = numéro affiché avec espaces), `call_order_message` (message WhatsApp pré-rempli, `{shop_name}`).
@@ -604,6 +636,19 @@ Vue d'ensemble : la boutique peut écrire à ses clients (envois ponctuels), leu
 
 Tests : `CampaignTest`, `AutomationTest`.
 
+### 5.18 Fond neutre des photos produit
+
+Admin → Catalogue → « Fond des photos » (`/admin/photos`, `Admin\ProductPhotoController`, `Support/Media/ProductPhotoStudio`, `public/js/admin-photos.js`), ouvert aux administrateurs et gestionnaires. La pastille du menu compte les propositions à valider.
+
+- **Principe** : on traite une photo, on compare avant/après, puis on valide. La photo du produit ne change qu'à la validation. Une proposition peut être refusée ou refaite ; une photo validée peut revenir à l'original.
+- **Liste** : filtres (recherche, catégorie, marque, état, avec ou sans photo, produit actif ou non), traitement un par un ou par lot ; validation, refus et retour à l'original groupés (500 au plus ; les détourages peu fiables se valident un par un).
+- **Fichiers** (disque `public`) : copie de l'original dans `product-originals/` (chaque nouveau passage repart d'elle, la photo ne se dégrade pas), proposition dans `product-photo-previews/`, photo validée rangée dans le dossier du produit de la médiathèque.
+- **Détourage intégré** (`BackgroundRemover`, GD, sans IA ni service externe) : il sépare des couleurs et convient aux fonds unis. En mode « intact » (défaut), les pixels du produit sont copiés tels quels et la sortie est sans perte ; une photo risquée est marquée « Non traitable » et laissée telle quelle, sauf si on force.
+- **Détourage avec un modèle local** pour les fonds difficiles : « Exporter » (ZIP, 200 photos au plus), puis le ZIP est glissé sur `resources/tools/photo-detourage/Detourage.bat` (Python 3.9+, `rembg`, modèle `birefnet-general-lite` d'environ 220 Mo téléchargé une fois ; aucune photo n'est envoyée ailleurs), puis « Importer les masques ». Le site applique chaque masque à la photo d'origine.
+- **Automatique** : à la création d'un produit avec photo, ou au changement de photo, une proposition est préparée (réglage `photo_bg_auto`) ; un échec ne bloque pas l'enregistrement. La suppression d'un produit efface la copie et la proposition.
+- **Réglages** (Paramètres → Médiathèque) : `photo_bg_auto`, `photo_bg_color`, `photo_bg_tolerance`, `photo_bg_margin`.
+- Test : `ProductPhotoBackgroundTest`.
+
 ---
 
 ## 6. Système de réglages
@@ -612,7 +657,7 @@ Tests : `CampaignTest`, `AutomationTest`.
 
 Un réglage est décrit **une seule fois** dans `SettingsSchema::groups()` (groupe, clé, type, libellé, défaut, règles de validation, aide). Cette description sert à : (1) générer l'écran d'administration, (2) valider la saisie, (3) fournir la valeur par défaut à `Setting::get()`.
 
-Groupes actuels (clé → libellé) : `shop` Boutique, `contact` Contact, `social` Réseaux sociaux, `money` Monnaie et paiement, `delivery` Livraison et retours, `home` Page d'accueil, `navigation` Menus et pied de page, `documents` Documents imprimés, `media` Médiathèque, `writer` Rédaction automatique, `emails` E-mails, `sites` Nos sites, `maintenance` Maintenance, `security` Sécurité des comptes, `analytics` Statistiques visiteurs, `seo` Référencement (SEO), `app` Application mobile, `assistant` Assistant IA, `marketing` Promotions et animations.
+Groupes actuels (clé → libellé) : `shop` Boutique, `contact` Contact, `social` Réseaux sociaux, `money` Monnaie et paiement, `delivery` Livraison et retours, `home` Page d'accueil, `navigation` Menus et pied de page, `documents` Documents imprimés, `media` Médiathèque, `writer` Rédaction automatique, `emails` E-mails, `sites` Nos sites, `inventory` Inventaires (compte principal seulement), `maintenance` Maintenance, `security` Sécurité des comptes, `analytics` Statistiques visiteurs, `seo` Référencement (SEO), `app` Application mobile, `assistant` Assistant IA, `marketing` Promotions et animations.
 
 ### 6.2 Génération de l'écran
 
@@ -669,7 +714,7 @@ Menu latéral défini dans `resources/views/admin/layouts/app.blade.php`. « Ges
 | Groupe | Écran | Route (nom) | Contrôleur | Accès |
 |---|---|---|---|---|
 | — | Vue d'ensemble | `/admin` (`admin.dashboard`) | `DashboardController` | Adm. + Gest. |
-| Ventes | Commandes (liste, détail, saisie manuelle, statut, paiement, impressions) | `admin.orders.*`, `admin.payments.*` | `OrderController` | Adm. + Gest. |
+| Ventes | Commandes (liste, détail, saisie manuelle, statut, paiement, frais de livraison, impressions) | `admin.orders.*`, `admin.payments.*` | `OrderController` | Adm. + Gest. |
 | Ventes | Clients (fiche avec bouton « Envoyer un message ») | `admin.customers.*` | `CustomerController` | Adm. + Gest. |
 | Ventes | Visiteurs | `admin.visitors.index` | `VisitorController` | Adm. + Gest. |
 | Ventes | Rapports (PDF, Excel, comparaison, envoi mail) | `admin.reports.*` | `ReportController` | Adm. + Gest. |
@@ -677,7 +722,9 @@ Menu latéral défini dans `resources/views/admin/layouts/app.blade.php`. « Ges
 | Catalogue | Catégories | `admin.categories.*` | `CategoryController` | Adm. + Gest. |
 | Catalogue | Marques | `admin.brands.*` | `BrandController` | Adm. + Gest. |
 | Catalogue | Médiathèque | `admin.media.*` | `MediaController` | Adm. + Gest. |
+| Catalogue | Fond des photos (5.18) | `admin.photos.*` | `ProductPhotoController` | Adm. + Gest. |
 | Catalogue | Stock | `admin.stock.*` | `StockController` | Adm. + Gest. |
+| Marketing | Promotions (5.6) | `admin.promotions.*` | `PromotionController` | Consultation : Adm. + Gest. ; modification : Adm. (Gest. si réglage) |
 | Marketing | Codes promo | `admin.coupons.*` | `CouponController` | Adm. + Gest. |
 | Marketing | Pages offres | `admin.events.*` | `EventPageController` | Adm. + Gest. |
 | Marketing | Popups & roue (liste avec bouton Activer/Désactiver : `admin.popups.toggle`) | `admin.popups.*` | `PopupController` | Adm. + Gest. |
@@ -688,7 +735,7 @@ Menu latéral défini dans `resources/views/admin/layouts/app.blade.php`. « Ges
 | Marketing | Assistant IA (conversations) | `admin.assistant.*` | `Admin\AssistantController` | Adm. + Gest. |
 | Marketing | Pages & blog | `admin.pages.*` | `PageController` | Adm. + Gest. |
 | Boutique | Utilisateurs | `admin.users.*` | `UserController` | **Adm. seulement** |
-| Boutique | Paramètres (19 groupes) + test e-mail | `admin.settings.*` | `SettingController` | **Adm. seulement** |
+| Boutique | Paramètres (20 groupes) + test e-mail | `admin.settings.*` | `SettingController` | **Adm. seulement** |
 | (dans Paramètres › Livraison) | Zones de livraison | `admin.zones.*` | `DeliveryZoneController` | **Adm. seulement** |
 | Transverse | Mon profil, mot de passe | `admin.profile.*` | `ProfileController` | Adm. + Gest. |
 | Transverse | Mot de passe obligatoire | `admin.password.force` / `change` | `ProfileController` | Adm. + Gest. |
@@ -746,13 +793,14 @@ Mécanismes communs : tableaux CRUD simples en fenêtre modale (attribut `data-c
 - PHP en ligne de commande : **`/opt/alt/php84/usr/bin/php`** (le `php` du terminal cPanel peut pointer vers le PHP « web » : toujours utiliser le chemin complet).
 - Le même compte cPanel héberge un autre site (Hubmox) : **ne jamais toucher à ses dossiers**.
 - Fichiers de l'hébergeur à ne pas écraser : `public/.htaccess` (blocs générés par cPanel) et `public/.user.ini`. L'archive d'envoi ne doit pas les remplacer sans précaution.
+- Extension PHP **GD** avec WebP (vérifiée sur le serveur) : médiathèque et fond des photos.
 - Tâche cron cPanel : `schedule:run` toutes les minutes avec le PHP 8.4 (envois programmés `campaigns:dispatch` chaque minute, messages automatiques `automations:run` toutes les 10 minutes, rapports e-mail toutes les 5 minutes, purges quotidiennes, nettoyage des imports). **Sans ce cron, les messages programmés et automatiques ne partent pas.**
 
 ### 9.2 Méthode d'envoi retenue : archive zip
 
 1. En local : tester (`php artisan test --compact` ciblé), formater (Pint), committer et pousser.
-2. Construire une archive zip du code (sans `.env`, `vendor` si non nécessaire, `node_modules`, `storage` volatile, `.git`) et l'envoyer sur le serveur (gestionnaire de fichiers cPanel).
-3. Sur le serveur, depuis `/home/hubmoxco/makerade` : `unzip -oq <archive>.zip` (écrase les fichiers).
+2. Construire une archive zip des fichiers modifiés (`git archive --format=zip -o <archive>.zip HEAD <fichiers>`, avec un nom unique ; jamais `.env`, `node_modules`, `storage` volatile ni `.git`) et l'envoyer avec le gestionnaire de fichiers cPanel dans `~/deploy-mk/`.
+3. Sauvegarder les fichiers qui vont être remplacés (zip dans `~/deploy-mk/`), puis `unzip -oq ~/deploy-mk/<archive>.zip -d ~/makerade` (écrase les fichiers).
 4. Exécuter **dans cet ordre** (avec `/opt/alt/php84/usr/bin/php artisan …`) :
    1. `optimize:clear` puis `config:cache` — **avant** `migrate`, pour que les migrations et le code lisent une configuration à jour ;
    2. `migrate --force` ;
@@ -766,7 +814,7 @@ Mécanismes communs : tableaux CRUD simples en fenêtre modale (attribut `data-c
 - Le terminal cPanel **perd les accents** : n'y taper que des commandes en ASCII. Pour des données accentuées (textes, noms de produits, modèles de messages…), envoyer un fichier PHP ou SQL (encodé en UTF-8) avec le gestionnaire de fichiers, puis l'exécuter (`php fichier.php` ou import SQL) et le supprimer ensuite.
 - Un **`!` dans une commande entourée de guillemets doubles** déclenche l'expansion d'historique de bash (`event not found`) : utiliser des **guillemets simples**.
 
-> `reprise/01` décrit aussi une ancienne méthode par `git pull` sur le serveur (clone de `feat/back-office`, `git stash && git pull --ff-only && git stash pop`) ; la méthode actuelle indiquée par l'équipe est l'archive zip.
+> `reprise/01` décrit aussi une ancienne méthode par `git pull` sur le serveur ; la méthode actuelle est l'archive zip. Les archives écrasent les fichiers : le clone Git du serveur n'est plus la référence, ne pas y lancer `git pull` sans avoir d'abord contrôlé `git status`.
 
 ### 9.3 Cloudflare et cache
 
@@ -846,6 +894,8 @@ Issues de `CLAUDE.md` (Laravel Boost) et de `reprise/03-logique-de-travail.md` :
 ### 11.1 Pièges de développement
 
 - `php` introuvable dans Git Bash ⇒ PowerShell.
+- PowerShell 5.1 : ne pas réécrire un fichier avec `Get-Content -Raw` puis `Set-Content` (les accents sont abîmés).
+- Sous Windows, `php artisan test --filter='A|B'` échoue (le `|` est interprété) : passer un fichier de test.
 - Un changement de réglage ne se voit pas ? Cache `shop.settings` : passer par `Setting::putMany` ou `Cache::forget('shop.settings')`. En production : `cache:clear` après déploiement.
 - Un produit modifié directement en base n'apparaît pas ? `Catalog::flush()` n'est déclenché que par les événements Eloquent (`saved`/`deleted`), pas par du SQL brut ; le cache dure aussi 10 minutes.
 - **Catalogue vide = catalogue intégré** : `Catalog::fromDb` retourne `null` (donc les données de démonstration intégrées) si la requête renvoie 0 ligne ou échoue, et si `CATALOG_USE_DB` est faux. `Catalog::products()` ne charge que les produits **actifs** : si tous les produits sont désactivés, la requête renvoie un tableau vide et la boutique réaffiche les produits d'exemple intégrés. À garder en tête avant de désactiver massivement des produits.
@@ -871,7 +921,7 @@ L'audit `reprise/08` indique « aucun point corrigé » ; le code montre que plu
 - CSP avec `'unsafe-inline'` pour les scripts : **corrigé** (nonce) ; reste pour les styles.
 - Upload d'images sans `mimes:` dans les réglages : **corrigé** (`jpg,jpeg,png,webp`).
 - Roue : unicité `(popup_id, phone)` et verrou ajoutés, mais l'identité reste un téléphone/e-mail non vérifié.
-- Relance de panier abandonné, notifications push et messages aux clients : **ajoutés le 23/12/2026** (5.17) ; `reprise/02` et `reprise/06` l'indiquaient encore comme manquant avant leur mise à jour. « Pas de pull request ouverte » est aussi périmé : les PR #1 à #6 sont fusionnées dans `main`.
+- Relance de panier abandonné, notifications push et messages aux clients : **ajoutés le 23/12/2026** (5.17) ; `reprise/02` et `reprise/06` l'indiquaient encore comme manquant avant leur mise à jour. « Pas de pull request ouverte » est aussi périmé : les PR #1 à #9 sont fusionnées dans `main`.
 - Les statistiques visiteurs « sans ville ni région » : la ville et la région sont désormais enregistrées depuis les en-têtes Cloudflare.
 
 ### 11.3 Dette technique restante (constatée dans le code ou `reprise/`)
@@ -879,7 +929,7 @@ L'audit `reprise/08` indique « aucun point corrigé » ; le code montre que plu
 1. **Vérification de téléphone** (SMS/OTP) absente (`reprise/06`).
 2. **Pas de machine à états des commandes** : un statut peut revenir en arrière ; `delivered_at` n'est pas remis à zéro.
 3. **E-mails/push dans la requête** (même si l'e-mail part après la réponse) : pas de file d'attente ; en cas de panne SMTP, seul le journal conserve la trace.
-4. **Chiffres du tableau de bord** : règles de cumul réparties entre `Promotions`, `EventOffers`, `OrderPlacement`, `PromoController::coupon` ; pas d'arrondi monétaire systématique ; `SalesReport` agrège en PHP sur des collections complètes (risque de lenteur avec le volume).
+4. **Chiffres du tableau de bord** : règles de cumul réparties entre `ProductPromotions`, `Promotions`, `EventOffers`, `OrderPlacement`, `PromoController::coupon` ; pas d'arrondi monétaire systématique ; `SalesReport` agrège en PHP sur des collections complètes (risque de lenteur avec le volume).
 5. **Catalogue embarqué** dans le JSON de chaque page (mis en cache 10 min côté serveur mais envoyé en entier au navigateur) : lourd sur mobile quand le catalogue grossit ; filtrage/tri en PHP sans pagination côté données.
 6. **Recherche** sensible aux accents.
 7. **Suite de tests lente** (≈ 8 min annoncées dans `reprise/06`) et sans test de concurrence (stock, coupon, numéro, double annulation).
@@ -890,6 +940,7 @@ L'audit `reprise/08` indique « aucun point corrigé » ; le code montre que plu
 12. **Charge du serveur mutualisé** partagé avec Hubmox à surveiller.
 13. **Messages automatiques** : règles désactivées par défaut, à activer et relire en production ; dépendent du cron `schedule:run` ; envois dans la requête cron (pas de file d'attente).
 14. **Contenus de production à compléter** (chiffres relevés en production, non vérifiables dans le code) : environ 604 produits inactifs, environ 250 produits sans format, anciens contenus des pages offres à reconstruire, réglage Cloudflare des en-têtes de localisation des visiteurs.
+15. **Promotions, photos et livraison (24/12/2026)** : aucune promotion réelle n'a encore été essayée en ligne, ni l'affichage mobile de ses éléments ; les promotions ne s'appliquent pas aux commandes saisies à la main ; le traitement des photos se fait dans la requête (il allonge l'enregistrement d'un produit avec photo) et 675 photos restaient à traiter ; la modification des frais de livraison ne prévient pas le client.
 
 ### 11.4 Idées d'évolution
 
@@ -914,6 +965,8 @@ L'audit `reprise/08` indique « aucun point corrigé » ; le code montre que plu
 | Pack | Lot de produits vendu à prix unique via une page « offres » |
 | Page offres / événement | Page thématique à durée limitée (`event_pages`) |
 | Preuve de paiement | Déclaration de transfert Mobile Money (référence + capture) à valider par le gestionnaire |
+| Promotion | Avantage automatique lié à la quantité achetée (lot, pourcentage, cadeau, livraison) |
+| Proposition de fond | Photo détourée en attente de validation |
 | Zone de livraison | Ville avec frais, seuil de gratuité et délai |
 | Zone hors liste | Ville saisie absente des zones : frais « à confirmer », non inclus dans le total |
 | Facturable | Commande comptée dans le chiffre d'affaires (Confirmée à Livrée) |
@@ -946,11 +999,11 @@ L'audit `reprise/08` indique « aucun point corrigé » ; le code montre que plu
 | Domaine | Fichiers (`tests/Feature` sauf mention) |
 |---|---|
 | Commande et paiement | `CheckoutTest`, `OrderPlacementTest`, `OrderIntegrityTest`, `OrderDocumentsTest`, `OrderPaymentProofTest`, `PaymentMethodsSettingsTest`, `WhatsAppTest` |
-| Stock | `StockManagementTest`, `StockManagementSwitchTest` (interrupteur global) |
-| Catalogue et produits | `StorefrontCatalogTest`, `CatalogCacheTest`, `ProductManagementTest`, `ProductVariantsAndGalleryTest`, `ProductGalleryCommandTest`, `ProductSpreadsheetTest`, `PackOnlyProductTest`, `RealCatalogSeederTest`, `ShopPaginationTest`, `StorefrontBrandsMenuTest`, `MediaLibraryTest` |
+| Stock | `StockManagementTest`, `StockManagementSwitchTest` (interrupteur global), `GroupedInventoryTest` |
+| Catalogue et produits | `StorefrontCatalogTest`, `CatalogCacheTest`, `ProductManagementTest`, `ProductVariantsAndGalleryTest`, `ProductGalleryCommandTest`, `ProductSpreadsheetTest`, `PackOnlyProductTest`, `RealCatalogSeederTest`, `ShopPaginationTest`, `StorefrontBrandsMenuTest`, `MediaLibraryTest`, `ProductPhotoBackgroundTest` |
 | Messages clients | `CampaignTest`, `AutomationTest` (envois, programmation, boîte de réception, règles automatiques, paniers abandonnés) |
-| Promotions | `PromotionsTest`, `PopupWheelTest`, `CouponPruneTest`, `EventPageTest`, `PackOfferTest` |
-| Livraison | `DeliveryZoneTest` |
+| Promotions | `PromotionsTest`, `ProductPromotionTest`, `PopupWheelTest`, `CouponPruneTest`, `EventPageTest`, `PackOfferTest` |
+| Livraison | `DeliveryZoneTest`, `OrderShippingFeeTest` |
 | Comptes et droits | `AdminAccessTest`, `UserAccessTest`, `UserManagementTest`, `CustomerAccountTest`, `LoginFlowTest`, `PasswordPolicyTest`, `AdminProfileTest`, `AdminCustomerCreateTest` |
 | Back-office | `AdminPagesTest`, `AdminReportsTest`, `AdminSearchAndFiltersTest`, `ReportMailTest`, `AutomaticEmailsTest` |
 | Boutique et contenu | `HomeShowcaseTest`, `HeaderMenuTest`, `StorefrontEnhancementsTest`, `StorefrontSettingsTest`, `SitePagesSwitchTest`, `RichTextAndWriterTest`, `SeoTest`, `MaintenanceModeTest` |
@@ -968,6 +1021,8 @@ L'audit `reprise/08` indique « aucun point corrigé » ; le code montre que plu
 | Ajouter/modifier un réglage | `app/Support/SettingsSchema.php` |
 | Logique de commande | `app/Support/OrderPlacement.php` |
 | Stock | `app/Support/Inventory.php` |
+| Promotions | `app/Support/ProductPromotions.php` |
+| Fond des photos | `app/Support/Media/ProductPhotoStudio.php` |
 | Catalogue public | `app/Support/Catalog.php` |
 | Pile de middlewares | `bootstrap/app.php` |
 | Toutes les routes | `routes/web.php` |

@@ -161,6 +161,37 @@ class Product extends Model
     }
 
     /**
+     * Words of a typed search. Lone punctuation such as « – » or « & » is left out,
+     * so a name copied from a list still matches.
+     *
+     * @return array<int, string>
+     */
+    public static function searchWords(string $term): array
+    {
+        $words = preg_split('/\s+/u', trim($term), -1, PREG_SPLIT_NO_EMPTY) ?: [];
+        $meaningful = array_values(array_filter($words, fn (string $word): bool => preg_match('/[\p{L}\p{N}]/u', $word) === 1));
+
+        return $meaningful ?: [trim($term)];
+    }
+
+    /**
+     * Products holding every typed word, in any order, in their name, reference or format.
+     *
+     * @param  Builder<Product>  $query
+     */
+    public function scopeSearch(Builder $query, string $term): void
+    {
+        foreach (self::searchWords($term) as $word) {
+            $like = '%'.addcslashes($word, '%_\\').'%';
+
+            $query->where(fn (Builder $query) => $query
+                ->where('name', 'like', $like)
+                ->orWhere('sku', 'like', $like)
+                ->orWhere('variant', 'like', $like));
+        }
+    }
+
+    /**
      * @param  Builder<Product>  $query
      */
     public function scopeLowStock(Builder $query): void

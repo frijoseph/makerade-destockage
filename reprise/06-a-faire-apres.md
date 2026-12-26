@@ -1,6 +1,6 @@
-# À faire après (bilan du 17/12/2026, mis à jour le 23/12/2026)
+# À faire après (bilan du 17/12/2026, mis à jour le 24/12/2026)
 
-État : site en production sur makerade-destockage.com, environ 85–90 % terminé. 331 tests sur 331 passent (suite complète : environ 8 minutes).
+État : site en production sur makerade-destockage.com, à jour avec `main`. Suite complète à 483 tests réussis le 24/12/2026 (environ 8 minutes).
 
 ## 1. Vérification du téléphone par SMS (OTP)
 - [ ] Choisir le fournisseur SMS (en attente de l'utilisateur, sujet en pause).
@@ -50,7 +50,7 @@
 - [ ] Limite d'envoi PHP à 2 Mo (PDF non compressés).
 - [ ] Abonnements push d'un admin déconnecté toujours actifs.
 - [ ] Suite de tests lente (environ 8 min contre 40 s annoncées) : chercher la cause.
-- [x] Pull requests #1 à #6 fusionnées dans `main` ; aucune pull request ouverte.
+- [x] Pull requests #1 à #9 fusionnées dans `main` ; aucune pull request ouverte.
 - [ ] Surveiller la charge du serveur mutualisé (Hubmox + Makerade).
 
 ## 7. Ajouts du 23/12/2026
@@ -60,3 +60,12 @@
 - [ ] Compléter les ~604 produits inactifs et les ~250 produits sans format.
 - [ ] Reconstruire les anciens contenus des pages offres.
 - [ ] Vérification SMS (OTP) non branchée.
+
+## 8. Ajouts du 24/12/2026
+- [ ] Prévenir du nouveau total la personne ayant passé `MD-2026-00002` (41 500 FCFA).
+- [ ] Retirer le secteur « Livraison offerte » de la roue (code `LIVRAISON` désactivé) ; redater `FLASH20` si besoin.
+- [ ] Créer une première promotion et la contrôler en ligne, y compris sur téléphone.
+- [ ] Traiter les photos dans « Fond des photos » (675 relevées).
+- [ ] Imprimer un bon de livraison sur papier.
+- [x] Promotions, fond des photos et saisie des frais de livraison ajoutés à `DOCUMENTATION_TECHNIQUE.md`.
+- [x] Documents de formation (Word et PDF) et version Word de la documentation technique mis à jour le 24/12 (dossier « Guides Makerade » du Bureau).

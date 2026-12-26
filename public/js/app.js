@@ -183,7 +183,9 @@
   const si = $('#searchInput'), sg = $('#suggest');
   si?.addEventListener('input', () => {
     const q = si.value.trim().toLowerCase(); if (q.length < 2) { sg.hidden = true; return; }
-    const res = Object.values(CATALOG).filter(p => !p.virtual && (p.name + ' ' + p.brand + ' ' + p.variant).toLowerCase().includes(q)).slice(0, 5);
+    const fold = t => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+    const words = fold(q).split(/\s+/).filter(w => /[a-z0-9]/.test(w));
+    const res = Object.values(CATALOG).filter(p => { const text = fold(p.name + ' ' + p.brand + ' ' + p.variant); return !p.virtual && words.every(w => text.includes(w)); }).slice(0, 5);
     sg.innerHTML = res.length ? res.map(p => `<a href="${B}/product/${esc(p.slug)}/">${p.image ? `<img class="art photo" src="${esc(p.image)}" alt="">` : `<svg class="art" style="width:34px;height:40px" viewBox="0 0 120 140"><rect x="30" y="20" width="60" height="100" rx="12" fill="${esc(p.c1)}"/></svg>`}<span><b>${esc(p.name)}</b><small>${esc(p.variant)} · ${money(p.price)}</small></span></a>`).join('') : '<div class="none">Aucun produit trouvé</div>';
     sg.hidden = false;
   });

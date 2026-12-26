@@ -37,10 +37,7 @@ class ProductController extends Controller
         $products = Product::query()
             ->with(['category', 'brand'])
             ->withCount('variants')
-            ->when($request->query('q'), fn ($query, $search) => $query->where(fn ($query) => $query
-                ->where('name', 'like', "%{$search}%")
-                ->orWhere('sku', 'like', "%{$search}%")
-                ->orWhere('variant', 'like', "%{$search}%")))
+            ->when($request->query('q'), fn ($query, $search) => $query->search($search))
             ->when($request->query('category'), fn ($query, $category) => $query->where('category_id', $category))
             ->when($request->query('brand'), fn ($query, $brand) => $brand === 'none' ? $query->whereNull('brand_id') : $query->where('brand_id', $brand))
             ->when($request->query('promo') === '1', fn ($query) => $query->whereNotNull('old_price')->whereColumn('old_price', '>', 'price'))
