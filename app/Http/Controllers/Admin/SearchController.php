@@ -38,8 +38,7 @@ class SearchController extends Controller
                 'url' => route('admin.orders.show', $order),
             ]));
 
-        Product::query()
-            ->where(fn ($query) => $query->where('name', 'like', $like)->orWhere('sku', 'like', $like)->orWhere('variant', 'like', $like))
+        Product::query()->search($term)
             ->orderBy('name')->limit(5)->get()
             ->each(fn (Product $product) => $results->push([
                 'label' => $product->name.' — '.$product->variant,

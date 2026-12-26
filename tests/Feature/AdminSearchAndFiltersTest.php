@@ -52,6 +52,35 @@ class AdminSearchAndFiltersTest extends TestCase
         $this->actingAs(User::factory()->create())->getJson(route('admin.search', ['q' => 'abc']))->assertUnauthorized();
     }
 
+    public function test_products_are_found_from_a_few_words_of_their_name_in_any_order(): void
+    {
+        Product::factory()->create(['name' => 'Neutrogena 200ml – Gel Nettoyant Purete Pamplemousse', 'sku' => 'MK-NEUT1']);
+        Product::factory()->create(['name' => 'Neutrogena Hydratation Profonde', 'sku' => 'MK-NEUT2']);
+
+        foreach (['Pamplemousse Neutrogena', 'gel  neutrogena pamplemousse', 'Neutrogena – Gel', 'MK-NEUT1'] as $term) {
+            $labels = collect($this->getJson(route('admin.search', ['q' => $term]))->assertOk()->json('results'))->pluck('label')->implode(' | ');
+
+            $this->assertStringContainsString('Pamplemousse', $labels, $term);
+            $this->assertStringNotContainsString('Hydratation', $labels, $term);
+
+            $this->get(route('admin.products.index', ['q' => $term]))->assertOk()->assertSee('Pamplemousse')->assertDontSee('Hydratation');
+        }
+
+        $this->get(route('admin.products.index', ['q' => 'Neutrogena savon']))->assertOk()->assertDontSee('Pamplemousse')->assertDontSee('Hydratation');
+    }
+
+    public function test_shop_search_ignores_word_order_and_accents(): void
+    {
+        Product::factory()->create(['name' => 'Ajax Nettoyant ménager Fraîcheur Eucalyptus']);
+        Product::factory()->create(['name' => 'Cif Vitro et Inox']);
+
+        foreach (['eucalyptus ajax', 'Fraicheur Ajax'] as $term) {
+            $this->get(route('shop', ['q' => $term]))->assertOk()->assertViewHas('total', 1)->assertSee('Fraîcheur Eucalyptus');
+        }
+
+        $this->get(route('shop', ['q' => 'ajax vitro']))->assertOk()->assertViewHas('total', 0);
+    }
+
     public function test_orders_can_be_filtered_by_method_channel_and_period(): void
     {
         $product = Product::factory()->create(['stock' => 50]);

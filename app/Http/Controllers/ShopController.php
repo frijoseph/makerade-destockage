@@ -3,12 +3,14 @@
 namespace App\Http\Controllers;
 
 use App\Models\Page;
+use App\Models\Product;
 use App\Models\Setting;
 use App\PageType;
 use App\Support\Catalog;
 use App\Support\Seo;
 use App\Support\ShopSettings;
 use Illuminate\Pagination\LengthAwarePaginator;
+use Illuminate\Support\Str;
 use Illuminate\View\View;
 
 class ShopController extends Controller
@@ -60,7 +62,12 @@ class ShopController extends Controller
             $products = array_values(array_filter($products, fn ($p) => $p['category'] === $cat));
         }
         if ($q = trim((string) request('q'))) {
-            $products = array_values(array_filter($products, fn ($p) => stripos($p['name'].' '.$p['brand'].' '.$p['variant'], $q) !== false));
+            $words = collect(Product::searchWords($q))->map(fn (string $word) => Str::lower(Str::ascii($word)));
+            $products = array_values(array_filter($products, function (array $p) use ($words) {
+                $text = Str::lower(Str::ascii($p['name'].' '.$p['brand'].' '.$p['variant']));
+
+                return $words->every(fn (string $word) => str_contains($text, $word));
+            }));
         }
 
         $sort = in_array(request('sort'), ['low', 'high', 'off'], true) ? request('sort') : 'default';
